@@ -305,12 +305,21 @@ function renderSession(){
   h+='<div class="row"><button class="danger" data-a="finishnow">Termina ora</button></div>';
   return h;
 }
+function dispHTML(d){
+  return d>0?'<span class="dots">'+'•'.repeat(Math.min(d,12))+'</span> +'+d+' rip':d<0?'<span class="asts">'+'*'.repeat(Math.min(-d,12))+'</span> '+d+' rip':'<span class="muted">rip esatte</span>';
+}
+// aggiorna solo il contatore, senza ridisegnare: la tastiera resta aperta e lo schermo non si sposta
+function updStep(){
+  const root=ui.modal&&ui.modal.t==='cell'?$('#modal'):$('#app');
+  if(!root)return;
+  const disp=root.querySelector('.disp');if(disp)disp.innerHTML=dispHTML(D().d||0);
+  const r=root.querySelector('[data-in="r"]');if(r)r.value=D().r||'';
+}
 function inputBlock(ex,dr){
   if(ex.type==='c'){
     return '<div class="step"><button data-a="rminus">−</button><input data-in="r" inputmode="numeric" placeholder="rip" value="'+esc(dr.r)+'"><button data-a="rplus">+</button></div><div class="muted" style="text-align:center">ripetizioni fatte</div>';
   }
-  const d=dr.d||0;
-  const disp=d>0?'<span class="dots">'+'•'.repeat(Math.min(d,12))+'</span> +'+d+' rip':d<0?'<span class="asts">'+'*'.repeat(Math.min(-d,12))+'</span> '+d+' rip':'<span class="muted">rip esatte</span>';
+  const disp=dispHTML(dr.d||0);
   return '<div class="inrow"><input data-in="w" inputmode="decimal" placeholder="peso" value="'+esc(dr.w)+'"><span class="u">kg</span></div>'+
          '<div class="step"><button data-a="dminus">−</button><div class="disp">'+disp+'</div><button data-a="dplus">+</button></div>';
 }
@@ -547,10 +556,10 @@ function act(a,t){
     let i=0;while(i<n&&arr[i])i++;if(i>=n)break;
     arr[i]={sk:true};if(i<n-1)s.restEnd=Date.now()+ex.rest*1000;save();render();break;}
   case 'skiprest':{const s=curSession();s.restEnd=null;save();render();break;}
-  case 'dplus':D().d=clamp((D().d||0)+1,-20,20);render();break;
-  case 'dminus':D().d=clamp((D().d||0)-1,-20,20);render();break;
-  case 'rplus':D().r=String((parseInt(D().r,10)||0)+1);render();break;
-  case 'rminus':D().r=String(Math.max(0,(parseInt(D().r,10)||0)-1));render();break;
+  case 'dplus':D().d=clamp((D().d||0)+1,-20,20);updStep();break;
+  case 'dminus':D().d=clamp((D().d||0)-1,-20,20);updStep();break;
+  case 'rplus':D().r=String((parseInt(D().r,10)||0)+1);updStep();break;
+  case 'rminus':D().r=String(Math.max(0,(parseInt(D().r,10)||0)-1));updStep();break;
   case 'prevex':{const s=curSession();s.cur=Math.max(0,s.cur-1);save();render();window.scrollTo(0,0);break;}
   case 'nextex':{const s=curSession();s.cur++;save();render();window.scrollTo(0,0);break;}
   case 'comment':ui.modal={t:'comment'};render();break;
@@ -685,6 +694,8 @@ document.addEventListener('change',e=>{
   else if(k==='xtype'){ui.xd.type=v;renderModal();}
   else if(k==='mskip'){ui.mdraft.sk=e.target.checked;renderModal();}
 });
+// i tasti + e − non tolgono il fuoco dal campo del peso: la tastiera non si chiude
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-a=dplus],[data-a=dminus],[data-a=rplus],[data-a=rminus]'))e.preventDefault();});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 if(curSession())wake();
