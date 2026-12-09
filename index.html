@@ -74,6 +74,14 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .badge{display:inline-block;background:var(--acd);color:var(--ac);border-radius:8px;padding:1px 8px;font-size:12px;margin-left:6px}
 .tap{cursor:pointer}.tap:active{filter:brightness(1.15)}
 .sessrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wd{display:flex;align-items:baseline;justify-content:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin:8px 0;min-height:60px}
+.wd .v{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.wd .v.ph{color:var(--mu);font-weight:400;font-size:24px}.wd .u{color:var(--mu)}
+.qk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
+.qk button{padding:0;min-height:38px;font-size:13px;font-weight:700;border-radius:9px}
+.qk .p{color:#7ee0a0}.qk .m{color:var(--rd)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.kp button{min-height:46px;font-size:22px;padding:0}
+.card.serie{scroll-margin-bottom:110px}
 .dayopen{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;text-align:left}
 .dayh{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .dayh input{flex:1}
@@ -223,6 +231,7 @@ function renderApp(){
   else if(ui.tab==='graf')h=renderGraf();
   else h=renderPlanTab();
   $('#app').innerHTML=h+tabBar();
+  const sc=$('#serie');if(sc)sc.scrollIntoView({block:'nearest'});
 }
 function tabBar(){
   const t=ui.tab;
@@ -261,10 +270,10 @@ function startSession(){
 function prevWeekCell(p,s,ex,i){const c=cellsFor(p,s.dayId,ex.id,s.week-1)[i];return c||null;}
 function initDraft(p,s,ex,i){
   const pc=prevWeekCell(p,s,ex,i);
-  if(ex.type==='c')return {r:pc&&!pc.sk?String(pc.r):'',d:0};
+  if(ex.type==='c')return {r:pc&&!pc.sk?String(pc.r):'',d:0,fresh:!!(pc&&!pc.sk)};
   let w=pc&&!pc.sk?pc.w:null;
   if(w==null){const own=s.data[ex.id]||[];for(let j=i-1;j>=0;j--){if(own[j]&&!own[j].sk){w=own[j].w;break;}}}
-  return {w:fmtW(w),d:0};
+  return {w:fmtW(w),d:0,fresh:w!=null};
 }
 function renderSession(){
   const s=curSession(),p=plan(s.planId),d=p&&p.days.find(x=>x.id===s.dayId);
@@ -298,7 +307,7 @@ function renderSession(){
       if(ex.type==='c')hint='Da battere: '+pc.r+' ripetizioni';
       else if(pc.d>=3)hint='Settimana scorsa '+pc.d+' bollini ('+fmtW(pc.w)+' kg): prova ad aumentare il peso.';
     }
-    h+='<div class="card"><b>Serie '+(idx+1)+' di '+n+'</b> <span class="muted">· '+(ex.type==='c'?'massimo':target(ex,idx)+' rip')+'</span>'+
+    h+='<div class="card serie" id="serie"><b>Serie '+(idx+1)+' di '+n+'</b> <span class="muted">· '+(ex.type==='c'?'massimo':target(ex,idx)+' rip')+'</span>'+
        (hint?'<div class="hint">'+esc(hint)+'</div>':'')+inputBlock(ex,ui.draft)+
        '<div class="row"><button data-a="skipset">Salta serie</button><button class="primary" data-a="confirm">Conferma serie</button></div></div>';
   }
@@ -312,16 +321,43 @@ function dispHTML(d){
 function updStep(){
   const root=ui.modal&&ui.modal.t==='cell'?$('#modal'):$('#app');
   if(!root)return;
-  const disp=root.querySelector('.disp');if(disp)disp.innerHTML=dispHTML(D().d||0);
-  const r=root.querySelector('[data-in="r"]');if(r)r.value=D().r||'';
+  const disp=root.querySelector('.disp');if(disp&&D().d!==undefined&&root.querySelector('[data-a=dminus]'))disp.innerHTML=dispHTML(D().d||0);
+  root.querySelectorAll('.wd').forEach(w=>{const v=String(D()[w.dataset.f]||'');const e=w.querySelector('.v');e.textContent=v||(w.dataset.f==='w'?'peso':'rip');e.classList.toggle('ph',!v);});
+}
+const QK=[0.25,0.5,1,2,5,10,20];
+function keypad(f){
+  const k=n=>'<button data-a="k" data-f="'+f+'" data-k="'+n+'">'+(n==='b'?'⌫':n==='x'?'C':n)+'</button>';
+  return '<div class="kp">'+['1','2','3','4','5','6','7','8','9'].map(k).join('')+(f==='w'?k(','):k('x'))+k('0')+k('b')+'</div>';
 }
 function inputBlock(ex,dr){
   if(ex.type==='c'){
-    return '<div class="step"><button data-a="rminus">−</button><input data-in="r" inputmode="numeric" placeholder="rip" value="'+esc(dr.r)+'"><button data-a="rplus">+</button></div><div class="muted" style="text-align:center">ripetizioni fatte</div>';
+    const v=String(dr.r||'');
+    return '<div class="wd" data-f="r"><span class="v'+(v?'':' ph')+'">'+(v||'rip')+'</span><span class="u">rip</span></div>'+keypad('r')+
+      '<div class="step"><button data-a="rminus">−</button><div class="disp muted">ripetizioni fatte</div><button data-a="rplus">+</button></div>';
   }
-  const disp=dispHTML(dr.d||0);
-  return '<div class="inrow"><input data-in="w" inputmode="decimal" placeholder="peso" value="'+esc(dr.w)+'"><span class="u">kg</span></div>'+
-         '<div class="step"><button data-a="dminus">−</button><div class="disp">'+disp+'</div><button data-a="dplus">+</button></div>';
+  const v=String(dr.w||'');
+  return '<div class="wd" data-f="w"><span class="v'+(v?'':' ph')+'">'+(v||'peso')+'</span><span class="u">kg</span></div>'+
+    '<div class="qk">'+QK.map(q=>'<button class="p" data-a="q" data-q="'+q+'">+'+fmtW(q)+'</button>').join('')+QK.map(q=>'<button class="m" data-a="q" data-q="-'+q+'">−'+fmtW(q)+'</button>').join('')+'</div>'+
+    keypad('w')+
+    '<div class="step"><button data-a="dminus">−</button><div class="disp">'+dispHTML(dr.d||0)+'</div><button data-a="dplus">+</button></div>';
+}
+function keyIn(f,k){
+  const dr=D();let v=String(dr[f]||'');
+  if(k==='b'){v=v.slice(0,-1);dr.fresh=false;}
+  else if(k==='x'){v='';dr.fresh=false;}
+  else if(k===','){if(dr.fresh)v='0,';else if(!v.includes(','))v=(v||'0')+',';dr.fresh=false;}
+  else{
+    if(dr.fresh){v='';dr.fresh=false;}
+    const part=v.split(',');
+    if(part[1]!==undefined&&part[1].length>=2)return;
+    if(v.replace(',','').length>=6)return;
+    v=(v==='0')?k:v+k;
+  }
+  dr[f]=v;updStep();
+}
+function quickAdd(q){
+  const dr=D();const cur=parseW(dr.w)||0;
+  dr.w=fmtW(Math.max(0,Math.round((cur+q)*100)/100));dr.fresh=false;updStep();
 }
 function cellAtt(editable,cur,ex,w,i){
   if(editable==='all')return ' data-a="editcellx" data-ex="'+ex.id+'" data-w="'+w+'" data-i="'+i+'"';
@@ -531,7 +567,7 @@ function move(arr,i,dir){const j=i+dir;if(j<0||j>=arr.length)return;[arr[i],arr[
 function openCellFor(s,ex,i){
   const p=plan(s.planId);
   const c=(s.data[ex.id]||[])[i];
-  ui.mdraft=c?(c.sk?{sk:true,w:'',r:'',d:0}:(ex.type==='c'?{r:String(c.r),d:0}:{w:fmtW(c.w),d:c.d||0})):initDraft(p,s,ex,i);
+  ui.mdraft=c?(c.sk?{sk:true,w:'',r:'',d:0}:(ex.type==='c'?{r:String(c.r),d:0,fresh:true}:{w:fmtW(c.w),d:c.d||0,fresh:true})):initDraft(p,s,ex,i);
   ui.modal={t:'cell',sid:s.id,exId:ex.id,i};render();
 }
 function openCell(i){const {s,ex}=curEx();openCellFor(s,ex,i);}
@@ -556,6 +592,8 @@ function act(a,t){
     let i=0;while(i<n&&arr[i])i++;if(i>=n)break;
     arr[i]={sk:true};if(i<n-1)s.restEnd=Date.now()+ex.rest*1000;save();render();break;}
   case 'skiprest':{const s=curSession();s.restEnd=null;save();render();break;}
+  case 'k':keyIn(t.f,t.k);break;
+  case 'q':quickAdd(parseFloat(t.q));break;
   case 'dplus':D().d=clamp((D().d||0)+1,-20,20);updStep();break;
   case 'dminus':D().d=clamp((D().d||0)-1,-20,20);updStep();break;
   case 'rplus':D().r=String((parseInt(D().r,10)||0)+1);updStep();break;
