@@ -122,7 +122,7 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=15; // da aumentare insieme a CACHE in sw.js
+const VER=16; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -769,12 +769,28 @@ async function updateApp(){
     location.reload();
   }catch(e){toast('Non riuscito: controlla la connessione');}
 }
+// aggiunge gli allenamenti copiati dal quaderno senza toccare quelli già registrati
+function importNotebook(f){
+  const p=activePlan();if(!p||!Array.isArray(f.sessions))throw new Error('bad');
+  const list=[];let have=0,lost=0;
+  f.sessions.forEach(x=>{
+    const d=p.days[x.day];if(!d){lost++;return;}
+    if(db.sessions.some(s=>s.planId===p.id&&s.dayId===d.id&&s.week===x.week)){have++;return;}
+    const data={};
+    Object.keys(x.ex).forEach(n=>{const e=d.exercises.find(e=>e.name===n);if(e)data[e.id]=x.ex[n];else lost++;});
+    list.push({id:uid(),planId:p.id,dayId:d.id,week:x.week,start:new Date(x.date+'T12:00:00').toISOString(),gym:x.gym||'',comment:x.comment||'',data,started:{},cur:d.exercises.length,finished:true,restEnd:null,manual:true});
+  });
+  if(!list.length){toast(have?'Questi allenamenti ci sono già':'Niente da aggiungere alla scheda attiva');return;}
+  if(!confirm('Aggiungere '+list.length+' allenamenti dal quaderno alla scheda «'+p.name+'»?'+(have?'\n'+have+' già presenti: non li tocco.':'')+(lost?'\n'+lost+' voci non corrispondono alla scheda e restano fuori.':'')))return;
+  db.sessions.push(...list);ui.dk='';save();render();toast('Aggiunti '+list.length+' allenamenti ✓');
+}
 function importData(file){
   if(!file)return;
   const r=new FileReader();
   r.onload=()=>{
     try{
       const d=JSON.parse(r.result);
+      if(d&&d.type==='palestra-quaderno'){importNotebook(d);return;}
       if(!d||!Array.isArray(d.plans)||!Array.isArray(d.sessions))throw new Error('bad');
       if(!confirm('Sostituire tutti i dati attuali con quelli del file?'))return;
       db=d;ui.pid=null;ui.dk='';save();render();toast('Dati importati ✓');
