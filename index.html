@@ -50,6 +50,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 table.grid{border-collapse:collapse;width:100%;text-align:center}
 .grid th,.grid td{border:1px solid var(--bd);padding:6px 3px;min-width:54px;height:46px;font-size:15px;vertical-align:middle}
 .grid th{color:var(--mu);font-weight:600;background:var(--card)}
+.grid th.dt.ed{color:var(--tx);text-decoration:underline dotted;cursor:pointer}
 .grid th.dt{min-width:46px;font-size:12px;padding:6px 2px;font-weight:400}
 .grid th.wk{min-width:30px;padding:6px 2px}
 .grid th small{display:block;font-size:11px;font-weight:400}
@@ -318,6 +319,10 @@ function cellAtt(editable,cur,ex,w,i){
   if(editable&&cur)return ' data-a="editcell" data-i="'+i+'"';
   return '';
 }
+function dtAtt(editable,ss,p,dayId,w){
+  if(!(editable==='all'||(editable&&ss)))return '';
+  return p?' data-a="sessedit" data-w="'+w+'" data-p="'+p.id+'" data-d="'+dayId+'"':' ';
+}
 function sessionFor(p,dayId,w){
   const ss=db.sessions.filter(s=>s.planId===p.id&&s.dayId===dayId&&s.week===w).sort((a,b)=>a.start<b.start?-1:1);
   return ss[ss.length-1]||null;
@@ -331,7 +336,7 @@ function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   for(let w=1;w<=6;w++){
     const cells=cellsFor(p,dayId,ex.id,w),cur=w===curWeek;
     const ss=sessionFor(p,dayId,w);
-    h+='<tr class="'+(cur?'cur':'')+'"><th class="dt">'+(ss?shortDate(ss.start):'')+'</th><th class="wk">'+w+'</th>';
+    h+='<tr class="'+(cur?'cur':'')+'"><th class="dt'+(dtAtt(editable,ss)?' ed':'')+'"'+dtAtt(editable,ss,p,dayId,w)+'>'+(ss?shortDate(ss.start):(editable==='all'?'+':''))+'</th><th class="wk">'+w+'</th>';
     for(let i=0;i<n;i++)h+='<td class="'+(cur&&i===activeI?'act':'')+'"'+cellAtt(editable,cur,ex,w,i)+'>'+cellHTML(ex,cells[i])+'</td>';
     h+='</tr>';
   }
@@ -568,15 +573,15 @@ function act(a,t){
     openCellFor(s,d.exercises.find(e=>e.id===t.ex),+t.i);break;}
   case 'dedit':ui.dedit=!ui.dedit;render();break;
   case 'sessedit':{
-    const p=plan(ui.pid),d=findDay(p,ui.dview),w=+t.w,s=sessionFor(p,d.id,w);
+    const p=plan(t.p||ui.pid),d=findDay(p,t.d||ui.dview),w=+t.w,s=sessionFor(p,d.id,w);
     ui.sd=s?{date:isoDay(s.start),gym:s.gym||'',comment:s.comment||''}:{date:isoDay(new Date().toISOString()),gym:'',comment:''};
-    ui.modal={t:'sess',sid:s?s.id:null,week:w,dayId:d.id};render();break;}
+    ui.modal={t:'sess',sid:s?s.id:null,week:w,dayId:d.id,planId:p.id};render();break;}
   case 'savesess':{
     const m=ui.modal,x=ui.sd,mm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x.date);
     if(!mm){toast('Scegli la data');break;}
     const start=new Date(+mm[1],+mm[2]-1,+mm[3],12,0).toISOString();
     if(m.sid){const s=db.sessions.find(q=>q.id===m.sid);s.start=start;s.gym=x.gym;s.comment=x.comment;}
-    else{const p=plan(ui.pid);db.sessions.push({id:uid(),planId:p.id,dayId:m.dayId,week:m.week,start,gym:x.gym,comment:x.comment,data:{},started:{},cur:0,finished:true,manual:true,restEnd:null});}
+    else{const p=plan(m.planId);db.sessions.push({id:uid(),planId:p.id,dayId:m.dayId,week:m.week,start,gym:x.gym,comment:x.comment,data:{},started:{},cur:0,finished:true,manual:true,restEnd:null});}
     ui.modal=null;save();render();break;}
   case 'sessdel':{
     const m=ui.modal,s=db.sessions.find(q=>q.id===m.sid);
