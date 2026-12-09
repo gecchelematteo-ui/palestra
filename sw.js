@@ -1,8 +1,8 @@
-const CACHE = 'palestra-v14';
+const CACHE = 'palestra-v15';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -16,9 +16,17 @@ self.addEventListener('activate', e => {
 // Cache subito, poi aggiorna in background (funziona anche senza rete)
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // richiesta di aggiornamento dall'app: va in rete e sostituisce la copia salvata
+  if (e.request.cache === 'reload' && e.request.mode !== 'navigate') {
+    e.respondWith(fetch(e.request).then(async res => {
+      if (res.ok) await (await caches.open(CACHE)).put(e.request, res.clone());
+      return res;
+    }));
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => {
-      const net = fetch(e.request).then(res => {
+      const net = fetch(e.request.url, { cache: 'no-cache' }).then(res => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));

@@ -87,6 +87,9 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .editbox.on .ico{background:#fff;color:var(--ac)}
 .tile.on{background:linear-gradient(160deg,#ff5a50,#d9261b);border-color:#ff8a82}
 .tile.on .ico{background:#fff;color:var(--ac)}
+.leg{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bd);border-radius:0;padding:10px 4px}
+.leg:first-child{border-top:0}.leg.on{background:#ffffff14;border-radius:10px}.leg:disabled{opacity:.6}
+.leg i{flex:0 0 12px;height:12px;border-radius:50%}.leg .cells{display:block}
 .sessrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wd{display:flex;align-items:baseline;justify-content:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin:8px 0;min-height:60px}
 .wd .v{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.wd .v.ph{color:var(--mu);font-weight:400;font-size:24px}.wd .u{color:var(--mu)}
@@ -119,6 +122,7 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
+const VER=15; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -223,7 +227,7 @@ function cellText(ex,c){
 }
 
 /* ====== stato interfaccia ====== */
-const ui={dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gex:null,modal:null,draft:{},dk:'',mdraft:{},xd:{}};
+const ui={gsel:null,dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gex:null,modal:null,draft:{},dk:'',mdraft:{},xd:{}};
 const D=()=>ui.modal&&ui.modal.t==='cell'?ui.mdraft:ui.draft;
 
 let tt=null;
@@ -449,7 +453,7 @@ function seriesFor(name){
       const cells=(s.data[ex.id]||[]).slice(0,setsOf(ex));
       const ok=cells.filter(c=>c&&!c.sk);if(!ok.length)return;
       const y=ex.type==='c'?Math.max(...ok.map(c=>c.r)):Math.max(...ok.map(c=>c.w));
-      out.push({date:s.start,week:s.week,y,ex,cells,plan:p.name});
+      out.push({id:s.id+ex.id,date:s.start,week:s.week,y,ex,cells,plan:p.name});
     });
   });
   return out;
@@ -469,23 +473,63 @@ function renderGraf(){
   const ser=seriesFor(ui.gex);
   h+='<select data-ch="gex">'+names.map(n=>'<option'+(n===ui.gex?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
   if(!ser.length)return h+'<p class="muted">Nessun dato ancora per questo esercizio.</p>';
-  const bw=ser[0].ex.type==='c';
-  h+='<p class="muted">'+(bw?'Ripetizioni massime':'Peso massimo (kg)')+' per allenamento · primo: <b>'+fmtW(ser[0].y)+'</b> · ultimo: <b>'+fmtW(ser[ser.length-1].y)+'</b></p>'+lineChart(ser);
-  h+='<div class="card">'+ser.slice().reverse().slice(0,10).map(r=>'<div class="entry"><b>'+esc(fmtDate(r.date))+'</b> <span class="muted">sett. '+r.week+'</span><div class="cells">'+r.cells.map(c=>cellText(r.ex,c)).join(' · ')+'</div></div>').join('')+'</div>';
+  const bw=ser[ser.length-1].ex.type==='c';
+  const same=ser.filter(r=>(r.ex.type==='c')===bw);
+  const shown=same.slice(-8);
+  if(!shown.some(r=>r.id===ui.gsel))ui.gsel=null;
+  h+='<p class="muted">'+(bw?'Ripetizioni':'Peso (kg)')+' di ogni serie, un filo per ogni allenamento'+(same.length>8?' (ultimi 8)':'')+'. Tocca una data per metterla in evidenza.</p>'+chart3d(shown,bw,ui.gsel);
+  h+='<div class="card">'+same.slice().reverse().map(r=>{
+    const k=shown.indexOf(r);
+    return '<button class="leg'+(ui.gsel===r.id?' on':'')+'" '+(k<0?'disabled':'data-a="gsel" data-s="'+r.id+'"')+'><i style="background:'+(k<0?'transparent':GC[shown.length-1-k])+'"></i><span><b>'+esc(fmtDate(r.date))+'</b> <span class="muted">sett. '+r.week+'</span><span class="cells">'+Array.from(r.cells,c=>cellText(r.ex,c)).join(' · ')+'</span></span></button>';
+  }).join('')+'</div>';
   return h;
 }
-function lineChart(ser){
-  const W=340,H=200,L=40,R=14,T=16,B=30;
-  const ys=ser.map(r=>r.y);let lo=Math.min(...ys),hi=Math.max(...ys);
-  if(lo===hi){lo-=1;hi+=1;}else{const m=(hi-lo)*0.15;lo-=m;hi+=m;}
-  const X=i=>ser.length===1?(L+W-R)/2:L+(W-L-R)*i/(ser.length-1);
-  const Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+// grafico a tre assi: x = serie, y = kg o ripetizioni, z (profondità) = data
+const GC=['#ff3b30','#fbbf24','#4ade80','#38bdf8','#c084fc','#f9a8d4','#fb923c','#ffffff'];
+function chart3d(rows,bw,sel){
+  const W=360,H=310,L=36,DX=78,DY=86,BOT=28,TOP=24;
+  const WP=W-L-DX-38,HP=H-BOT-DY-TOP,B=H-BOT;
+  const val=c=>bw?c.r:c.w;
+  const pts=rows.map(r=>Array.from({length:setsOf(r.ex)},(_,i)=>{const c=r.cells[i];return c&&!c.sk?val(c):null;}));
+  const all=pts.flat().filter(v=>v!=null);
+  let lo=Math.min(...all),hi=Math.max(...all);
+  const m=lo===hi?1:(hi-lo)*0.2;lo=Math.max(0,lo-m);hi+=m;
+  const ns=Math.max(...rows.map(r=>setsOf(r.ex))),n=rows.length;
+  const xf=i=>(i+0.2)/(ns-1+0.4);
+  const zf=k=>n===1?0:k/(n-1);
+  const X=(f,z)=>+(L+f*WP+z*DX).toFixed(1);
+  const Y=(v,z)=>+(B-(v-lo)/(hi-lo)*HP-z*DY).toFixed(1);
+  const line=(x1,y1,x2,y2,c,w,o)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||1)+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';
+  const text=(x,y,t,anchor,color,size,bold)=>'<text x="'+x+'" y="'+y+'" fill="'+(color||'#a9a9a9')+'" font-size="'+(size||10)+'" text-anchor="'+(anchor||'middle')+'"'+(bold?' font-weight="700"':'')+'>'+t+'</text>';
   let g='';
-  for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#5a5a5a"/><text x="'+(L-5)+'" y="'+(y+4)+'" fill="#8b93a1" font-size="11" text-anchor="end">'+fmtW(Math.round(v*10)/10)+'</text>';}
-  const pts=ser.map((r,i)=>X(i)+','+Y(r.y)).join(' ');
-  g+='<polygon points="'+X(0)+','+(H-B)+' '+pts+' '+X(ser.length-1)+','+(H-B)+'" fill="#ff3b3033"/><polyline points="'+pts+'" fill="none" stroke="#ff3b30" stroke-width="3" stroke-linejoin="round"/>';
-  ser.forEach((r,i)=>{g+='<circle cx="'+X(i)+'" cy="'+Y(r.y)+'" r="4" fill="#ff3b30" stroke="#fff" stroke-width="1.5"/>';if(ser.length<=10)g+='<text x="'+X(i)+'" y="'+(Y(r.y)-9)+'" fill="#e8eaed" font-size="10" text-anchor="middle">'+fmtW(r.y)+'</text>';});
-  g+='<text x="'+L+'" y="'+(H-8)+'" fill="#8b93a1" font-size="11">'+shortDate(ser[0].date)+'</text><text x="'+(W-R)+'" y="'+(H-8)+'" fill="#8b93a1" font-size="11" text-anchor="end">'+shortDate(ser[ser.length-1].date)+'</text>';
+  // pareti e pavimento
+  for(let t=0;t<=3;t++){
+    const v=lo+(hi-lo)*t/3;
+    g+=line(X(0,0),Y(v,0),X(0,1),Y(v,1),'#4d4d4d')+line(X(0,1),Y(v,1),X(1,1),Y(v,1),'#4d4d4d')+text(L-4,Y(v,0)+3,fmtW(Math.round(v*10)/10),'end');
+  }
+  g+=line(X(0,0),Y(lo,0),X(0,0),Y(hi,0),'#777')+line(X(0,1),Y(lo,1),X(0,1),Y(hi,1),'#4d4d4d')+line(X(1,1),Y(lo,1),X(1,1),Y(hi,1),'#4d4d4d');
+  g+=line(X(0,0),Y(lo,0),X(1,0),Y(lo,0),'#777')+line(X(0,0),Y(lo,0),X(0,1),Y(lo,1),'#777')+line(X(1,0),Y(lo,0),X(1,1),Y(lo,1),'#777');
+  for(let i=0;i<ns;i++)g+=line(X(xf(i),0),Y(lo,0),X(xf(i),1),Y(lo,1),'#4d4d4d')+text(X(xf(i),0),B+13,'S'+(i+1));
+  rows.forEach((r,k)=>{
+    g+=line(X(0,zf(k)),Y(lo,zf(k)),X(1,zf(k)),Y(lo,zf(k)),'#444')+
+       text(X(1,zf(k))+4,Y(lo,zf(k))+3,shortDate(r.date),'start',sel===r.id?'#fff':GC[n-1-k],9,sel===r.id);
+  });
+  // fili: prima i più lontani (recenti); quello scelto per ultimo, sopra gli altri
+  const order=rows.map((r,k)=>k).reverse();
+  if(sel)order.sort((a,b)=>(rows[a].id===sel)-(rows[b].id===sel));
+  order.forEach(k=>{
+    const z=zf(k),c=GC[n-1-k],on=sel===rows[k].id,o=sel&&!on?0.18:1;
+    let d='',pen=false,dots='';
+    pts[k].forEach((v,i)=>{
+      if(v==null){pen=false;return;}
+      const x=X(xf(i),z),y=Y(v,z);
+      d+=(pen?'L':'M')+x+' '+y;pen=true;
+      dots+=line(x,y,x,Y(lo,z),c,1,0.25*o)+'<circle cx="'+x+'" cy="'+y+'" r="'+(on?4.5:3.5)+'" fill="'+c+'" opacity="'+o+'"/>';
+      if(on||(!sel&&k===n-1))dots+=text(x,y-7,fmtW(v),'middle','#fff',10,true);
+    });
+    g+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(on?3:2)+'" stroke-linejoin="round" opacity="'+o+'"/>'+dots;
+  });
+  g+=text(L-4,Y(hi,0)-9,bw?'rip':'kg','end','#f2f2f2',11,true)+text(X(0.5,0),H-2,'serie','middle','#f2f2f2',11,true)+text(W-4,Y(lo,1)-12,'data','end','#f2f2f2',11,true);
   return '<svg class="chart" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
 }
 
@@ -542,7 +586,8 @@ function renderPlanList(){
 function renderData(){
   return '<h1>Dati</h1><button data-a="pback">‹ Torna alla scheda</button>'+
     '<div class="card"><h3>Backup</h3><p class="muted">I dati sono solo su questo telefono. Esporta il file e mandalo al PC.<br>Ultimo backup: '+(db.lastExport?esc(fmtDate(db.lastExport)):'mai')+'</p>'+
-    '<div class="row"><button class="primary" data-a="export">Esporta</button><button data-a="import">Importa</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>';
+    '<div class="row"><button class="primary" data-a="export">Esporta</button><button data-a="import">Importa</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>'+
+    '<div class="card"><h3>Aggiornamento</h3><p class="muted">Scarica l\u2019ultima versione senza chiudere l\u2019app. Serve la connessione; i tuoi dati restano.<br>Versione installata: '+VER+'</p><button class="big primary" data-a="update">Aggiorna app</button></div>';
 }
 
 /* ====== modali ====== */
@@ -696,6 +741,8 @@ function act(a,t){
     if(ui.modal.exId){const old=d.exercises.findIndex(q=>q.id===ui.modal.exId);e.id=ui.modal.exId;d.exercises[old]=e;}else{e.id=uid();d.exercises.push(e);}
     ui.modal=null;save();render();break;}
   case 'export':exportData();break;
+  case 'update':updateApp();break;
+  case 'gsel':ui.gsel=ui.gsel===t.s?null:t.s;renderApp();break;
   case 'import':{const f=$('#imp');f.onchange=()=>importData(f.files[0]);f.click();break;}
   }
 }
@@ -709,6 +756,18 @@ async function exportData(){
   }catch(e){if(e&&e.name==='AbortError'){return;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);render();
+}
+async function updateApp(){
+  toast('Aggiorno…');
+  try{
+    // cache:'reload' = il service worker va in rete e sostituisce la copia salvata
+    const res=await Promise.all(['./','./index.html','./manifest.json'].map(f=>fetch(f,{cache:'reload'})));
+    if(res.some(r=>!r.ok))throw new Error('http');
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg)await reg.update().catch(()=>{});
+    try{sessionStorage.setItem('updated','1');}catch(e){}
+    location.reload();
+  }catch(e){toast('Non riuscito: controlla la connessione');}
 }
 function importData(file){
   if(!file)return;
@@ -743,7 +802,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.ch;if(!k)return;
   const v=e.target.value;
-  if(k==='gex'){ui.gex=v;render();}
+  if(k==='gex'){ui.gex=v;ui.gsel=null;render();}
   else if(k==='pname'){plan(ui.pid).name=v.trim()||'Scheda';save();}
   else if(k==='dtitle'){findDay(plan(ui.pid),e.target.dataset.d).title=v.trim()||'Giorno';save();}
   else if(k==='xtype'){ui.xd.type=v;renderModal();}
@@ -755,6 +814,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 if(curSession())wake();
 render();
+try{if(sessionStorage.getItem('updated')){sessionStorage.removeItem('updated');toast('App aggiornata · versione '+VER);}}catch(e){}
 </script>
 </body>
 </html>
