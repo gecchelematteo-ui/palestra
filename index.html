@@ -69,6 +69,8 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .rest{text-align:center;padding:14px;border:2px solid var(--wa);border-radius:16px;margin:12px 0;background:#2a2410}
 .timer{font-size:56px;font-weight:800;color:var(--wa);font-variant-numeric:tabular-nums}
 .badge{display:inline-block;background:var(--acd);color:var(--ac);border-radius:8px;padding:1px 8px;font-size:12px;margin-left:6px}
+.tap{cursor:pointer}.tap:active{filter:brightness(1.15)}
+.sessrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .dayopen{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;text-align:left}
 .dayh{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .dayh input{flex:1}
@@ -192,7 +194,7 @@ function cellText(ex,c){
 }
 
 /* ====== stato interfaccia ====== */
-const ui={tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gex:null,modal:null,draft:{},dk:'',mdraft:{},xd:{}};
+const ui={dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gex:null,modal:null,draft:{},dk:'',mdraft:{},xd:{}};
 const D=()=>ui.modal&&ui.modal.t==='cell'?ui.mdraft:ui.draft;
 
 let tt=null;
@@ -309,6 +311,16 @@ function inputBlock(ex,dr){
   return '<div class="inrow"><input data-in="w" inputmode="decimal" placeholder="peso" value="'+esc(dr.w)+'"><span class="u">kg</span></div>'+
          '<div class="step"><button data-a="dminus">−</button><div class="disp">'+disp+'</div><button data-a="dplus">+</button></div>';
 }
+function cellAtt(editable,cur,ex,w,i){
+  if(editable==='all')return ' data-a="editcellx" data-ex="'+ex.id+'" data-w="'+w+'" data-i="'+i+'"';
+  if(editable&&cur)return ' data-a="editcell" data-i="'+i+'"';
+  return '';
+}
+function sessionFor(p,dayId,w){
+  const ss=db.sessions.filter(s=>s.planId===p.id&&s.dayId===dayId&&s.week===w).sort((a,b)=>a.start<b.start?-1:1);
+  return ss[ss.length-1]||null;
+}
+const isoDay=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   const n=setsOf(ex);
   let h='<div class="gridw"><table class="grid"><thead><tr><th></th>';
@@ -317,7 +329,7 @@ function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   for(let w=1;w<=6;w++){
     const cells=cellsFor(p,dayId,ex.id,w),cur=w===curWeek;
     h+='<tr class="'+(cur?'cur':'')+'"><th>'+w+'</th>';
-    for(let i=0;i<n;i++)h+='<td class="'+(cur&&i===activeI?'act':'')+'"'+(cur&&editable?' data-a="editcell" data-i="'+i+'"':'')+'>'+cellHTML(ex,cells[i])+'</td>';
+    for(let i=0;i<n;i++)h+='<td class="'+(cur&&i===activeI?'act':'')+'"'+cellAtt(editable,cur,ex,w,i)+'>'+cellHTML(ex,cells[i])+'</td>';
     h+='</tr>';
   }
   return h+'</tbody></table></div>';
@@ -417,7 +429,7 @@ function renderPlanTab(){
     '<div class="muted">'+(isAct?'Scheda attiva · ':'')+p.days.length+' giorni · 6 settimane'+(isAct?' · ora settimana '+Math.min(weekNow(p),6):'')+'</div>'+
     '<div class="row"><button data-a="toggleedit">'+(ed?'Fine modifica':'Modifica')+'</button><button data-a="plist">Schede e dati</button><button data-a="newplan">+ Nuova</button></div>';
   p.days.forEach((d,di)=>{
-    h+='<div class="card"><div class="dayh">'+(ed?'<b>'+(di+1)+'</b><input data-ch="dtitle" data-d="'+d.id+'" value="'+esc(d.title)+'"><button data-a="dmove" data-d="'+d.id+'" data-dir="-1">↑</button><button data-a="dmove" data-d="'+d.id+'" data-dir="1">↓</button><button class="danger" data-a="ddel" data-d="'+d.id+'">✕</button>':'<button class="dayopen" data-a="dayopen" data-d="'+d.id+'"><span>'+(di+1)+' – '+esc(d.title)+'</span><span>›</span></button>')+'</div>';
+    h+='<div class="card'+(ed?'':' tap')+'"'+(ed?'':' data-a="dayopen" data-d="'+d.id+'"')+'><div class="dayh">'+(ed?'<b>'+(di+1)+'</b><input data-ch="dtitle" data-d="'+d.id+'" value="'+esc(d.title)+'"><button data-a="dmove" data-d="'+d.id+'" data-dir="-1">↑</button><button data-a="dmove" data-d="'+d.id+'" data-dir="1">↓</button><button class="danger" data-a="ddel" data-d="'+d.id+'">✕</button>':'<button class="dayopen" data-a="dayopen" data-d="'+d.id+'"><span>'+(di+1)+' – '+esc(d.title)+'</span><span>›</span></button>')+'</div>';
     if(ed){
       h+='<ul class="exl ed">'+d.exercises.map(e=>'<li><div class="t"><b>'+esc(e.name)+'</b><div class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</div></div><button data-a="exmove" data-d="'+d.id+'" data-e="'+e.id+'" data-dir="-1">↑</button><button data-a="exmove" data-d="'+d.id+'" data-e="'+e.id+'" data-dir="1">↓</button><button data-a="exedit" data-d="'+d.id+'" data-e="'+e.id+'">✎</button><button class="danger" data-a="exdel" data-d="'+d.id+'" data-e="'+e.id+'">✕</button></li>').join('')+'</ul><button data-a="exadd" data-d="'+d.id+'">+ Esercizio</button>';
     }else{
@@ -437,9 +449,18 @@ function renderDayView(){
   if(!d){ui.dview=null;return renderPlanTab();}
   const w=p.id===db.activePlanId?weekNow(p):0;
   let h='<button data-a="dayback">‹ Torna alla scheda</button><h1>'+esc(d.title)+'</h1><div class="muted">'+esc(p.name)+(w?' · ora settimana '+Math.min(w,6):'')+'</div>';
+  h+='<div class="row"><button class="'+(ui.dedit?'primary':'')+'" data-a="dedit">'+(ui.dedit?'Fine modifica dati':'Modifica dati')+'</button></div>';
+  if(ui.dedit){
+    h+='<div class="card"><h3>Allenamenti registrati</h3><p class="muted">Per ogni settimana aggiungi prima l\'allenamento con la sua data, poi tocca le celle delle tabelle per inserire i dati.</p>';
+    for(let k=1;k<=6;k++){
+      const ss=sessionFor(p,d.id,k);
+      h+='<div class="entry sessrow"><span><b>Sett. '+k+'</b> · '+(ss?esc(shortDate(ss.start))+(ss.gym?' · '+esc(ss.gym):''):'<span class="muted">non registrato</span>')+'</span><button data-a="sessedit" data-w="'+k+'">'+(ss?'✎ Modifica':'+ Aggiungi')+'</button></div>';
+    }
+    h+='</div>';
+  }
   if(!d.exercises.length)h+='<p class="muted">Nessun esercizio.</p>';
   d.exercises.forEach(ex=>{
-    h+='<div class="card"><h3>'+esc(ex.name)+'</h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × massimo possibile':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,Math.min(w,6),ex,-1,false)+'</div>';
+    h+='<div class="card"><h3>'+esc(ex.name)+'</h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × massimo possibile':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,Math.min(w,6),ex,-1,ui.dedit?'all':false)+'</div>';
   });
   return h;
 }
@@ -464,12 +485,15 @@ function renderModal(){
     const s=curSession();if(!s){ui.modal=null;el.innerHTML='';return;}
     b='<h2>Commento</h2><label>Palestra (facoltativo)</label><input data-in="gym" list="gyms" value="'+esc(s.gym)+'"><datalist id="gyms">'+gymList().map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist><label>Commento sull\'allenamento</label><textarea data-in="comment">'+esc(s.comment)+'</textarea><button class="big primary" data-a="closemodal">Fatto</button>';
   }else if(m.t==='cell'){
-    const s=curSession(),p=s&&plan(s.planId),d=p&&p.days.find(x=>x.id===s.dayId),ex=d&&d.exercises.find(e=>e.id===m.exId);
+    const s=db.sessions.find(x=>x.id===m.sid),p=s&&plan(s.planId),d=p&&p.days.find(x=>x.id===s.dayId),ex=d&&d.exercises.find(e=>e.id===m.exId);
     if(!ex){ui.modal=null;el.innerHTML='';return;}
     b='<h2>'+esc(ex.name)+'</h2><div class="muted">Settimana '+s.week+' · serie '+(m.i+1)+'</div>'+
       '<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ch="mskip" style="width:auto"'+(ui.mdraft.sk?' checked':'')+'> Serie saltata</label>'+
       (ui.mdraft.sk?'':inputBlock(ex,ui.mdraft))+
       '<div class="row"><button class="danger" data-a="clearcell">Svuota</button><button data-a="closemodal">Annulla</button><button class="primary" data-a="savecell">Salva</button></div>';
+  }else if(m.t==='sess'){
+    const x=ui.sd;
+    b='<h2>'+(m.sid?'Allenamento':'Aggiungi allenamento')+'</h2><div class="muted">Settimana '+m.week+'</div><label>Data</label><input type="date" data-in="s:date" value="'+esc(x.date)+'"><label>Palestra (facoltativo)</label><input data-in="s:gym" list="gyms" value="'+esc(x.gym)+'"><datalist id="gyms">'+gymList().map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist><label>Commento (facoltativo)</label><textarea data-in="s:comment">'+esc(x.comment)+'</textarea><div class="row">'+(m.sid?'<button class="danger" data-a="sessdel">Elimina</button>':'')+'<button data-a="closemodal">Annulla</button><button class="primary" data-a="savesess">Salva</button></div>';
   }else if(m.t==='ex'){
     const x=ui.xd;
     b='<h2>'+(m.exId?'Modifica esercizio':'Nuovo esercizio')+'</h2><label>Nome</label><input data-in="x:name" value="'+esc(x.name)+'">'+
@@ -487,12 +511,13 @@ function renderModal(){
 /* ====== azioni ====== */
 function findDay(p,id){return p.days.find(d=>d.id===id);}
 function move(arr,i,dir){const j=i+dir;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];}
-function openCell(i){
-  const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId),ex=d.exercises[s.cur];
+function openCellFor(s,ex,i){
+  const p=plan(s.planId);
   const c=(s.data[ex.id]||[])[i];
   ui.mdraft=c?(c.sk?{sk:true,w:'',r:'',d:0}:(ex.type==='c'?{r:String(c.r),d:0}:{w:fmtW(c.w),d:c.d||0})):initDraft(p,s,ex,i);
-  ui.modal={t:'cell',exId:ex.id,i};render();
+  ui.modal={t:'cell',sid:s.id,exId:ex.id,i};render();
 }
+function openCell(i){const {s,ex}=curEx();openCellFor(s,ex,i);}
 function cellFromDraft(ex,dr){
   if(ex.type==='c'){const r=parseInt(dr.r,10);if(isNaN(r)||r<0){toast('Inserisci le ripetizioni');return null;}return {r};}
   const w=parseW(dr.w);if(w==null){toast('Inserisci il peso');return null;}return {w,d:dr.d||0};
@@ -501,7 +526,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 
 function act(a,t){
   switch(a){
-  case 'tab':ui.tab=t.t;if(t.t==='plan')ui.sview='plan';ui.dview=null;render();window.scrollTo(0,0);break;
+  case 'tab':ui.tab=t.t;if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'startex':{ensureAudio();const {s,ex}=curEx();s.started[ex.id]=true;save();render();break;}
   case 'confirm':{
@@ -528,18 +553,42 @@ function act(a,t){
   case 'discard':if(confirm('Annullare l\'allenamento? I dati di oggi vanno persi.')){const s=curSession();db.sessions=db.sessions.filter(x=>x!==s);db.currentSessionId=null;save();unwake();render();}break;
   case 'editcell':openCell(+t.i);break;
   case 'savecell':{
-    const {s,ex}=curEx(),i=ui.modal.i,arr=s.data[ex.id]||(s.data[ex.id]=[]);
-    if(ui.mdraft.sk)arr[i]={sk:true};else{const c=cellFromDraft(ex,ui.mdraft);if(!c)break;arr[i]=c;}
+    const m=ui.modal,s=db.sessions.find(x=>x.id===m.sid),p=s&&plan(s.planId),d=p&&findDay(p,s.dayId),ex=d&&d.exercises.find(e=>e.id===m.exId);
+    if(!ex){ui.modal=null;render();break;}
+    const arr=s.data[ex.id]||(s.data[ex.id]=[]);
+    if(ui.mdraft.sk)arr[m.i]={sk:true};else{const c=cellFromDraft(ex,ui.mdraft);if(!c)break;arr[m.i]=c;}
     ui.modal=null;save();render();break;}
-  case 'clearcell':{const {s,ex}=curEx();const arr=s.data[ex.id]||[];delete arr[ui.modal.i];ui.modal=null;save();render();break;}
+  case 'clearcell':{const m=ui.modal,s=db.sessions.find(x=>x.id===m.sid);if(s&&s.data[m.exId])delete s.data[m.exId][m.i];ui.modal=null;save();render();break;}
+  case 'editcellx':{
+    const p=plan(ui.pid),d=findDay(p,ui.dview),w=+t.w,s=sessionFor(p,d.id,w);
+    if(!s){toast('Prima aggiungi l\'allenamento della settimana '+w);break;}
+    openCellFor(s,d.exercises.find(e=>e.id===t.ex),+t.i);break;}
+  case 'dedit':ui.dedit=!ui.dedit;render();break;
+  case 'sessedit':{
+    const p=plan(ui.pid),d=findDay(p,ui.dview),w=+t.w,s=sessionFor(p,d.id,w);
+    ui.sd=s?{date:isoDay(s.start),gym:s.gym||'',comment:s.comment||''}:{date:isoDay(new Date().toISOString()),gym:'',comment:''};
+    ui.modal={t:'sess',sid:s?s.id:null,week:w,dayId:d.id};render();break;}
+  case 'savesess':{
+    const m=ui.modal,x=ui.sd,mm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x.date);
+    if(!mm){toast('Scegli la data');break;}
+    const start=new Date(+mm[1],+mm[2]-1,+mm[3],12,0).toISOString();
+    if(m.sid){const s=db.sessions.find(q=>q.id===m.sid);s.start=start;s.gym=x.gym;s.comment=x.comment;}
+    else{const p=plan(ui.pid);db.sessions.push({id:uid(),planId:p.id,dayId:m.dayId,week:m.week,start,gym:x.gym,comment:x.comment,data:{},started:{},cur:0,finished:true,manual:true,restEnd:null});}
+    ui.modal=null;save();render();break;}
+  case 'sessdel':{
+    const m=ui.modal,s=db.sessions.find(q=>q.id===m.sid);
+    if(!s)break;
+    if(!s.finished){toast('Questo è l\'allenamento in corso');break;}
+    if(!confirm('Eliminare questo allenamento e tutti i suoi dati?'))break;
+    db.sessions=db.sessions.filter(q=>q!==s);ui.modal=null;save();render();break;}
   case 'gtab':ui.gtab=t.t;render();break;
   /* scheda */
   case 'toggleedit':ui.editing=!ui.editing;ui.dview=null;render();break;
-  case 'dayopen':ui.dview=t.d;render();window.scrollTo(0,0);break;
-  case 'dayback':ui.dview=null;render();window.scrollTo(0,0);break;
+  case 'dayopen':ui.dview=t.d;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'dayback':ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
   case 'pback':ui.sview='plan';render();break;
-  case 'popen':ui.pid=t.p;ui.dview=null;ui.sview='plan';ui.editing=false;render();window.scrollTo(0,0);break;
+  case 'popen':ui.pid=t.p;ui.dview=null;ui.dedit=false;ui.sview='plan';ui.editing=false;render();window.scrollTo(0,0);break;
   case 'setactive':db.activePlanId=t.p;save();render();toast('Scheda attivata');break;
   case 'newplan':ui.np={name:'Scheda '+(db.plans.length+1),days:'5'};ui.modal={t:'newplan'};render();break;
   case 'savenp':{
@@ -617,6 +666,7 @@ document.addEventListener('input',e=>{
   else if(k==='gym'&&s){s.gym=v;save();}
   else if(k.startsWith('x:'))ui.xd[k.slice(2)]=v;
   else if(k.startsWith('np:'))ui.np[k.slice(3)]=v;
+  else if(k.startsWith('s:'))ui.sd[k.slice(2)]=v;
 });
 document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.ch;if(!k)return;
