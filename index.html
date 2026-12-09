@@ -73,6 +73,7 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .timer{font-size:56px;font-weight:800;color:var(--wa);font-variant-numeric:tabular-nums}
 .badge{display:inline-block;background:var(--acd);color:var(--ac);border-radius:8px;padding:1px 8px;font-size:12px;margin-left:6px}
 .tap{cursor:pointer}.tap:active{filter:brightness(1.15)}
+.icb{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center}
 .sessrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wd{display:flex;align-items:baseline;justify-content:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin:8px 0;min-height:60px}
 .wd .v{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.wd .v.ph{color:var(--mu);font-weight:400;font-size:24px}.wd .u{color:var(--mu)}
@@ -117,9 +118,13 @@ const shortDate=iso=>{const d=new Date(iso);return String(d.getDate()).padStart(
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
 const I={
- play:'<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><rect x="9" y="11" width="6" height="2" rx="1"/><rect x="6.5" y="6.5" width="2.5" height="11" rx="1"/><rect x="15" y="6.5" width="2.5" height="11" rx="1"/><rect x="4" y="8.5" width="2.5" height="7" rx="1"/><rect x="17.5" y="8.5" width="2.5" height="7" rx="1"/><rect x="1.5" y="11" width="2.5" height="2" rx=".6"/><rect x="20" y="11" width="2.5" height="2" rx=".6"/></svg>',
  chart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
  list:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+ binder:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M2.5 7.5h5M2.5 12h5M2.5 16.5h5"/></svg>',
+ backup:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5a4.75 4.75 0 0 1-.5 9.5z"/><path d="M12 16v-6M9.5 12.5L12 10l2.5 2.5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
  chat:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
 };
 
@@ -255,7 +260,7 @@ function renderHome(){
    '<ol class="exl">'+d.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol>'+
    '<button class="big primary" data-a="start">▶ Inizia allenamento</button></div>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
-   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': vai in Scheda → Schede e dati → Esporta.</p>':'');
+   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': vai in Scheda, tocca la nuvola, poi Esporta.</p>':'');
 }
 function startSession(){
   const p=activePlan();if(!p)return;
@@ -474,13 +479,14 @@ function lineChart(ser){
 /* ---- Scheda ---- */
 function renderPlanTab(){
   if(ui.sview==='list')return renderPlanList();
+  if(ui.sview==='data')return renderData();
   if(ui.dview&&!ui.editing)return renderDayView();
   const p=plan(ui.pid)||activePlan();
   if(!p)return '<h1>Scheda</h1><div class="card"><p class="muted">Nessuna scheda.</p><button class="big primary" data-a="newplan">+ Nuova scheda</button></div>';
   ui.pid=p.id;const ed=ui.editing,isAct=p.id===db.activePlanId;
-  let h='<h1>'+(ed?'<input data-ch="pname" value="'+esc(p.name)+'">':esc(p.name))+'</h1>'+
-    '<div class="muted">'+(isAct?'Scheda attiva · ':'')+p.days.length+' giorni · 6 settimane'+(isAct?' · ora settimana '+Math.min(weekNow(p),6):'')+'</div>'+
-    '<div class="row"><button data-a="toggleedit">'+(ed?'Fine modifica':'Modifica')+'</button><button data-a="plist">Schede e dati</button><button data-a="newplan">+ Nuova</button></div>';
+  const ib=(a,ic,lbl,cls)=>'<button class="icb '+(cls||'')+'" data-a="'+a+'" aria-label="'+lbl+'" title="'+lbl+'">'+ic+'</button>';
+  let h='<div class="row icons">'+ib('toggleedit',I.edit,'Modifica',ed?'primary':'')+ib('plist',I.binder,'Schede')+ib('pdata',I.backup,'Dati')+ib('newplan',I.plus,'Nuova scheda')+'</div>'+
+    (ed?'<label>Nome scheda</label><input data-ch="pname" value="'+esc(p.name)+'">':'');
   p.days.forEach((d,di)=>{
     h+='<div class="card'+(ed?'':' tap')+'"'+(ed?'':' data-a="dayopen" data-d="'+d.id+'"')+'><div class="dayh">'+(ed?'<b>'+(di+1)+'</b><input data-ch="dtitle" data-d="'+d.id+'" value="'+esc(d.title)+'"><button data-a="dmove" data-d="'+d.id+'" data-dir="-1">↑</button><button data-a="dmove" data-d="'+d.id+'" data-dir="1">↓</button><button class="danger" data-a="ddel" data-d="'+d.id+'">✕</button>':'<button class="dayopen" data-a="dayopen" data-d="'+d.id+'"><span>'+(di+1)+' – '+esc(d.title)+'</span><span>›</span></button>')+'</div>';
     if(ed){
@@ -501,16 +507,8 @@ function renderDayView(){
   const p=plan(ui.pid)||activePlan(),d=p&&findDay(p,ui.dview);
   if(!d){ui.dview=null;return renderPlanTab();}
   const w=p.id===db.activePlanId?weekNow(p):0;
-  let h='<button data-a="dayback">‹ Torna alla scheda</button><h1>'+esc(d.title)+'</h1><div class="muted">'+esc(p.name)+(w?' · ora settimana '+Math.min(w,6):'')+'</div>';
+  let h='<button data-a="dayback">‹ Torna alla scheda</button><h1>'+esc(d.title)+'</h1>';
   h+='<div class="row"><button class="'+(ui.dedit?'primary':'')+'" data-a="dedit">'+(ui.dedit?'Fine modifica dati':'Modifica dati')+'</button></div>';
-  if(ui.dedit){
-    h+='<div class="card"><h3>Allenamenti registrati</h3><p class="muted">Per ogni settimana aggiungi prima l\'allenamento con la sua data, poi tocca le celle delle tabelle per inserire i dati.</p>';
-    for(let k=1;k<=6;k++){
-      const ss=sessionFor(p,d.id,k);
-      h+='<div class="entry sessrow"><span><b>Sett. '+k+'</b> · '+(ss?esc(shortDate(ss.start))+(ss.gym?' · '+esc(ss.gym):''):'<span class="muted">non registrato</span>')+'</span><button data-a="sessedit" data-w="'+k+'">'+(ss?'✎ Modifica':'+ Aggiungi')+'</button></div>';
-    }
-    h+='</div>';
-  }
   if(!d.exercises.length)h+='<p class="muted">Nessun esercizio.</p>';
   d.exercises.forEach(ex=>{
     h+='<div class="card"><h3>'+esc(ex.name)+'</h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × massimo possibile':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,Math.min(w,6),ex,-1,ui.dedit?'all':false)+'</div>';
@@ -518,15 +516,18 @@ function renderDayView(){
   return h;
 }
 function renderPlanList(){
-  let h='<h1>Schede e dati</h1><button data-a="pback">‹ Torna alla scheda</button>';
+  let h='<h1>Schede</h1><button data-a="pback">‹ Torna alla scheda</button>';
   db.plans.forEach(p=>{
     const n=finishedOf(p.id).length;
     h+='<div class="card"><b>'+esc(p.name)+'</b>'+(p.id===db.activePlanId?'<span class="badge">attiva</span>':'')+'<div class="muted">'+p.days.length+' giorni · '+n+' allenamenti fatti</div><div class="row"><button data-a="popen" data-p="'+p.id+'">Apri</button>'+(p.id===db.activePlanId?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Attiva</button>')+'</div></div>';
   });
-  h+='<button class="big" data-a="newplan">+ Nuova scheda</button>'+
-     '<div class="card"><h3>Backup</h3><p class="muted">I dati sono solo su questo telefono. Esporta il file e mandalo al PC.<br>Ultimo backup: '+(db.lastExport?esc(fmtDate(db.lastExport)):'mai')+'</p>'+
-     '<div class="row"><button class="primary" data-a="export">Esporta</button><button data-a="import">Importa</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>';
+  h+='<button class="big" data-a="newplan">+ Nuova scheda</button>';
   return h;
+}
+function renderData(){
+  return '<h1>Dati</h1><button data-a="pback">‹ Torna alla scheda</button>'+
+    '<div class="card"><h3>Backup</h3><p class="muted">I dati sono solo su questo telefono. Esporta il file e mandalo al PC.<br>Ultimo backup: '+(db.lastExport?esc(fmtDate(db.lastExport)):'mai')+'</p>'+
+    '<div class="row"><button class="primary" data-a="export">Esporta</button><button data-a="import">Importa</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>';
 }
 
 /* ====== modali ====== */
@@ -642,6 +643,7 @@ function act(a,t){
   case 'dayopen':ui.dview=t.d;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'dayback':ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
+  case 'pdata':ui.sview='data';render();window.scrollTo(0,0);break;
   case 'pback':ui.sview='plan';render();break;
   case 'popen':ui.pid=t.p;ui.dview=null;ui.dedit=false;ui.sview='plan';ui.editing=false;render();window.scrollTo(0,0);break;
   case 'setactive':db.activePlanId=t.p;save();render();toast('Scheda attivata');break;
