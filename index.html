@@ -50,6 +50,8 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 table.grid{border-collapse:collapse;width:100%;text-align:center}
 .grid th,.grid td{border:1px solid var(--bd);padding:6px 3px;min-width:54px;height:46px;font-size:15px;vertical-align:middle}
 .grid th{color:var(--mu);font-weight:600;background:var(--card)}
+.grid th.dt{min-width:46px;font-size:12px;padding:6px 2px;font-weight:400}
+.grid th.wk{min-width:30px;padding:6px 2px}
 .grid th small{display:block;font-size:11px;font-weight:400}
 .grid td b{display:block;font-weight:600}
 .grid td i{display:block;font-style:normal;font-size:12px;color:var(--ac);letter-spacing:1px;line-height:1}
@@ -323,12 +325,13 @@ function sessionFor(p,dayId,w){
 const isoDay=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   const n=setsOf(ex);
-  let h='<div class="gridw"><table class="grid"><thead><tr><th></th>';
+  let h='<div class="gridw"><table class="grid"><thead><tr><th class="dt">Data</th><th class="wk"></th>';
   for(let i=0;i<n;i++)h+='<th>S'+(i+1)+'<small>'+target(ex,i)+'</small></th>';
   h+='</tr></thead><tbody>';
   for(let w=1;w<=6;w++){
     const cells=cellsFor(p,dayId,ex.id,w),cur=w===curWeek;
-    h+='<tr class="'+(cur?'cur':'')+'"><th>'+w+'</th>';
+    const ss=sessionFor(p,dayId,w);
+    h+='<tr class="'+(cur?'cur':'')+'"><th class="dt">'+(ss?shortDate(ss.start):'')+'</th><th class="wk">'+w+'</th>';
     for(let i=0;i<n;i++)h+='<td class="'+(cur&&i===activeI?'act':'')+'"'+cellAtt(editable,cur,ex,w,i)+'>'+cellHTML(ex,cells[i])+'</td>';
     h+='</tr>';
   }
