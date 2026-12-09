@@ -16,7 +16,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html{background:#1b1b1b}
 body{margin:0;min-height:100vh;background:repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 6px),linear-gradient(160deg,#4a4a4a 0%,#2a2a2a 45%,#181818 100%);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-#app{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 14px calc(110px + var(--sa))}
+#app{max-width:560px;margin:0 auto;padding:calc(14px + var(--st)) 14px calc(130px + var(--sa))}
 h1,h2,h3{font-family:var(--hf);text-transform:uppercase;letter-spacing:1px;text-shadow:0 2px 4px #000a}
 h1{font-size:32px;margin:6px 0 12px;text-align:center}h2{font-size:25px;margin:4px 0 6px}h3{font-size:19px;margin:0}
 .muted{color:var(--mu);font-size:14px}
@@ -38,7 +38,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .exl.ed li{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:10px;padding:6px 8px}
 .exl.ed li .t{flex:1;min-width:0}
 .exl.ed button{padding:4px 9px;min-height:36px}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;background:var(--bar);border-top:1px solid #fff;border-radius:26px 26px 0 0;box-shadow:0 -6px 18px #000a;padding:6px 10px calc(8px + var(--sa));max-width:560px;margin:0 auto}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + var(--sa));display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;background:var(--bar);border:1px solid #fff;border-radius:999px;box-shadow:0 6px 20px #000b;padding:6px 18px;max-width:536px;margin:0 auto}
 .tabs button{background:none;border:0;color:#555;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:52px}
 .tabs button.on{color:var(--ac)}
 .tabs .playbtn{width:68px;height:68px;border-radius:50%;margin:-26px auto 0;background:var(--ac);color:#fff;justify-content:center;border:4px solid var(--bar);box-shadow:0 4px 14px #0008}
@@ -73,11 +73,18 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .timer{font-size:56px;font-weight:800;color:var(--wa);font-variant-numeric:tabular-nums}
 .badge{display:inline-block;background:var(--acd);color:var(--ac);border-radius:8px;padding:1px 8px;font-size:12px;margin-left:6px}
 .tap{cursor:pointer}.tap:active{filter:brightness(1.15)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.tiles,.tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 2px 10px;min-height:92px;border-radius:18px;background:linear-gradient(160deg,#3d3d3d,#262626);border:1px solid #5a5a5a;box-shadow:0 3px 10px #0007}
 .tile .ico{width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#ff5a50,#e0281d);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #0009}
 .tile .ico svg{width:23px;height:23px}
 .tile .lb{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--tx)}
+.tiles3 .tile{background:#fff;border-color:#fff}
+.tiles3 .tile .lb{color:#222}
+.editbox{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:12px 0;padding:12px;min-height:64px;border-radius:16px;background:linear-gradient(160deg,#333,#242424);border:1px solid var(--bd);box-shadow:0 2px 8px #0006}
+.editbox .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,#ff5a50,#e0281d);color:#fff;display:flex;align-items:center;justify-content:center}
+.editbox .lb{font-family:var(--hf);font-size:21px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.editbox.on{background:linear-gradient(160deg,#ff5a50,#d9261b);border-color:#ff8a82}
+.editbox.on .ico{background:#fff;color:var(--ac)}
 .tile.on{background:linear-gradient(160deg,#ff5a50,#d9261b);border-color:#ff8a82}
 .tile.on .ico{background:#fff;color:var(--ac)}
 .sessrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -95,7 +102,7 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .dayh button{padding:4px 9px;min-height:36px}
 #modal .ov{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 #modal .sh{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:16px 16px calc(18px + var(--sa))}
-#toast{position:fixed;left:50%;bottom:calc(100px + var(--sa));transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(120px + var(--sa));transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;font-weight:600}
 #toast.show{opacity:1}
 .chart{width:100%;height:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px}
 .seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1}.seg button.on{background:var(--ac);color:#fff;font-weight:700}
@@ -491,7 +498,7 @@ function renderPlanTab(){
   if(!p)return '<h1>Scheda</h1><div class="card"><p class="muted">Nessuna scheda.</p><button class="big primary" data-a="newplan">+ Nuova scheda</button></div>';
   ui.pid=p.id;const ed=ui.editing,isAct=p.id===db.activePlanId;
   const ib=(a,ic,lbl,on)=>'<button class="tile'+(on?' on':'')+'" data-a="'+a+'" aria-label="'+lbl+'"><span class="ico">'+ic+'</span><span class="lb">'+lbl+'</span></button>';
-  let h='<div class="tiles">'+ib('toggleedit',I.edit,ed?'Fine':'Modifica',ed)+ib('plist',I.binder,'Schede')+ib('pdata',I.backup,'Dati')+ib('newplan',I.plus,'Nuova')+'</div>'+
+  let h='<div class="tiles3">'+ib('newplan',I.plus,'Nuova')+ib('pdata',I.backup,'Dati')+ib('plist',I.binder,'Schede')+'</div>'+
     (ed?'<label>Nome scheda</label><input data-ch="pname" value="'+esc(p.name)+'">':'');
   p.days.forEach((d,di)=>{
     h+='<div class="card'+(ed?'':' tap')+'"'+(ed?'':' data-a="dayopen" data-d="'+d.id+'"')+'><div class="dayh">'+(ed?'<b>'+(di+1)+'</b><input data-ch="dtitle" data-d="'+d.id+'" value="'+esc(d.title)+'"><button data-a="dmove" data-d="'+d.id+'" data-dir="-1">↑</button><button data-a="dmove" data-d="'+d.id+'" data-dir="1">↓</button><button class="danger" data-a="ddel" data-d="'+d.id+'">✕</button>':'<button class="dayopen" data-a="dayopen" data-d="'+d.id+'"><span>'+(di+1)+' – '+esc(d.title)+'</span><span>›</span></button>')+'</div>';
@@ -502,10 +509,12 @@ function renderPlanTab(){
     }
     h+='</div>';
   });
+  const eb='<button class="editbox'+(ed?' on':'')+'" data-a="toggleedit"><span class="ico">'+I.edit+'</span><span class="lb">'+(ed?'Fine':'Modifica')+'</span></button>';
   if(ed){
-    h+='<button class="big" data-a="dadd">+ Giorno</button><div class="row">'+(isAct?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>')+'<button data-a="dupplan">Duplica scheda</button><button class="danger" data-a="delplan">Elimina scheda</button></div>';
-  }else if(!isAct){
-    h+='<button class="big primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>';
+    h+='<button class="big" data-a="dadd">+ Giorno</button><div class="row">'+(isAct?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>')+'<button data-a="dupplan">Duplica scheda</button><button class="danger" data-a="delplan">Elimina scheda</button></div>'+eb;
+  }else{
+    h+=eb;
+    if(!isAct)h+='<button class="big primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>';
   }
   return h;
 }
