@@ -76,8 +76,8 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .sessrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wd{display:flex;align-items:baseline;justify-content:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin:8px 0;min-height:60px}
 .wd .v{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.wd .v.ph{color:var(--mu);font-weight:400;font-size:24px}.wd .u{color:var(--mu)}
-.qk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
-.qk button{padding:0;min-height:38px;font-size:13px;font-weight:700;border-radius:9px}
+.qk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.qk button{padding:0;min-height:46px;font-size:16px;font-weight:700;border-radius:10px}
 .qk .p{color:#7ee0a0}.qk .m{color:var(--rd)}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
 .kp button{min-height:46px;font-size:22px;padding:0}
@@ -324,7 +324,7 @@ function updStep(){
   const disp=root.querySelector('.disp');if(disp&&D().d!==undefined&&root.querySelector('[data-a=dminus]'))disp.innerHTML=dispHTML(D().d||0);
   root.querySelectorAll('.wd').forEach(w=>{const v=String(D()[w.dataset.f]||'');const e=w.querySelector('.v');e.textContent=v||(w.dataset.f==='w'?'peso':'rip');e.classList.toggle('ph',!v);});
 }
-const QK=[0.25,0.5,1,2,5,10,20];
+const QK=[1.25,2.5];
 function keypad(f){
   const k=n=>'<button data-a="k" data-f="'+f+'" data-k="'+n+'">'+(n==='b'?'⌫':n==='x'?'C':n)+'</button>';
   return '<div class="kp">'+['1','2','3','4','5','6','7','8','9'].map(k).join('')+(f==='w'?k(','):k('x'))+k('0')+k('b')+'</div>';
