@@ -337,7 +337,7 @@ function inputBlock(ex,dr){
   }
   const v=String(dr.w||'');
   return '<div class="wd" data-f="w"><span class="v'+(v?'':' ph')+'">'+(v||'peso')+'</span><span class="u">kg</span></div>'+
-    '<div class="qk">'+QK.map(q=>'<button class="p" data-a="q" data-q="'+q+'">+'+fmtW(q)+'</button>').join('')+QK.map(q=>'<button class="m" data-a="q" data-q="-'+q+'">−'+fmtW(q)+'</button>').join('')+'</div>'+
+    '<div class="qk">'+QK.slice().reverse().map(q=>'<button class="m" data-a="q" data-q="-'+q+'">−'+fmtW(q)+'</button>').join('')+QK.map(q=>'<button class="p" data-a="q" data-q="'+q+'">+'+fmtW(q)+'</button>').join('')+'</div>'+
     keypad('w')+
     '<div class="step"><button data-a="dminus">−</button><div class="disp">'+dispHTML(dr.d||0)+'</div><button data-a="dplus">+</button></div>';
 }
