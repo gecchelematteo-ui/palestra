@@ -130,10 +130,32 @@ table.mt th.lbl{position:sticky;left:0;z-index:1;text-align:left;min-width:112px
 table.mt td{height:34px;font-size:14px;min-width:60px}table.mt th{height:34px}
 table.mt tr.sec th,table.mt tr.sec td{color:var(--ac);background:var(--bg);height:28px}
 .grid .ratio{display:block;font-size:11px;color:var(--mu)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.two>div{display:flex;flex-direction:column;justify-content:flex-end}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#splash{position:fixed;inset:0;z-index:50;background:#D1D1D1;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:spoff .25s ease 2.05s forwards}
+#splash svg{width:92vw;max-width:520px;height:auto;overflow:visible;transform-origin:16.57% 21.9%;animation:spzoom .5s cubic-bezier(.7,0,.9,.5) 1.7s forwards}
+#splash .sr{animation:spl .6s cubic-bezier(.2,1.3,.4,1) .1s backwards}
+#splash .sg{animation:spr .6s cubic-bezier(.2,1.3,.4,1) .25s backwards}
+#splash .s1{animation:spt .45s cubic-bezier(.2,.9,.3,1) .75s backwards}
+#splash .s2{animation:spt .45s cubic-bezier(.2,.9,.3,1) .95s backwards}
+@keyframes spl{from{transform:translate(-700px,260px);opacity:0}}
+@keyframes spr{from{transform:translate(700px,-260px);opacity:0}}
+@keyframes spt{from{transform:translateX(90px);opacity:0}}
+@keyframes spzoom{to{transform:translate(33.43%,28.1%) scale(55)}}
+@keyframes spoff{to{opacity:0;visibility:hidden}}
+.seg button{min-width:0;padding:10px 2px;font-size:14px}
+.mw select{padding:8px}.mw .kp button{min-height:44px}
+.mhead{display:grid;grid-template-columns:1fr 132px;gap:8px}.mhead input{font-size:14px;padding:8px 4px}
+.mc{width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:14px;margin-top:6px}
+.mc.go .draw{stroke-dasharray:1;animation:draw .7s ease backwards}.mc.go .fade{animation:fade .3s ease .55s backwards}
+.sum{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bd);border-radius:0;padding:8px 2px;min-height:40px}
+.sum b{white-space:nowrap}.sum.no{color:var(--mu)}
+.banner{border:2px solid var(--wa);background:#2a2410;border-radius:16px;padding:12px;margin:10px 0}
+.rtx{white-space:normal;word-break:break-word}.rtx h3{margin:12px 0 4px;color:var(--ac)}.rtx p{margin:6px 0}.rtx ul{margin:4px 0;padding-left:20px}
+details summary{cursor:pointer;min-height:32px;font-weight:700}.two>div{display:flex;flex-direction:column;justify-content:flex-end}
 </style>
 </head>
 <body>
+<div id="splash"><svg viewBox="100 25 1750 480" aria-label="Matteo Gecchele Coaching"><path class="sg" fill="#6B6B6B" d="M271 488L546 40L821 488L602 410L654 380L546 201L436 380L488 410Z"/><path class="sr" fill="#FF3131" d="M115 488L390 40L665 488L446 410L498 380L390 201L280 380L332 410Z"/><path class="s1" fill="#393939" fill-rule="evenodd" d="M1201 124L1218 124L1226 128L1236 140L1237 150L1238 214L1236 229L1228 243L1214 248L1196 248L1188 244L1180 236L1176 224L1177 144L1181 135L1187 128L1194 124ZM1314 124L1333 124L1344 132L1348 138L1351 156L1351 164L1348 166L1329 166L1324 148L1319 146L1316 149L1314 154L1314 218L1316 223L1320 226L1323 226L1327 219L1327 200L1320 194L1320 178L1322 176L1350 177L1351 246L1348 248L1340 248L1339 242L1336 240L1325 248L1306 248L1298 243L1292 234L1289 216L1290 150L1292 138L1296 133L1306 125ZM1454 124L1470 124L1479 128L1486 138L1488 144L1489 171L1486 174L1466 173L1464 170L1464 148L1457 146L1453 151L1452 216L1454 223L1460 226L1464 222L1464 198L1466 196L1486 195L1490 198L1488 233L1479 244L1466 248L1448 248L1440 244L1432 236L1428 225L1429 148L1433 136L1440 128L1446 124ZM1526 124L1542 124L1551 128L1560 137L1562 150L1562 171L1558 174L1539 172L1537 170L1536 149L1530 146L1526 152L1526 216L1528 224L1532 226L1536 222L1537 198L1538 196L1559 195L1563 198L1563 220L1560 236L1552 244L1540 248L1520 248L1513 244L1504 234L1501 220L1501 156L1504 140L1513 128ZM806 124L838 124L841 126L850 188L852 187L855 178L862 126L865 124L898 124L900 126L899 248L880 248L877 246L877 187L876 180L872 184L864 247L840 247L832 188L828 180L826 172L826 246L824 248L804 247L804 126ZM926 124L963 124L966 126L978 244L976 248L956 248L951 228L940 228L937 230L935 248L914 248L912 246L920 154ZM990 124L1038 124L1040 126L1040 147L1029 148L1026 150L1026 246L1024 248L1003 248L1000 246L1001 150L999 148L988 148L986 146L986 126ZM1050 124L1098 124L1102 126L1101 147L1089 148L1087 150L1088 246L1085 248L1064 248L1062 246L1062 150L1059 148L1049 148L1048 146L1048 126ZM1117 124L1160 124L1164 126L1162 148L1142 148L1139 150L1139 170L1141 172L1159 172L1162 174L1162 194L1158 196L1142 196L1139 198L1139 222L1141 224L1163 224L1164 226L1164 246L1163 248L1116 248L1113 246L1113 126ZM1369 124L1412 124L1416 126L1414 148L1394 148L1391 150L1391 170L1393 172L1411 172L1414 174L1414 194L1410 196L1394 196L1391 198L1391 222L1393 224L1415 224L1416 226L1416 246L1415 248L1368 248L1365 246L1365 126ZM1578 124L1600 124L1600 166L1602 168L1609 168L1612 166L1612 124L1636 125L1636 246L1635 248L1612 247L1612 194L1610 192L1600 194L1600 247L1577 248L1576 246L1576 126ZM1654 124L1699 124L1702 126L1702 146L1701 148L1681 148L1678 150L1678 170L1680 172L1698 172L1701 176L1700 196L1678 198L1678 222L1704 225L1704 246L1702 248L1654 248L1652 246L1652 126ZM1718 124L1738 124L1741 126L1741 224L1746 228L1766 228L1768 230L1768 246L1766 248L1718 248L1716 246L1716 126ZM1782 124L1826 124L1828 126L1828 147L1806 148L1804 150L1804 171L1824 172L1828 174L1828 194L1826 196L1806 196L1804 197L1804 223L1828 224L1830 226L1830 246L1828 248L1781 248L1778 246L1778 126ZM1206 146L1202 150L1200 154L1200 218L1202 222L1208 226L1212 224L1212 216L1212 154L1212 148ZM946 154L941 181L941 208L948 208L951 206Z"/><path class="s2" fill="#2f2f2f" fill-rule="evenodd" d="M870 303L938 304L952 314L956 322L957 331L954 333L946 332L943 324L934 316L864 316L857 322L853 330L853 372L857 381L864 387L869 388L930 388L940 383L946 370L954 370L957 372L956 382L944 396L934 400L865 400L854 395L848 390L844 384L840 372L841 328L845 317L854 308L861 304ZM1000 303L1068 304L1084 316L1088 322L1088 330L1088 373L1088 380L1084 388L1076 396L1064 400L996 400L984 395L977 388L972 376L972 325L976 316L984 308L990 304ZM1162 303L1166 304L1171 309L1230 397L1230 400L1217 400L1208 385L1200 378L1128 378L1120 382L1110 399L1096 399L1096 396L1103 388L1157 306ZM1266 303L1334 304L1348 314L1352 322L1353 331L1350 333L1342 332L1339 324L1330 316L1260 316L1253 322L1249 330L1249 372L1253 381L1260 387L1265 388L1326 388L1336 383L1342 370L1350 370L1353 372L1352 382L1340 396L1330 400L1261 400L1250 395L1244 390L1240 384L1236 372L1237 328L1241 317L1250 308L1257 304ZM1374 303L1382 303L1384 306L1384 343L1386 345L1470 345L1472 342L1472 304L1476 303L1484 304L1484 399L1474 400L1472 398L1472 362L1470 357L1386 357L1384 360L1384 398L1373 400L1372 398L1372 306ZM1510 303L1514 303L1518 306L1518 398L1516 400L1505 398L1505 306ZM1541 303L1548 304L1639 378L1642 378L1642 306L1646 303L1653 304L1654 306L1654 398L1652 400L1644 400L1554 325L1550 324L1549 326L1550 398L1548 400L1538 400L1537 306ZM1700 303L1768 304L1784 316L1788 322L1788 330L1786 333L1776 332L1775 325L1765 316L1694 316L1688 321L1684 332L1684 370L1689 382L1700 388L1765 387L1775 378L1776 364L1774 362L1734 362L1730 359L1730 353L1734 350L1780 350L1786 353L1788 358L1788 380L1780 392L1774 396L1764 400L1696 400L1680 392L1672 376L1672 325L1676 316L1684 308L1690 304ZM1000 316L994 316L990 320L984 328L984 370L984 375L990 383L1000 388L1061 388L1072 382L1076 375L1076 328L1071 320L1062 316ZM1162 322L1137 357L1134 366L1190 366L1192 361L1188 359L1167 325Z"/></svg></div>
 <div id="app"></div>
 <div id="modal"></div>
 <div id="toast"></div>
@@ -141,7 +163,7 @@ table.mt tr.sec th,table.mt tr.sec td{color:var(--ac);background:var(--bg);heigh
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=20; // da aumentare insieme a CACHE in sw.js
+const VER=21; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -220,7 +242,7 @@ function load(){
 }
 // aggiunge le parti nuove ai dati già salvati o importati
 function ensure(d){
-  d.meas=d.meas||[];d.tests=d.tests||[];d.person=d.person||{birth:'',height:null};
+  d.meas=d.meas||[];d.tests=d.tests||[];d.reports=d.reports||[];d.person=d.person||{birth:'',height:null};
   d.testEx=d.testEx||[{id:'panca',name:'Panca',unit:'kg'},{id:'squat',name:'Squat',unit:'kg'},{id:'military',name:'Military press',unit:'kg'},{id:'trazioni',name:'Trazioni',unit:'rip'}];
   return d;
 }
@@ -255,7 +277,7 @@ function cellText(ex,c){
 
 /* ====== stato interfaccia ====== */
 const ui={gsel:null,dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gday:null,modal:null,draft:{},dk:'',mdraft:{},xd:{},hl:{},md:null,tdr:null,pd:null,te:null,allW:false};
-const D=()=>ui.modal&&ui.modal.t==='cell'?ui.mdraft:ui.draft;
+const D=()=>ui.modal&&ui.modal.t==='cell'?ui.mdraft:ui.modal&&ui.modal.t==='meas'?ui.md.d:ui.draft;
 
 let tt=null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2300);}
@@ -307,11 +329,11 @@ function renderHome(){
   const p=activePlan();
   if(!p||!p.days.length)return '<h1>Allenamento</h1><div class="card"><h2>Nessuna scheda pronta</h2><p class="muted">Crea una scheda nella sezione Scheda.</p></div>';
   const w=weekNow(p);
-  if(w>6)return '<h1>Allenamento</h1><div class="card"><h2>Scheda completata 🎉</h2><p class="muted">Le 6 settimane di «'+esc(p.name)+'» sono finite. Crea una nuova scheda (o duplica questa) dalla sezione Scheda.</p></div>';
+  if(w>6&&!p.cont)return '<h1>Allenamento</h1>'+banner()+'<div class="card"><h2>Scheda completata 🎉</h2><p class="muted">Le 6 settimane di «'+esc(p.name)+'» sono finite. Puoi continuare con questa scheda o crearne una nuova dalla sezione Scheda.</p><button class="big primary" data-a="pcont">Continua ad allenarti</button></div>';
   const di=nextDayIdx(p),d=p.days[di];
   const f=finishedOf(p.id),last=f[f.length-1];
   const never=!db.lastExport,old=db.lastExport&&(Date.now()-new Date(db.lastExport))>14*864e5;
-  return '<h1>Allenamento</h1><div class="card"><div class="muted">'+esc(p.name)+' · Settimana '+w+' di 6</div>'+
+  return '<h1>Allenamento</h1>'+banner()+'<div class="card"><div class="muted">'+esc(p.name)+' · Settimana '+w+(w>6?' (oltre le 6)':' di 6')+'</div>'+
    '<h2>Giorno '+(di+1)+' – '+esc(d.title)+'</h2>'+
    '<ol class="exl">'+d.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol>'+
    '<button class="big primary" data-a="start">▶ Inizia allenamento</button></div>'+
@@ -380,10 +402,11 @@ function dispHTML(d){
 }
 // aggiorna solo il contatore, senza ridisegnare: la tastiera resta aperta e lo schermo non si sposta
 function updStep(){
-  const root=ui.modal&&ui.modal.t==='cell'?$('#modal'):$('#app');
+  const root=ui.modal&&(ui.modal.t==='cell'||ui.modal.t==='meas')?$('#modal'):$('#app');
   if(!root)return;
   const disp=root.querySelector('.disp');if(disp&&D().d!==undefined&&root.querySelector('[data-a=dminus]'))disp.innerHTML=dispHTML(D().d||0);
-  root.querySelectorAll('.wd').forEach(w=>{const v=String(D()[w.dataset.f]||'');const e=w.querySelector('.v');e.textContent=v||(w.dataset.f==='w'?'peso':'rip');e.classList.toggle('ph',!v);});
+  root.querySelectorAll('.wd').forEach(w=>{const v=String(D()[w.dataset.f]||'');const e=w.querySelector('.v');e.textContent=v||w.dataset.ph||(w.dataset.f==='w'?'peso':'rip');e.classList.toggle('ph',!v);});
+  if(ui.modal&&ui.modal.t==='meas')mdSync();
 }
 const QK=[1.25,2.5];
 function keypad(f){
@@ -439,7 +462,8 @@ function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   let h='<div class="gridw"><table class="grid"><thead><tr><th class="dt">Data</th><th class="wk"></th>';
   for(let i=0;i<n;i++)h+='<th>S'+(i+1)+'<small>'+target(ex,i)+'</small></th>';
   h+='</tr></thead><tbody>';
-  for(let w=1;w<=6;w++){
+  const maxW=Math.max(6,curWeek||0,...db.sessions.filter(s=>s.planId===p.id&&s.dayId===dayId).map(s=>s.week));
+  for(let w=1;w<=maxW;w++){
     const cells=cellsFor(p,dayId,ex.id,w),cur=w===curWeek;
     const ss=sessionFor(p,dayId,w);
     h+='<tr class="'+(cur?'cur':'')+'"><th class="dt'+(dtAtt(editable,ss)?' ed':'')+'"'+dtAtt(editable,ss,p,dayId,w)+'>'+(ss?shortDate(ss.start):(editable==='all'?'+':''))+'</th><th class="wk">'+w+'</th>';
@@ -465,6 +489,7 @@ const gymList=()=>[...new Set(db.sessions.map(s=>s.gym).filter(Boolean))];
 function finishSession(){
   const s=curSession();if(!s)return;
   s.finished=true;s.end=new Date().toISOString();s.restEnd=null;db.currentSessionId=null;
+  const pl=plan(s.planId);if(pl&&!pl.endAsked&&endOf(pl)){pl.endAsked=true;ui.modal={t:'progend',step:1};}
   save();unwake();render();window.scrollTo(0,0);toast('Allenamento salvato ✓');
 }
 
@@ -487,9 +512,10 @@ function daySessions(day){
 }
 function renderGraf(){
   const sb=(k,l)=>'<button data-a="gtab" data-t="'+k+'" class="'+(ui.gtab===k?'on':'')+'">'+l+'</button>';
-  let h='<h1>Progressi</h1><div class="seg">'+sb('es','Esercizi')+sb('co','Corpo')+sb('mx','Massimali')+'</div>';
+  let h='<h1>Progressi</h1><div class="seg">'+sb('es','Esercizi')+sb('co','Corpo')+sb('mx','Massimali')+sb('rs','Resoconto')+'</div>';
   if(ui.gtab==='co')return h+renderCorpo();
   if(ui.gtab==='mx')return h+renderCorpoMax();
+  if(ui.gtab==='rs')return h+renderResoconto();
   const p=activePlan();
   if(!p||!p.days.length)return h+'<p class="muted">Nessun esercizio.</p>';
   if(!p.days.some(d=>d.id===ui.gday)){
@@ -585,6 +611,8 @@ const today=()=>isoDay(new Date().toISOString());
 const measSorted=()=>db.meas.slice().sort((a,b)=>a.date<b.date?-1:1);
 const testsSorted=()=>db.tests.slice().sort((a,b)=>a.date<b.date?-1:1);
 const isFull=m=>Object.keys(m.v).some(k=>k!=='peso');
+// per fine programmazione e resoconto servono tutte le pliche e le circonferenze del grafico
+const isComplete=m=>PLICHE.concat(CIRC_G).every(p=>m.v[p[0]]!=null);
 function ageAt(date){
   const b=db.person.birth;if(!b)return null;
   return +date.slice(0,4)- +b.slice(0,4)-(date.slice(5)<b.slice(5)?1:0);
@@ -750,14 +778,62 @@ function tapChart(svg,ev){
 
 /* finestre di Misure e Massimali */
 function numField(k,lbl,val,ph){return '<label>'+esc(lbl)+'</label><input data-in="'+k+'" inputmode="decimal" value="'+esc(val)+'" placeholder="'+esc(ph||'')+'">';}
+// tutte le voci, nell'ordine in cui si inseriscono
+const MS=[['peso','Peso','kg','Peso corporeo']].concat(PLICHE.map(p=>[p[0],p[1],'mm','Plica']),CIRC.map(c=>[c[0],c[1],'cm','Circonferenza']));
+const mdOthers=()=>measSorted().filter(q=>q.id!==ui.modal.id);
+function mdGo(i){
+  const x=ui.md;x.i=clamp(i,0,MS.length);
+  const v=x.i<MS.length?x.f[MS[x.i][0]]||'':'';
+  x.d={w:v,fresh:!!v};x.anim=true;renderModal();
+}
+// il tastierino scrive nella voce aperta: aggiorna valore, grafico e tasto avanti senza ridisegnare
+function mdSync(){
+  const x=ui.md;if(x.i>=MS.length)return;
+  const k=MS[x.i][0];
+  if(x.d.w)x.f[k]=x.d.w;else delete x.f[k];
+  const c=$('#mchart');if(c)c.innerHTML=miniChart(false);
+  const n=$('#mnext');if(n)n.textContent=x.d.w?'Avanti ›':'Salta ›';
+}
+function miniChart(anim){
+  const x=ui.md,[k,,unit]=MS[x.i];
+  const past=mdOthers().filter(q=>q.v[k]!=null&&q.date<x.date).slice(-9).map(q=>({date:q.date,v:q.v[k]}));
+  const now=parseW(x.f[k]||'');
+  const pts=now==null?past:past.concat({date:x.date,v:now,now:true});
+  if(!pts.length)return '<p class="muted">Nessun valore precedente: questo sarà il primo punto.</p>';
+  const W=340,H=150,L=24,R=24,T=24,B=22;
+  let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));
+  const pad=hi===lo?1:(hi-lo)*0.15;lo-=pad;hi+=pad;
+  const X=i=>+(pts.length===1?W/2:L+i*(W-L-R)/(pts.length-1)).toFixed(1);
+  const Y=v=>+(H-B-(v-lo)/(hi-lo)*(H-T-B)).toFixed(1);
+  let g='<line x1="8" y1="'+(H-B)+'" x2="'+(W-8)+'" y2="'+(H-B)+'" stroke="#4d4d4d"/>';
+  const path=l=>l.map((p,i)=>(i?'L':'M')+X(i)+' '+Y(p.v)).join('');
+  if(past.length>1)g+='<path class="draw" d="'+path(past)+'" pathLength="1" fill="none" stroke="#38bdf8" stroke-width="2"/>';
+  if(now!=null&&past.length)g+='<line x1="'+X(past.length-1)+'" y1="'+Y(past[past.length-1].v)+'" x2="'+X(past.length)+'" y2="'+Y(now)+'" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4 3"/>';
+  pts.forEach((p,i)=>{
+    const every=pts.length<7||(pts.length-1-i)%2===0;
+    g+='<g class="'+(p.now?'':'fade')+'"><circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="'+(p.now?5.5:3)+'" fill="'+(p.now?'#ff3b30':'#38bdf8')+'"'+(p.now?' stroke="#fff" stroke-width="1.5"':'')+'/>'+
+      (every||p.now?'<text x="'+X(i)+'" y="'+(Y(p.v)-9)+'" fill="'+(p.now?'#fff':'#cfcfcf')+'" font-size="10" text-anchor="middle"'+(p.now?' font-weight="700"':'')+'>'+f2(p.v)+'</text>':'')+'</g>';
+  });
+  g+='<text x="8" y="'+(H-7)+'" fill="#a9a9a9" font-size="10">'+dmy(pts[0].date)+'</text>';
+  if(pts.length>1)g+='<text x="'+(W-8)+'" y="'+(H-7)+'" fill="#a9a9a9" font-size="10" text-anchor="end">'+dmy(pts[pts.length-1].date)+'</text>';
+  const last=past[past.length-1];
+  const note=!last?'':'Ultima volta: '+f2(last.v)+' '+unit+' ('+dmy(last.date)+')'+(now==null?'':' · differenza '+(now-last.v>0.004?'+':'')+f2(now-last.v).replace('-','−')+' '+unit);
+  return '<svg class="mc'+(anim?' go':'')+'" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+(note?'<div class="muted">'+note+'</div>':'');
+}
 function measModal(m){
-  const x=ui.md,prev=measSorted().filter(q=>q.date<x.date&&q.id!==m.id).reverse();
-  const last=k=>{const q=prev.find(q=>q.v[k]!=null);return q?fmtW(q.v[k]):'';};
-  const group=l=>'<div class="two">'+l.map(p=>'<div>'+numField('m:'+p[0],p[1],x.f[p[0]]||'',last(p[0]))+'</div>').join('')+'</div>';
-  return '<h2>'+(m.id?'Misurazione':'Nuova misurazione')+'</h2><label>Data</label><input type="date" data-in="m:date" value="'+esc(x.date)+'">'+
-    numField('m:peso','Peso (kg)',x.f.peso||'',last('peso'))+'<p class="muted">Lascia vuoto quello che non misuri. In grigio il valore precedente.</p>'+
-    '<h3>Pliche (mm)</h3>'+group(PLICHE)+'<h3 style="margin-top:14px">Circonferenze (cm)</h3>'+group(CIRC)+
-    '<div class="row">'+(m.id?'<button class="danger" data-a="mdel">Elimina</button>':'')+'<button data-a="closemodal">Annulla</button><button class="primary" data-a="msave">Salva</button></div>';
+  const x=ui.md,anim=x.anim;x.anim=false;
+  const date='<input type="date" data-in="m:date" value="'+esc(x.date)+'" aria-label="Data">';
+  if(x.i>=MS.length){
+    return '<h2>Riepilogo</h2>'+date+'<p class="muted">Tocca una voce per scriverla o correggerla.</p>'+(isComplete({v:x.f})?'':'<div class="hint">Per il resoconto di Claude servono tutte le pliche e le circonferenze principali.</div>')+
+      MS.map((p,i)=>'<button class="sum'+(x.f[p[0]]?'':' no')+'" data-a="mgo" data-i="'+i+'"><span>'+(p[2]==='mm'?'Plica ':p[2]==='cm'?'Circonf. ':'')+p[1]+'</span><b>'+(x.f[p[0]]?esc(x.f[p[0]])+' '+p[2]:'—')+'</b></button>').join('')+
+      '<div class="row">'+(m.id?'<button class="danger" data-a="mdel">Elimina</button>':'')+'<button data-a="mclose">Annulla</button><button class="primary" data-a="msave">Salva</button></div>';
+  }
+  const [k,name,unit,kind]=MS[x.i];
+  return '<div class="mw"><div class="mhead"><select data-ch="mjump" aria-label="Scegli la misura">'+MS.map((p,i)=>'<option value="'+i+'"'+(i===x.i?' selected':'')+'>'+(i+1)+'/'+MS.length+' · '+p[1]+(x.f[p[0]]?' ✓':'')+'</option>').join('')+'</select>'+date+'</div>'+
+    '<h2>'+name+'</h2><div class="muted">'+kind+' · '+unit+'</div><div id="mchart">'+miniChart(anim)+'</div>'+
+    '<div class="wd" data-f="w" data-ph="'+unit+'"><span class="v'+(x.d.w?'':' ph')+'">'+esc(x.d.w||unit)+'</span><span class="u">'+unit+'</span></div>'+keypad('w')+
+    '<div class="row"><button data-a="mgo" data-i="'+(x.i-1)+'"'+(x.i?'':' disabled')+'>‹ Indietro</button><button class="primary" id="mnext" data-a="mgo" data-i="'+(x.i+1)+'">'+(x.d.w?'Avanti ›':'Salta ›')+'</button></div>'+
+    '<div class="row"><button data-a="mclose">Chiudi</button><button data-a="mgo" data-i="'+MS.length+'">Riepilogo e salva</button></div></div>';
 }
 function testModal(m){
   const x=ui.tdr;
@@ -778,8 +854,10 @@ function readNums(f){
 }
 function bodyAct(a,t){
   switch(a){
-  case 'mnew':ui.md={date:today(),f:{}};ui.modal={t:'meas',id:null};render();break;
-  case 'medit':{const m=db.meas.find(q=>q.id===t.id),f={};for(const k in m.v)f[k]=fmtW(m.v[k]);ui.md={date:m.date,f};ui.modal={t:'meas',id:m.id};render();break;}
+  case 'mnew':ui.md={date:today(),f:{},i:0,d:{w:''},anim:true};ui.modal={t:'meas',id:null};render();break;
+  case 'medit':{const m=db.meas.find(q=>q.id===t.id),f={};for(const k in m.v)f[k]=fmtW(m.v[k]);ui.md={date:m.date,f,i:MS.length,d:{w:''}};ui.modal={t:'meas',id:m.id};render();break;}
+  case 'mgo':mdGo(+t.i);break;
+  case 'mclose':if(!ui.modal.id&&Object.keys(ui.md.f).length&&!confirm('Chiudere senza salvare i valori inseriti?'))break;ui.modal=null;ui.flow=false;render();break;
   case 'msave':{
     const x=ui.md,v=readNums(x.f);if(!v)break;
     if(!x.date){toast('Scegli la data');break;}
@@ -790,7 +868,7 @@ function bodyAct(a,t){
       Object.assign(same.v,v);if(cur)db.meas=db.meas.filter(q=>q!==cur);
     }else if(cur){cur.date=x.date;cur.v=v;}
     else db.meas.push({id:uid(),date:x.date,v});
-    ui.modal=null;save();render();toast('Misurazione salvata ✓');break;}
+    ui.modal=null;save();afterCheck();render();toast('Misurazione salvata ✓');break;}
   case 'mdel':if(confirm('Eliminare questa misurazione?')){db.meas=db.meas.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
   case 'allw':ui.allW=!ui.allW;renderApp();break;
   case 'person':ui.pd={birth:db.person.birth||'',height:fmtW(db.person.height)};ui.modal={t:'person'};render();break;
@@ -807,7 +885,7 @@ function bodyAct(a,t){
     if(!Object.keys(v).length){toast('Scrivi almeno un massimale');break;}
     const cur=db.tests.find(q=>q.id===ui.modal.id);
     if(cur)Object.assign(cur,{date:x.date,peso,v});else db.tests.push({id:uid(),date:x.date,peso,v});
-    ui.modal=null;save();render();toast('Test salvato ✓');break;}
+    ui.modal=null;save();afterCheck();render();toast('Test salvato ✓');break;}
   case 'tdel':if(confirm('Eliminare questo test?')){db.tests=db.tests.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
   case 'taddex':ui.te={name:'',unit:'kg'};ui.modal={t:'testex'};render();break;
   case 'tsaveex':{
@@ -831,6 +909,144 @@ function importHistory(f){
   f.tests.forEach(x=>{if(!db.tests.some(q=>q.date===x.date))db.tests.push({id:uid(),date:x.date,peso:x.peso,v:x.v});});
   if(f.person&&(!db.person.birth||!db.person.height))db.person=f.person;
   save();render();toast('Storico importato ✓');
+}
+
+/* ---- Fine programmazione ---- */
+// data in cui la scheda ha finito le 6 settimane (ultimo giorno della sesta), oppure null
+function endOf(p){
+  if(!p.days.length)return null;
+  const f=finishedOf(p.id),last=p.days[p.days.length-1].id,n=6*p.days.length;
+  const s=f.find(s=>s.week>6||(s.week===6&&s.dayId===last))||f[n-1];
+  return s?isoDay(s.start):null;
+}
+// l'ultima programmazione finita per cui mancano ancora test o misurazioni
+function pending(){
+  let b=null;
+  db.plans.forEach(p=>{const d=endOf(p);if(d&&(!b||d>b.date))b={p,date:d};});
+  if(!b)return null;
+  b.test=db.tests.some(t=>t.date>=b.date);b.meas=db.meas.some(m=>isComplete(m)&&m.date>=b.date);
+  return b.test&&b.meas?null:b;
+}
+function banner(){
+  const b=pending();
+  return b?'<div class="banner"><b>Da fare: test massimali e misurazioni</b><div class="muted">Hai finito le 6 settimane di «'+esc(b.p.name)+'».</div><button class="big primary" data-a="pdo">Fai ora</button></div>':'';
+}
+function afterCheck(){if(ui.flow)ui.modal={t:'progend',step:pending()?2:3};}
+function progModal(m){
+  if(m.step===1)return '<h2>Programmazione completata 🎉</h2><p>Hai finito le 6 settimane. È il momento dei test massimali e di tutte le misurazioni.</p><button class="big primary" data-a="pdo">Fai ora</button><button class="big" data-a="pcont">Continuo ad allenarmi</button>';
+  const b=pending();
+  if(!b)return '<h2>Tutto fatto ✓</h2><p>Test e misurazioni sono salvati. Ora puoi chiedere il resoconto a Claude.</p><button class="big primary" data-a="pres">Vai al resoconto</button><button class="big" data-a="closemodal">Chiudi</button>';
+  return '<h2>Test e misurazioni</h2>'+
+    '<button class="big'+(b.test?'':' primary')+'" data-a="tnew">'+(b.test?'✓ Test massimali fatti':'Test massimali')+'</button>'+
+    '<button class="big'+(b.meas?'':' primary')+'" data-a="mnew">'+(b.meas?'✓ Misurazioni fatte':'Misurazioni')+'</button>'+
+    '<button class="big" data-a="closemodal">Più tardi</button>';
+}
+
+/* ---- Resoconto di Claude (copia e incolla) ---- */
+function repState(){
+  const lr=db.reports[db.reports.length-1],full=measSorted().filter(isComplete),tests=testsSorted();
+  const m=full[full.length-1],t=tests[tests.length-1],since=lr?lr.date:'';
+  const miss=[],b=pending();
+  if(!m||m.date<=since||(b&&!b.meas))miss.push('una misurazione completa');
+  if(!t||t.date<=since||(b&&!b.test))miss.push('un test massimali');
+  return {m,t,miss,prevM:m&&full.filter(q=>q.date<m.date).pop(),prevT:t&&tests.filter(q=>q.date<t.date).pop(),full,tests};
+}
+function measText(m){
+  const c=calc(m),o=['peso '+f2(m.v.peso)+' kg'];
+  if(c.bf!=null)o.push('massa grassa '+f1(c.bf)+'%'+(c.lean?', magra '+f1(c.lean)+' kg, grassa '+f1(c.fat)+' kg':''));
+  if(c.imc)o.push('IMC '+f1(c.imc));
+  const g=(l,u)=>l.filter(p=>m.v[p[0]]!=null).map(p=>p[1]+' '+f2(m.v[p[0]])).join(', ')+' '+u;
+  if(PLICHE.some(p=>m.v[p[0]]!=null))o.push('pliche: '+g(PLICHE,'mm'));
+  if(CIRC.some(p=>m.v[p[0]]!=null))o.push('circonferenze: '+g(CIRC,'cm'));
+  return dmy(m.date)+': '+o.join('; ');
+}
+function testText(t){
+  const w=t.peso||weightAt(t.date);
+  return dmy(t.date)+' (peso '+(f2(w)||'?')+' kg): '+db.testEx.filter(e=>t.v[e.id]!=null).map(e=>e.name+' '+f2(t.v[e.id])+' '+e.unit+(w&&e.unit==='kg'?' ('+f2(t.v[e.id]/w)+'×peso)':'')).join(', ');
+}
+// serie fatte nel periodo, esercizio per esercizio: prima e ultima volta
+function trainingText(from,to){
+  const ss=db.sessions.filter(s=>{const d=isoDay(s.start);return (!from||d>from)&&d<=to;}).sort((a,b)=>a.start<b.start?-1:1);
+  const by=new Map();
+  ss.forEach(s=>{
+    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
+    d.exercises.forEach(ex=>{
+      const c=Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex)));
+      if(!c.some(x=>x&&!x.sk))return;
+      const k=d.title+' | '+ex.name;
+      if(!by.has(k))by.set(k,{ex,day:d.title,name:ex.name,list:[]});
+      by.get(k).list.push(shortDate(s.start)+' → '+c.map(x=>cellText(ex,x)).join(' / '));
+    });
+  });
+  let o='Allenamenti registrati nel periodo: '+ss.length+'\n';
+  by.forEach(e=>{
+    o+='- ['+e.day+'] '+e.name+' ('+summary(e.ex)+(e.ex.type==='c'?', corpo libero, il numero è le ripetizioni':', il numero è il peso in kg')+'), fatto '+e.list.length+' volte. Prima: '+e.list[0]+(e.list.length>1?'. Ultima: '+e.list[e.list.length-1]:'')+'\n';
+  });
+  return o;
+}
+function reportPrompt(){
+  const r=repState(),{m,t,prevM,prevT}=r;
+  const from=prevM?prevM.date:'',to=m.date>t.date?m.date:t.date,age=ageAt(m.date);
+  let o='Sei il mio preparatore. Analizza i dati qui sotto, presi dalla mia app di palestra, e scrivi un resoconto dei progressi in italiano.\n'+
+   'Regole:\n- breve e a punti, da leggere in un minuto sul telefono;\n- sezioni con titolo (##): Forza, Corpo, Muscoli allenati, Cosa va, Cosa non va;\n'+
+   '- per ogni esercizio capisci quali muscoli allena e collega l’allenamento alle variazioni di peso, circonferenze e pliche;\n'+
+   '- usa solo i dati forniti, non inventare; se un dato non basta per una conclusione, dillo.\n\n';
+  o+='DATI PERSONALI: '+(age!=null?'età '+age+' anni':'età non indicata')+(db.person.height?', altezza '+f2(db.person.height)+' m':'')+'\n';
+  o+='PERIODO: '+(from?'dal '+dmy(from):'dall’inizio')+' al '+dmy(to)+'\n\n';
+  o+='MISURAZIONI\nPrecedente: '+(prevM?measText(prevM):'nessuna')+'\nAttuale: '+measText(m)+'\n\n';
+  o+='TEST MASSIMALI\nPrecedente: '+(prevT?testText(prevT):'nessuno')+'\nAttuale: '+testText(t)+'\n\n';
+  o+='ALLENAMENTO\nNotazione: serie separate da "/", • = una ripetizione in più del previsto, * = una in meno, ✕ = serie saltata, – = non fatta.\n'+trainingText(from,to)+'\n';
+  o+='STORICO (per vedere l’andamento)\nMisurazioni complete:\n'+r.full.slice(-12).map(q=>{const c=calc(q),vita=q.v.c_vita;return dmy(q.date)+': peso '+(f2(q.v.peso)||'?')+(c.bf!=null?', grasso '+f1(c.bf)+'%':'')+(vita?', vita '+f2(vita):'');}).join('\n')+
+     '\nTest:\n'+r.tests.slice(-8).map(testText).join('\n')+'\n';
+  return o;
+}
+// testo di Claude: titoli, elenchi e grassetto
+function mdHTML(tx){
+  let h='',ul=false;
+  esc(tx).split('\n').forEach(l=>{
+    l=l.trim().replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+    const li=l.match(/^[-*•]\s+(.*)/),ti=l.match(/^#{1,6}\s*(.*)/);
+    if(li){if(!ul){h+='<ul>';ul=true;}h+='<li>'+li[1]+'</li>';return;}
+    if(ul){h+='</ul>';ul=false;}
+    if(ti)h+='<h3>'+ti[1]+'</h3>';else if(l&&!/^-{3,}$/.test(l))h+='<p>'+l+'</p>';
+  });
+  return '<div class="rtx">'+h+(ul?'</ul>':'')+'</div>';
+}
+function renderResoconto(){
+  const r=repState(),can=r.m&&r.t,ready=can&&!r.miss.length;
+  const send='<div class="row"><button class="'+(ready?'primary':'')+'" data-a="rshare">Invia a Claude</button><button data-a="rcopy">Copia il testo</button></div>';
+  let h='<div class="card"><h2>1 · Chiedi a Claude</h2>';
+  if(ready)h+='<p>Misurazione del '+dmy(r.m.date)+' e test del '+dmy(r.t.date)+' pronti.</p><p class="muted">«Invia a Claude» apre la condivisione: scegli l’app Claude. Il testo contiene età, altezza, misure, test e allenamenti; non il nome né i commenti.</p>'+send;
+  else h+='<p class="muted">Per un nuovo resoconto manca '+r.miss.join(' e ')+'.</p>'+(can?'<details><summary>Prepara comunque con i dati che ci sono</summary>'+send+'</details>':'');
+  h+='</div>';
+  if(can)h+='<div class="card"><h2>2 · Incolla la risposta</h2><textarea data-in="rp" placeholder="Copia la risposta di Claude e incollala qui">'+esc(ui.rp||'')+'</textarea><button class="big primary" data-a="rsave">Salva il resoconto</button></div>';
+  db.reports.slice().reverse().forEach((x,i)=>{
+    h+='<div class="card"><details'+(i?'':' open')+'><summary>Resoconto del '+dmy(x.date)+'</summary>'+mdHTML(x.text)+'<button class="danger" data-a="rdel" data-id="'+x.id+'" style="margin-top:8px">Elimina</button></details></div>';
+  });
+  return h;
+}
+function copyText(tx){
+  const old=()=>{const a=document.createElement('textarea');a.value=tx;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();toast(ok?'Copiato: ora incollalo in Claude':'Copia non riuscita');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(()=>toast('Copiato: ora incollalo in Claude'),old);else old();
+}
+function progAct(a,t){
+  switch(a){
+  case 'pdo':ui.flow=true;ui.modal={t:'progend',step:2};render();break;
+  case 'pcont':{
+    db.plans.forEach(p=>{if(endOf(p))p.endAsked=true;});
+    const p=activePlan();if(p&&weekNow(p)>6)p.cont=true;
+    ui.modal=null;ui.flow=false;save();render();break;}
+  case 'pres':ui.modal=null;ui.flow=false;ui.tab='graf';ui.gtab='rs';render();window.scrollTo(0,0);break;
+  case 'rshare':{
+    const tx=reportPrompt();
+    if(navigator.share)navigator.share({text:tx}).catch(e=>{if(!e||e.name!=='AbortError')copyText(tx);});else copyText(tx);
+    break;}
+  case 'rcopy':copyText(reportPrompt());break;
+  case 'rsave':{
+    const tx=(ui.rp||'').trim();if(!tx){toast('Incolla prima la risposta');break;}
+    db.reports.push({id:uid(),date:today(),text:tx});ui.rp='';save();render();toast('Resoconto salvato ✓');break;}
+  case 'rdel':if(confirm('Eliminare questo resoconto?')){db.reports=db.reports.filter(x=>x.id!==t.id);save();render();}break;
+  }
 }
 
 /* ---- Scheda ---- */
@@ -870,7 +1086,7 @@ function renderDayView(){
   h+='<div class="row"><button class="'+(ui.dedit?'primary':'')+'" data-a="dedit">'+(ui.dedit?'Fine modifica dati':'Modifica dati')+'</button></div>';
   if(!d.exercises.length)h+='<p class="muted">Nessun esercizio.</p>';
   d.exercises.forEach(ex=>{
-    h+='<div class="card"><h3>'+esc(ex.name)+'</h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × massimo possibile':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,Math.min(w,6),ex,-1,ui.dedit?'all':false)+'</div>';
+    h+='<div class="card"><h3>'+esc(ex.name)+'</h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × massimo possibile':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,w,ex,-1,ui.dedit?'all':false)+'</div>';
   });
   return h;
 }
@@ -917,6 +1133,7 @@ function renderModal(){
       '<label>Recupero (minuti:secondi, es. 1:30 — un numero solo = minuti)</label><input data-in="x:rest" value="'+esc(x.rest)+'">'+
       '<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="savex">Salva</button></div>';
   }else if(m.t==='meas'){b=measModal(m);
+  }else if(m.t==='progend'){b=progModal(m);
   }else if(m.t==='test'){b=testModal(m);
   }else if(m.t==='person'){
     b='<h2>Dati personali</h2><label>Data di nascita</label><input type="date" data-in="p:birth" value="'+esc(ui.pd.birth)+'">'+numField('p:height','Altezza (m)',ui.pd.height)+'<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="psave">Salva</button></div>';
@@ -946,7 +1163,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 
 function act(a,t){
   switch(a){
-  case 'mnew':case 'medit':case 'msave':case 'mdel':case 'allw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':bodyAct(a,t);break;
+  case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':bodyAct(a,t);break;
   case 'tab':ui.tab=t.t;ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'startex':{ensureAudio();const {s,ex}=curEx();s.started[ex.id]=true;save();render();break;}
@@ -969,7 +1186,8 @@ function act(a,t){
   case 'prevex':{const s=curSession();s.cur=Math.max(0,s.cur-1);save();render();window.scrollTo(0,0);break;}
   case 'nextex':{const s=curSession();s.cur++;save();render();window.scrollTo(0,0);break;}
   case 'comment':ui.modal={t:'comment'};render();break;
-  case 'closemodal':ui.modal=null;render();break;
+  case 'closemodal':ui.modal=null;ui.flow=false;render();break;
+  case 'pdo':case 'pcont':case 'pres':case 'rshare':case 'rcopy':case 'rsave':case 'rdel':progAct(a,t);break;
   case 'ovclose':break;
   case 'finish':finishSession();break;
   case 'finishnow':{const s=curSession();s.cur=99999;save();render();window.scrollTo(0,0);break;}
@@ -1123,8 +1341,9 @@ document.addEventListener('input',e=>{
   else if(k.startsWith('x:'))ui.xd[k.slice(2)]=v;
   else if(k.startsWith('np:'))ui.np[k.slice(3)]=v;
   else if(k.startsWith('s:'))ui.sd[k.slice(2)]=v;
-  else if(k.startsWith('m:')){const f=k.slice(2);if(f==='date')ui.md.date=v;else ui.md.f[f]=v;}
+  else if(k.startsWith('m:')){const f=k.slice(2);if(f==='date'){ui.md.date=v;const c=$('#mchart');if(c&&ui.md.i<MS.length)c.innerHTML=miniChart(false);}else ui.md.f[f]=v;}
   else if(k.startsWith('t:')){const f=k.slice(2);if(f==='date')ui.tdr.date=v;else ui.tdr.f[f]=v;}
+  else if(k==='rp')ui.rp=v;
   else if(k.startsWith('p:'))ui.pd[k.slice(2)]=v;
   else if(k.startsWith('te:'))ui.te[k.slice(3)]=v;
 });
@@ -1135,6 +1354,7 @@ document.addEventListener('change',e=>{
   else if(k==='pname'){plan(ui.pid).name=v.trim()||'Scheda';save();}
   else if(k==='dtitle'){findDay(plan(ui.pid),e.target.dataset.d).title=v.trim()||'Giorno';save();}
   else if(k==='teunit')ui.te.unit=v;
+  else if(k==='mjump')mdGo(+v);
   else if(k==='xtype'){ui.xd.type=v;renderModal();}
   else if(k==='mskip'){ui.mdraft.sk=e.target.checked;renderModal();}
 });
@@ -1144,6 +1364,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 if(curSession())wake();
 render();
+{const sp=$('#splash'),off=()=>sp.remove();sp.addEventListener('click',e=>{e.stopPropagation();off();});setTimeout(off,2350);}
 try{if(sessionStorage.getItem('updated')){sessionStorage.removeItem('updated');toast('App aggiornata · versione '+VER);}}catch(e){}
 </script>
 </body>
