@@ -132,15 +132,12 @@ table.mt tr.sec th,table.mt tr.sec td{color:var(--ac);background:var(--bg);heigh
 .grid .ratio{display:block;font-size:11px;color:var(--mu)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 #splash{position:fixed;inset:0;z-index:50;background:#D1D1D1;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:spoff .25s ease 2.05s forwards}
-#splash svg{width:92vw;max-width:520px;height:auto;overflow:visible;transform-origin:16.57% 21.9%;animation:spzoom .5s cubic-bezier(.7,0,.9,.5) 1.7s forwards}
+#splash svg{width:56vw;max-width:300px;height:auto;overflow:visible;transform-origin:50% 50%;animation:spzoom .5s cubic-bezier(.7,0,.9,.5) 1.7s forwards}
 #splash .sr{animation:spl .6s cubic-bezier(.2,1.3,.4,1) .1s backwards}
 #splash .sg{animation:spr .6s cubic-bezier(.2,1.3,.4,1) .25s backwards}
-#splash .s1{animation:spt .45s cubic-bezier(.2,.9,.3,1) .75s backwards}
-#splash .s2{animation:spt .45s cubic-bezier(.2,.9,.3,1) .95s backwards}
 @keyframes spl{from{transform:translate(-700px,260px);opacity:0}}
 @keyframes spr{from{transform:translate(700px,-260px);opacity:0}}
-@keyframes spt{from{transform:translateX(90px);opacity:0}}
-@keyframes spzoom{to{transform:translate(33.43%,28.1%) scale(55)}}
+@keyframes spzoom{to{transform:scale(55)}}
 @keyframes spoff{to{opacity:0;visibility:hidden}}
 .seg button{min-width:0;padding:10px 2px;font-size:14px}
 .mw select{padding:8px}.mw .kp button{min-height:44px}
@@ -162,12 +159,21 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 @keyframes fxcup{30%{transform:scale(1.3) rotate(-10deg)}60%{transform:scale(1.1) rotate(8deg)}}
 @keyframes fxfall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes fxoff{to{opacity:0}}
+.seg.tre{flex-wrap:wrap}.seg.tre button{flex:1 1 30%}
+.calh{display:flex;align-items:center;justify-content:space-between}.calh h2{margin:0}.calc{text-align:center;margin-bottom:8px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.month b{display:block;font-size:13px;margin-bottom:4px}
+.mdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mdays em{font-style:normal;font-size:8px;color:var(--mu);text-align:center}
+.mdays i{display:block;aspect-ratio:1;border-radius:3px;background:#454545}
+.mdays i.on{background:var(--ac);cursor:pointer}.mdays i.oggi{box-shadow:0 0 0 1.5px #fff}.mdays i.sel{background:#fff;box-shadow:0 0 0 2px var(--ac)}
+.month{animation:fade .35s ease var(--t) backwards}.still .month{animation:none}
 .sw{display:flex;gap:6px;margin:6px 0}.sw button{flex:1;min-height:36px;padding:4px;font-size:13px}.sw button.on{background:var(--ac);color:#fff;font-weight:700}
 .tries{margin:6px 0}.tries div{display:flex;justify-content:space-between;border-top:1px solid var(--bd);padding:5px 2px}.tries .ko{color:var(--rd)}.tries .okk{color:#4ade80}.two>div{display:flex;flex-direction:column;justify-content:flex-end}
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="100 25 1750 480" aria-label="Matteo Gecchele Coaching"><path class="sg" fill="#6B6B6B" d="M271 488L546 40L821 488L602 410L654 380L546 201L436 380L488 410Z"/><path class="sr" fill="#FF3131" d="M115 488L390 40L665 488L446 410L498 380L390 201L280 380L332 410Z"/><path class="s1" fill="#393939" fill-rule="evenodd" d="M1201 124L1218 124L1226 128L1236 140L1237 150L1238 214L1236 229L1228 243L1214 248L1196 248L1188 244L1180 236L1176 224L1177 144L1181 135L1187 128L1194 124ZM1314 124L1333 124L1344 132L1348 138L1351 156L1351 164L1348 166L1329 166L1324 148L1319 146L1316 149L1314 154L1314 218L1316 223L1320 226L1323 226L1327 219L1327 200L1320 194L1320 178L1322 176L1350 177L1351 246L1348 248L1340 248L1339 242L1336 240L1325 248L1306 248L1298 243L1292 234L1289 216L1290 150L1292 138L1296 133L1306 125ZM1454 124L1470 124L1479 128L1486 138L1488 144L1489 171L1486 174L1466 173L1464 170L1464 148L1457 146L1453 151L1452 216L1454 223L1460 226L1464 222L1464 198L1466 196L1486 195L1490 198L1488 233L1479 244L1466 248L1448 248L1440 244L1432 236L1428 225L1429 148L1433 136L1440 128L1446 124ZM1526 124L1542 124L1551 128L1560 137L1562 150L1562 171L1558 174L1539 172L1537 170L1536 149L1530 146L1526 152L1526 216L1528 224L1532 226L1536 222L1537 198L1538 196L1559 195L1563 198L1563 220L1560 236L1552 244L1540 248L1520 248L1513 244L1504 234L1501 220L1501 156L1504 140L1513 128ZM806 124L838 124L841 126L850 188L852 187L855 178L862 126L865 124L898 124L900 126L899 248L880 248L877 246L877 187L876 180L872 184L864 247L840 247L832 188L828 180L826 172L826 246L824 248L804 247L804 126ZM926 124L963 124L966 126L978 244L976 248L956 248L951 228L940 228L937 230L935 248L914 248L912 246L920 154ZM990 124L1038 124L1040 126L1040 147L1029 148L1026 150L1026 246L1024 248L1003 248L1000 246L1001 150L999 148L988 148L986 146L986 126ZM1050 124L1098 124L1102 126L1101 147L1089 148L1087 150L1088 246L1085 248L1064 248L1062 246L1062 150L1059 148L1049 148L1048 146L1048 126ZM1117 124L1160 124L1164 126L1162 148L1142 148L1139 150L1139 170L1141 172L1159 172L1162 174L1162 194L1158 196L1142 196L1139 198L1139 222L1141 224L1163 224L1164 226L1164 246L1163 248L1116 248L1113 246L1113 126ZM1369 124L1412 124L1416 126L1414 148L1394 148L1391 150L1391 170L1393 172L1411 172L1414 174L1414 194L1410 196L1394 196L1391 198L1391 222L1393 224L1415 224L1416 226L1416 246L1415 248L1368 248L1365 246L1365 126ZM1578 124L1600 124L1600 166L1602 168L1609 168L1612 166L1612 124L1636 125L1636 246L1635 248L1612 247L1612 194L1610 192L1600 194L1600 247L1577 248L1576 246L1576 126ZM1654 124L1699 124L1702 126L1702 146L1701 148L1681 148L1678 150L1678 170L1680 172L1698 172L1701 176L1700 196L1678 198L1678 222L1704 225L1704 246L1702 248L1654 248L1652 246L1652 126ZM1718 124L1738 124L1741 126L1741 224L1746 228L1766 228L1768 230L1768 246L1766 248L1718 248L1716 246L1716 126ZM1782 124L1826 124L1828 126L1828 147L1806 148L1804 150L1804 171L1824 172L1828 174L1828 194L1826 196L1806 196L1804 197L1804 223L1828 224L1830 226L1830 246L1828 248L1781 248L1778 246L1778 126ZM1206 146L1202 150L1200 154L1200 218L1202 222L1208 226L1212 224L1212 216L1212 154L1212 148ZM946 154L941 181L941 208L948 208L951 206Z"/><path class="s2" fill="#2f2f2f" fill-rule="evenodd" d="M870 303L938 304L952 314L956 322L957 331L954 333L946 332L943 324L934 316L864 316L857 322L853 330L853 372L857 381L864 387L869 388L930 388L940 383L946 370L954 370L957 372L956 382L944 396L934 400L865 400L854 395L848 390L844 384L840 372L841 328L845 317L854 308L861 304ZM1000 303L1068 304L1084 316L1088 322L1088 330L1088 373L1088 380L1084 388L1076 396L1064 400L996 400L984 395L977 388L972 376L972 325L976 316L984 308L990 304ZM1162 303L1166 304L1171 309L1230 397L1230 400L1217 400L1208 385L1200 378L1128 378L1120 382L1110 399L1096 399L1096 396L1103 388L1157 306ZM1266 303L1334 304L1348 314L1352 322L1353 331L1350 333L1342 332L1339 324L1330 316L1260 316L1253 322L1249 330L1249 372L1253 381L1260 387L1265 388L1326 388L1336 383L1342 370L1350 370L1353 372L1352 382L1340 396L1330 400L1261 400L1250 395L1244 390L1240 384L1236 372L1237 328L1241 317L1250 308L1257 304ZM1374 303L1382 303L1384 306L1384 343L1386 345L1470 345L1472 342L1472 304L1476 303L1484 304L1484 399L1474 400L1472 398L1472 362L1470 357L1386 357L1384 360L1384 398L1373 400L1372 398L1372 306ZM1510 303L1514 303L1518 306L1518 398L1516 400L1505 398L1505 306ZM1541 303L1548 304L1639 378L1642 378L1642 306L1646 303L1653 304L1654 306L1654 398L1652 400L1644 400L1554 325L1550 324L1549 326L1550 398L1548 400L1538 400L1537 306ZM1700 303L1768 304L1784 316L1788 322L1788 330L1786 333L1776 332L1775 325L1765 316L1694 316L1688 321L1684 332L1684 370L1689 382L1700 388L1765 387L1775 378L1776 364L1774 362L1734 362L1730 359L1730 353L1734 350L1780 350L1786 353L1788 358L1788 380L1780 392L1774 396L1764 400L1696 400L1680 392L1672 376L1672 325L1676 316L1684 308L1690 304ZM1000 316L994 316L990 320L984 328L984 370L984 375L990 383L1000 388L1061 388L1072 382L1076 375L1076 328L1071 320L1062 316ZM1162 322L1137 357L1134 366L1190 366L1192 361L1188 359L1167 325Z"/></svg></div>
+<div id="splash"><svg viewBox="98 24 740 480" aria-label="Logo"><path class="sg" fill="#6B6B6B" d="M271 488L546 40L821 488L602 410L654 380L546 201L436 380L488 410Z"/><path class="sr" fill="#FF3131" d="M115 488L390 40L665 488L446 410L498 380L390 201L280 380L332 410Z"/></svg></div>
 <div id="app"></div>
 <div id="modal"></div>
 <div id="toast"></div>
@@ -175,7 +181,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=22; // da aumentare insieme a CACHE in sw.js
+const VER=23; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -562,10 +568,11 @@ function daySessions(day){
 }
 function renderGraf(){
   const sb=(k,l)=>'<button data-a="gtab" data-t="'+k+'" class="'+(ui.gtab===k?'on':'')+'">'+l+'</button>';
-  let h='<h1>Progressi</h1><div class="seg">'+sb('es','Esercizi')+sb('co','Corpo')+sb('mx','Massimali')+sb('rs','Resoconto')+'</div>';
+  let h='<h1>Progressi</h1><div class="seg tre">'+sb('es','Esercizi')+sb('co','Corpo')+sb('mx','Massimali')+sb('ca','Calendario')+sb('rs','Resoconto')+'</div>';
   if(ui.gtab==='co')return h+renderCorpo();
   if(ui.gtab==='mx')return h+renderCorpoMax();
   if(ui.gtab==='rs')return h+renderResoconto();
+  if(ui.gtab==='ca')return h+renderCalendario();
   const p=activePlan();
   if(!p||!p.days.length)return h+'<p class="muted">Nessun esercizio.</p>';
   if(!p.days.some(d=>d.id===ui.gday)){
@@ -759,8 +766,35 @@ function chart2d(o){
   return '<svg class="chart t3d" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
 }
 // scelta fra 3D (un filo per anno) e 2D (un filo solo dall'inizio), ricordata
-const modeOf=id=>(db.chartMode||{})[id]||'3d';
-const modeSwitch=id=>'<div class="sw">'+[['3d','3D · anno per anno'],['2d','2D · tutto l’andamento']].map(a=>'<button data-a="cmode" data-c="'+id+'" data-s="'+a[0]+'" class="'+(modeOf(id)===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>';
+const modeOf=id=>(db.chartMode||{})[id]||'2d';
+const modeSwitch=id=>'<div class="sw">'+[['2d','Tutto l’andamento'],['3d','Anno per anno']].map(a=>'<button data-a="cmode" data-c="'+id+'" data-s="'+a[0]+'" class="'+(modeOf(id)===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>';
+
+/* calendario dell'anno: un quadratino per giorno, colorato se c'è un allenamento */
+const trained=s=>s.finished||Object.keys(s.data).length>0;
+function renderCalendario(){
+  const by={};
+  db.sessions.filter(trained).forEach(s=>{const d=isoDay(s.start);(by[d]=by[d]||[]).push(s);});
+  const now=today(),y=ui.cy||+now.slice(0,4),two=n=>String(n).padStart(2,'0');
+  const days=Object.keys(by).filter(d=>d.startsWith(y+'-')).length;
+  let h='<div class="card"><div class="calh"><button class="ic" data-a="calyear" data-d="-1" aria-label="Anno prima">‹</button><h2>'+y+'</h2><button class="ic" data-a="calyear" data-d="1" aria-label="Anno dopo">›</button></div>'+
+    '<div class="muted calc">'+days+(days===1?' giorno':' giorni')+' di allenamento</div><div class="months'+(ui.calStill?' still':'')+'">';
+  ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'].forEach((name,m)=>{
+    const first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+    h+='<div class="month" style="--t:'+(m*0.05).toFixed(2)+'s"><b>'+name+'</b><div class="mdays">'+['L','M','M','G','V','S','D'].map(l=>'<em>'+l+'</em>').join('')+'<span></span>'.repeat(first);
+    for(let d=1;d<=len;d++){
+      const iso=y+'-'+two(m+1)+'-'+two(d),on=!!by[iso];
+      h+='<i class="'+(on?'on':'')+(iso===now?' oggi':'')+(iso===ui.cd?' sel':'')+'"'+(on?' data-a="calday" data-d="'+iso+'" aria-label="'+d+' '+name+', allenamento"':'')+'></i>';
+    }
+    h+='</div></div>';
+  });
+  h+='</div></div>';
+  const list=ui.cd&&ui.cd.startsWith(y+'-')&&by[ui.cd];
+  if(!list)return h+'<p class="muted">Tocca un quadratino colorato per vedere l’allenamento.</p>';
+  return h+list.map(s=>{
+    const pl=plan(s.planId),d=pl&&findDay(pl,s.dayId);
+    return '<div class="card"><b>'+esc(fmtDate(s.start))+'</b><h3>'+esc(d?d.title:'Allenamento')+'</h3><div class="muted">Settimana '+s.week+(s.gym?' · '+esc(s.gym):'')+'</div>'+(s.comment?'<p>'+esc(s.comment)+'</p>':'')+'</div>';
+  }).join('');
+}
 
 /* grafico 3D generico: ogni filo è una profondità, x va da 0 a 1 */
 function chart3dT(o){
@@ -1334,7 +1368,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.tab=t.t;ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.calStill=false;ui.tab=t.t;ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'startex':{ensureAudio();const {s,ex}=curEx();s.started[ex.id]=true;save();render();break;}
   case 'confirm':{
@@ -1394,6 +1428,8 @@ function act(a,t){
     if(!confirm('Eliminare questo allenamento e tutti i suoi dati?'))break;
     db.sessions=db.sessions.filter(q=>q!==s);ui.modal=null;save();render();break;}
   case 'gtab':ui.gtab=t.t;ui.anim=true;render();break;
+  case 'calyear':ui.cy=(ui.cy||+today().slice(0,4))+ +t.d;ui.cd=null;ui.calStill=false;renderApp();break;
+  case 'calday':ui.cd=ui.cd===t.d?null:t.d;ui.calStill=true;renderApp();break;
   /* scheda */
   case 'toggleedit':ui.editing=!ui.editing;ui.dview=null;render();break;
   case 'dayopen':ui.dview=t.d;ui.dedit=false;render();window.scrollTo(0,0);break;
