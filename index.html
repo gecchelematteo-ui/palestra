@@ -134,7 +134,7 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=18; // da aumentare insieme a CACHE in sw.js
+const VER=19; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -512,7 +512,10 @@ function chart3d(rows,bw,sel){
   const pts=rows.map(r=>Array.from({length:setsOf(r.ex)},(_,i)=>{const c=r.cells[i];return c&&!c.sk?val(c):null;}));
   const all=pts.flat().filter(v=>v!=null);
   let lo=Math.min(...all),hi=Math.max(...all);
-  const m=lo===hi?1:(hi-lo)*0.2;lo=Math.max(0,lo-m);hi+=m;
+  const m=lo===hi?1:(hi-lo)*0.2;
+  // asse verticale con soli numeri tondi
+  const step=[1,2,5,10,20,50,100,200,500].find(x=>(hi-lo+2*m)/x<=4)||1000;
+  lo=Math.max(0,Math.floor((lo-m)/step)*step);hi=Math.ceil((hi+m)/step)*step;
   const ns=Math.max(...rows.map(r=>setsOf(r.ex))),n=rows.length;
   const xf=i=>(i+0.2)/(ns-1+0.4);
   const zf=k=>n===1?0:(n-1-k)/(n-1); // il più recente davanti
@@ -522,9 +525,8 @@ function chart3d(rows,bw,sel){
   const text=(x,y,t,anchor,color,size,bold)=>'<text x="'+x+'" y="'+y+'" fill="'+(color||'#a9a9a9')+'" font-size="'+(size||10)+'" text-anchor="'+(anchor||'middle')+'"'+(bold?' font-weight="700"':'')+'>'+t+'</text>';
   let g='';
   // pareti e pavimento
-  for(let t=0;t<=3;t++){
-    const v=lo+(hi-lo)*t/3;
-    g+=line(X(0,0),Y(v,0),X(0,1),Y(v,1),'#4d4d4d')+line(X(0,1),Y(v,1),X(1,1),Y(v,1),'#4d4d4d')+text(L-4,Y(v,0)+3,fmtW(Math.round(v*10)/10),'end');
+  for(let v=lo;v<=hi;v+=step){
+    g+=line(X(0,0),Y(v,0),X(0,1),Y(v,1),'#4d4d4d')+line(X(0,1),Y(v,1),X(1,1),Y(v,1),'#4d4d4d')+text(L-4,Y(v,0)+3,v,'end');
   }
   g+=line(X(0,0),Y(lo,0),X(0,0),Y(hi,0),'#777')+line(X(0,1),Y(lo,1),X(0,1),Y(hi,1),'#4d4d4d')+line(X(1,1),Y(lo,1),X(1,1),Y(hi,1),'#4d4d4d');
   g+=line(X(0,0),Y(lo,0),X(1,0),Y(lo,0),'#777')+line(X(0,0),Y(lo,0),X(0,1),Y(lo,1),'#777')+line(X(1,0),Y(lo,0),X(1,1),Y(lo,1),'#777');
