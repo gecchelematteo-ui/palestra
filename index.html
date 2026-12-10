@@ -116,6 +116,13 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .dates .chip{width:auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 11px;font-size:14px;border-radius:999px;margin:0}
 .dates .chip i{width:10px;height:10px;border-radius:50%}
 .dates .chip.on{outline:2px solid #fff}
+.chart.pre .a{opacity:0}
+.chart.go .rise{animation:rise .4s cubic-bezier(.2,.8,.3,1) var(--t) backwards}
+.chart.go .draw{stroke-dasharray:1;animation:draw .15s linear var(--t) backwards}
+.chart.go .fade{animation:fade .3s ease var(--t) backwards}
+@keyframes rise{from{transform:translateY(var(--dy));opacity:0}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}}
 .gx .cells{font-size:14px;margin-top:4px}
 </style>
 </head>
@@ -127,7 +134,7 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=17; // da aumentare insieme a CACHE in sw.js
+const VER=18; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -252,12 +259,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ====== render ====== */
 function render(){renderApp();renderModal();}
+// i fili salgono quando il grafico entra nello schermo, una volta per ogni apertura
+function animCharts(){
+  if(!window.IntersectionObserver)return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.replace('pre','go');io.unobserve(e.target);}}),{threshold:0.4,rootMargin:'0px 0px -60px 0px'});
+  document.querySelectorAll('.gx .chart').forEach(c=>{c.classList.add('pre');io.observe(c);});
+}
 function renderApp(){
   let h='';
   if(ui.tab==='play')h=curSession()?renderSession():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
   else h=renderPlanTab();
   $('#app').innerHTML=h+tabBar();
+  if(ui.anim){ui.anim=false;animCharts();}
   const sc=$('#serie');if(sc)sc.scrollIntoView({block:'nearest'});
 }
 function tabBar(){
@@ -501,7 +515,7 @@ function chart3d(rows,bw,sel){
   const m=lo===hi?1:(hi-lo)*0.2;lo=Math.max(0,lo-m);hi+=m;
   const ns=Math.max(...rows.map(r=>setsOf(r.ex))),n=rows.length;
   const xf=i=>(i+0.2)/(ns-1+0.4);
-  const zf=k=>n===1?0:k/(n-1);
+  const zf=k=>n===1?0:(n-1-k)/(n-1); // il più recente davanti
   const X=(f,z)=>+(L+f*WP+z*DX).toFixed(1);
   const Y=(v,z)=>+(B-(v-lo)/(hi-lo)*HP-z*DY).toFixed(1);
   const line=(x1,y1,x2,y2,c,w,o)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||1)+'"'+(o!=null?' opacity="'+o+'"':'')+'/>';
@@ -520,20 +534,23 @@ function chart3d(rows,bw,sel){
        text(X(1,zf(k))+4,Y(lo,zf(k))+3,shortDate(r.date),'start',sel===r.id?'#fff':GC[n-1-k],9,sel===r.id);
   });
   const newest=pts.reduce((m,a,k)=>a.some(v=>v!=null)?k:m,-1);
-  // fili: prima i più lontani (recenti); quello scelto per ultimo, sopra gli altri
-  const order=rows.map((r,k)=>k).reverse();
+  // fili: prima i più lontani (vecchi); quello scelto per ultimo, sopra gli altri
+  const order=rows.map((r,k)=>k);
   if(sel)order.sort((a,b)=>(rows[a].id===sel)-(rows[b].id===sel));
   order.forEach(k=>{
     const z=zf(k),c=GC[n-1-k],on=sel===rows[k].id,o=sel&&!on?0.18:1;
-    let d='',pen=false,dots='';
+    let prev=null,segs='',dots='';
     pts[k].forEach((v,i)=>{
-      if(v==null){pen=false;return;}
-      const x=X(xf(i),z),y=Y(v,z);
-      d+=(pen?'L':'M')+x+' '+y;pen=true;
-      dots+=line(x,y,x,Y(lo,z),c,1,0.25*o)+'<circle cx="'+x+'" cy="'+y+'" r="'+(on?4.5:3.5)+'" fill="'+c+'" opacity="'+o+'"/>';
-      if(on||(!sel&&k===newest))dots+=text(x,y-7,fmtW(v),'middle','#fff',10,true);
+      if(v==null){prev=null;return;}
+      const x=X(xf(i),z),y=Y(v,z),t=k*0.4+i*0.15; // animazione: prima i vecchi, dalla serie 1 all'ultima
+      const at=s=>' style="--t:'+s.toFixed(2)+'s"';
+      if(prev)segs+='<path class="a draw"'+at(t)+' d="M'+prev+'L'+x+' '+y+'" pathLength="1" fill="none" stroke="'+c+'" stroke-width="'+(on?3:2)+'" opacity="'+o+'"/>';
+      prev=x+' '+y;
+      dots+='<g class="a fade"'+at(t+0.2)+'>'+line(x,y,x,Y(lo,z),c,1,0.25*o)+'</g>'+
+        '<circle class="a rise" style="--t:'+t.toFixed(2)+'s;--dy:'+(Y(lo,z)-y).toFixed(1)+'px" cx="'+x+'" cy="'+y+'" r="'+(on?4.5:3.5)+'" fill="'+c+'" opacity="'+o+'"/>';
+      if(on||(!sel&&k===newest))dots+='<g class="a fade"'+at(t+0.3)+'>'+text(x,y-7,fmtW(v),'middle','#fff',10,true)+'</g>';
     });
-    g+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(on?3:2)+'" stroke-linejoin="round" opacity="'+o+'"/>'+dots;
+    g+=segs+dots;
   });
   g+=text(L-4,Y(hi,0)-9,bw?'rip':'kg','end','#f2f2f2',11,true)+text(X(0.5,0),H-2,'serie','middle','#f2f2f2',11,true)+text(W-4,Y(lo,1)-12,'data','end','#f2f2f2',11,true);
   return '<svg class="chart" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
@@ -646,7 +663,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 
 function act(a,t){
   switch(a){
-  case 'tab':ui.tab=t.t;if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.tab=t.t;ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'startex':{ensureAudio();const {s,ex}=curEx();s.started[ex.id]=true;save();render();break;}
   case 'confirm':{
@@ -703,7 +720,7 @@ function act(a,t){
     if(!s.finished){toast('Questo è l\'allenamento in corso');break;}
     if(!confirm('Eliminare questo allenamento e tutti i suoi dati?'))break;
     db.sessions=db.sessions.filter(q=>q!==s);ui.modal=null;save();render();break;}
-  case 'gtab':ui.gtab=t.t;render();break;
+  case 'gtab':ui.gtab=t.t;ui.anim=true;render();break;
   /* scheda */
   case 'toggleedit':ui.editing=!ui.editing;ui.dview=null;render();break;
   case 'dayopen':ui.dview=t.d;ui.dedit=false;render();window.scrollTo(0,0);break;
@@ -824,7 +841,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.ch;if(!k)return;
   const v=e.target.value;
-  if(k==='gday'){ui.gday=v;ui.gsel=null;render();}
+  if(k==='gday'){ui.gday=v;ui.gsel=null;ui.anim=true;render();}
   else if(k==='pname'){plan(ui.pid).name=v.trim()||'Scheda';save();}
   else if(k==='dtitle'){findDay(plan(ui.pid),e.target.dataset.d).title=v.trim()||'Giorno';save();}
   else if(k==='xtype'){ui.xd.type=v;renderModal();}
