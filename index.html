@@ -159,7 +159,8 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 @keyframes fxcup{30%{transform:scale(1.3) rotate(-10deg)}60%{transform:scale(1.1) rotate(8deg)}}
 @keyframes fxfall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes fxoff{to{opacity:0}}
-.seg.tre{flex-wrap:wrap}.seg.tre button{flex:1 1 30%}
+.seg.tre{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.seg.tre button{font-size:12.5px;padding:10px 0}
+.seg.tre .rep{grid-column:1/-1;font-size:15px;font-weight:700;background:#ffd75e;border-color:#ffd75e;color:#1b1b1b}.seg.tre .rep.on{background:#ffd75e;color:#1b1b1b;box-shadow:0 0 0 2px #fff}
 .calh{display:flex;align-items:center;justify-content:space-between}.calh h2{margin:0}.calc{text-align:center;margin-bottom:8px}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
 .month b{display:block;font-size:13px;margin-bottom:4px}
@@ -181,7 +182,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=23; // da aumentare insieme a CACHE in sw.js
+const VER=24; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -568,7 +569,7 @@ function daySessions(day){
 }
 function renderGraf(){
   const sb=(k,l)=>'<button data-a="gtab" data-t="'+k+'" class="'+(ui.gtab===k?'on':'')+'">'+l+'</button>';
-  let h='<h1>Progressi</h1><div class="seg tre">'+sb('es','Esercizi')+sb('co','Corpo')+sb('mx','Massimali')+sb('ca','Calendario')+sb('rs','Resoconto')+'</div>';
+  let h='<h1>Progressi</h1><div class="seg tre">'+sb('es','Esercizi')+sb('co','Corpo')+sb('mx','Massimali')+sb('ca','Calendario')+'<button data-a="gtab" data-t="rs" class="rep'+(ui.gtab==='rs'?' on':'')+'">Resoconto di Claude</button></div>';
   if(ui.gtab==='co')return h+renderCorpo();
   if(ui.gtab==='mx')return h+renderCorpoMax();
   if(ui.gtab==='rs')return h+renderResoconto();
