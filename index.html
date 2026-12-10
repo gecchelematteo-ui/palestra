@@ -112,6 +112,11 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 .entry{border-top:1px solid var(--bd);padding:10px 0}.entry:first-child{border-top:0}
 .cells{font-size:14px;color:var(--mu);word-break:break-word}
 .ok{color:#4ade80}
+.dates{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.dates .chip{width:auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 11px;font-size:14px;border-radius:999px;margin:0}
+.dates .chip i{width:10px;height:10px;border-radius:50%}
+.dates .chip.on{outline:2px solid #fff}
+.gx .cells{font-size:14px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -122,7 +127,7 @@ table.grid{border-collapse:collapse;width:100%;text-align:center}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=16; // da aumentare insieme a CACHE in sw.js
+const VER=17; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -227,7 +232,7 @@ function cellText(ex,c){
 }
 
 /* ====== stato interfaccia ====== */
-const ui={gsel:null,dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gex:null,modal:null,draft:{},dk:'',mdraft:{},xd:{}};
+const ui={gsel:null,dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gday:null,modal:null,draft:{},dk:'',mdraft:{},xd:{}};
 const D=()=>ui.modal&&ui.modal.t==='cell'?ui.mdraft:ui.draft;
 
 let tt=null;
@@ -439,24 +444,12 @@ function tick(){
 setInterval(tick,250);
 
 /* ---- Progressi ---- */
-function allNames(){
-  const set=new Set();const ap=activePlan();
-  if(ap)ap.days.forEach(d=>d.exercises.forEach(e=>set.add(e.name)));
-  db.plans.forEach(p=>p.days.forEach(d=>d.exercises.forEach(e=>set.add(e.name))));
-  return [...set];
-}
-function seriesFor(name){
-  const out=[];
-  db.sessions.filter(s=>s.finished||Object.keys(s.data).length).sort((a,b)=>a.start<b.start?-1:1).forEach(s=>{
-    const p=plan(s.planId),d=p&&p.days.find(x=>x.id===s.dayId);if(!d)return;
-    d.exercises.filter(e=>e.name===name).forEach(ex=>{
-      const cells=(s.data[ex.id]||[]).slice(0,setsOf(ex));
-      const ok=cells.filter(c=>c&&!c.sk);if(!ok.length)return;
-      const y=ex.type==='c'?Math.max(...ok.map(c=>c.r)):Math.max(...ok.map(c=>c.w));
-      out.push({id:s.id+ex.id,date:s.start,week:s.week,y,ex,cells,plan:p.name});
-    });
-  });
-  return out;
+// allenamenti di un giorno di scheda (anche di altre schede, se il giorno ha lo stesso titolo)
+function daySessions(day){
+  return db.sessions.filter(s=>s.finished||Object.keys(s.data).length).map(s=>{
+    const p=plan(s.planId),d=p&&p.days.find(x=>x.id===s.dayId);
+    return d&&(d.id===day.id||d.title===day.title)?{s,d}:null;
+  }).filter(Boolean).sort((a,b)=>a.s.start<b.s.start?-1:1);
 }
 function renderGraf(){
   let h='<h1>Progressi</h1><div class="seg"><button data-a="gtab" data-t="es" class="'+(ui.gtab==='es'?'on':'')+'">Esercizi</button><button data-a="gtab" data-t="di" class="'+(ui.gtab==='di'?'on':'')+'">Diario</button></div>';
@@ -467,21 +460,33 @@ function renderGraf(){
       return '<div class="card"><b>'+esc(fmtDate(s.start))+'</b> <span class="muted">· '+esc(d?d.title:'?')+' · sett. '+s.week+(s.gym?' · '+esc(s.gym):'')+'</span>'+
         (s.comment?'<p style="margin:8px 0 0">'+esc(s.comment).replace(/\n/g,'<br>')+'</p>':'')+'</div>';}).join('');
   }
-  const names=allNames();
-  if(!names.length)return h+'<p class="muted">Nessun esercizio.</p>';
-  if(!ui.gex||!names.includes(ui.gex))ui.gex=names.find(n=>seriesFor(n).length)||names[0];
-  const ser=seriesFor(ui.gex);
-  h+='<select data-ch="gex">'+names.map(n=>'<option'+(n===ui.gex?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
-  if(!ser.length)return h+'<p class="muted">Nessun dato ancora per questo esercizio.</p>';
-  const bw=ser[ser.length-1].ex.type==='c';
-  const same=ser.filter(r=>(r.ex.type==='c')===bw);
-  const shown=same.slice(-8);
-  if(!shown.some(r=>r.id===ui.gsel))ui.gsel=null;
-  h+='<p class="muted">'+(bw?'Ripetizioni':'Peso (kg)')+' di ogni serie, un filo per ogni allenamento'+(same.length>8?' (ultimi 8)':'')+'. Tocca una data per metterla in evidenza.</p>'+chart3d(shown,bw,ui.gsel);
-  h+='<div class="card">'+same.slice().reverse().map(r=>{
-    const k=shown.indexOf(r);
-    return '<button class="leg'+(ui.gsel===r.id?' on':'')+'" '+(k<0?'disabled':'data-a="gsel" data-s="'+r.id+'"')+'><i style="background:'+(k<0?'transparent':GC[shown.length-1-k])+'"></i><span><b>'+esc(fmtDate(r.date))+'</b> <span class="muted">sett. '+r.week+'</span><span class="cells">'+Array.from(r.cells,c=>cellText(r.ex,c)).join(' · ')+'</span></span></button>';
-  }).join('')+'</div>';
+  const p=activePlan();
+  if(!p||!p.days.length)return h+'<p class="muted">Nessun esercizio.</p>';
+  if(!p.days.some(d=>d.id===ui.gday)){
+    const f=finishedOf(p.id),last=f[f.length-1];
+    ui.gday=last&&p.days.some(d=>d.id===last.dayId)?last.dayId:p.days[0].id;
+  }
+  const day=p.days.find(d=>d.id===ui.gday);
+  h+='<select data-ch="gday">'+p.days.map((d,i)=>'<option value="'+d.id+'"'+(d.id===day.id?' selected':'')+'>Giorno '+(i+1)+' – '+esc(d.title)+'</option>').join('')+'</select>';
+  const all=daySessions(day);
+  if(!all.length)return h+'<p class="muted">Nessun dato ancora per questo giorno.</p>';
+  const list=all.slice(-8),n=list.length;
+  if(!list.some(x=>x.s.id===ui.gsel))ui.gsel=null;
+  h+='<p class="muted">Un filo per ogni allenamento'+(all.length>8?' (ultimi 8)':'')+'. Tocca una data per metterla in evidenza in tutti i grafici.</p>';
+  h+='<div class="dates">'+list.map((x,k)=>'<button class="chip'+(ui.gsel===x.s.id?' on':'')+'" data-a="gsel" data-s="'+x.s.id+'"><i style="background:'+GC[n-1-k]+'"></i>'+shortDate(x.s.start)+'</button>').reverse().join('')+'</div>';
+  h+=day.exercises.map(ex=>{
+    const bw=ex.type==='c';
+    const rows=list.map(x=>{
+      const e=x.d.exercises.find(e=>e.name===ex.name),ok=e&&(e.type==='c')===bw;
+      return {id:x.s.id,date:x.s.start,week:x.s.week,ex:ok?e:ex,cells:ok?(x.s.data[e.id]||[]).slice(0,setsOf(e)):[]};
+    });
+    const head='<div class="card gx"><h2>'+esc(ex.name)+'</h2><div class="muted">'+summary(ex)+' · '+(bw?'ripetizioni':'peso in kg')+'</div>';
+    const has=rows.filter(r=>r.cells.some(c=>c&&!c.sk));
+    if(!has.length)return head+'<p class="muted">Nessun dato.</p></div>';
+    const one=rows.find(r=>r.id===ui.gsel)||has[has.length-1];
+    return head+chart3d(rows,bw,ui.gsel)+'<div class="cells"><b>'+shortDate(one.date)+'</b> · sett. '+one.week+': '+
+      (one.cells.length?Array.from(one.cells,c=>cellText(one.ex,c)).join(' · '):'–')+'</div></div>';
+  }).join('');
   return h;
 }
 // grafico a tre assi: x = serie, y = kg o ripetizioni, z (profondità) = data
@@ -514,6 +519,7 @@ function chart3d(rows,bw,sel){
     g+=line(X(0,zf(k)),Y(lo,zf(k)),X(1,zf(k)),Y(lo,zf(k)),'#444')+
        text(X(1,zf(k))+4,Y(lo,zf(k))+3,shortDate(r.date),'start',sel===r.id?'#fff':GC[n-1-k],9,sel===r.id);
   });
+  const newest=pts.reduce((m,a,k)=>a.some(v=>v!=null)?k:m,-1);
   // fili: prima i più lontani (recenti); quello scelto per ultimo, sopra gli altri
   const order=rows.map((r,k)=>k).reverse();
   if(sel)order.sort((a,b)=>(rows[a].id===sel)-(rows[b].id===sel));
@@ -525,7 +531,7 @@ function chart3d(rows,bw,sel){
       const x=X(xf(i),z),y=Y(v,z);
       d+=(pen?'L':'M')+x+' '+y;pen=true;
       dots+=line(x,y,x,Y(lo,z),c,1,0.25*o)+'<circle cx="'+x+'" cy="'+y+'" r="'+(on?4.5:3.5)+'" fill="'+c+'" opacity="'+o+'"/>';
-      if(on||(!sel&&k===n-1))dots+=text(x,y-7,fmtW(v),'middle','#fff',10,true);
+      if(on||(!sel&&k===newest))dots+=text(x,y-7,fmtW(v),'middle','#fff',10,true);
     });
     g+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(on?3:2)+'" stroke-linejoin="round" opacity="'+o+'"/>'+dots;
   });
@@ -818,7 +824,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.ch;if(!k)return;
   const v=e.target.value;
-  if(k==='gex'){ui.gex=v;ui.gsel=null;render();}
+  if(k==='gday'){ui.gday=v;ui.gsel=null;render();}
   else if(k==='pname'){plan(ui.pid).name=v.trim()||'Scheda';save();}
   else if(k==='dtitle'){findDay(plan(ui.pid),e.target.dataset.d).title=v.trim()||'Giorno';save();}
   else if(k==='xtype'){ui.xd.type=v;renderModal();}
