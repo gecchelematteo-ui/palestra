@@ -182,7 +182,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=27; // da aumentare insieme a CACHE in sw.js
+const VER=28; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -323,7 +323,7 @@ function animCharts(){
 }
 function renderApp(){
   let h='';
-  if(ui.tab==='play')h=curSession()?renderSession():renderHome();
+  if(ui.tab==='play')h=curSession()?renderSession():ui.after?renderAfter():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
   else if(ui.tab==='mis')h=renderMisure();
   else if(ui.tab==='max')h=renderMassimali();
@@ -546,8 +546,25 @@ const gymList=()=>[...new Set(db.sessions.map(s=>s.gym).filter(Boolean))];
 function finishSession(){
   const s=curSession();if(!s)return;
   s.finished=true;s.end=new Date().toISOString();s.restEnd=null;db.currentSessionId=null;
-  const pl=plan(s.planId);if(pl&&!pl.endAsked&&endOf(pl)){pl.endAsked=true;ui.modal={t:'progend',step:1};}
+  // prima il commento (se manca), poi i grafici aggiornati
+  ui.after=s.id;ui.gsel=s.id;
+  if((s.comment||'').trim())ui.anim=true;else ui.modal={t:'askc',sid:s.id};
   save();unwake();render();window.scrollTo(0,0);toast('Allenamento salvato ✓');
+}
+function renderAfter(){
+  const s=db.sessions.find(x=>x.id===ui.after),p=s&&plan(s.planId),d=p&&findDay(p,s.dayId);
+  if(!d){ui.after=null;return renderHome();}
+  const list=daySessions(d).slice(-8);
+  const done='<button class="big primary" data-a="afterdone">Fatto</button>';
+  return '<h1>Ben fatto!</h1><div class="card"><b>'+esc(d.title)+'</b><div class="muted">Settimana '+s.week+' · '+esc(fmtDate(s.start))+'</div>'+(s.comment?'<p>'+esc(s.comment)+'</p>':'')+'</div>'+
+    '<p class="muted">I grafici con l’allenamento di oggi in evidenza.</p>'+exCards(d,list)+done;
+}
+// chiusi i grafici, l'eventuale avviso di programmazione finita
+function afterDone(){
+  const s=db.sessions.find(x=>x.id===ui.after),pl=s&&plan(s.planId);
+  ui.after=null;ui.gsel=null;
+  if(pl&&!pl.endAsked&&endOf(pl)){pl.endAsked=true;ui.modal={t:'progend',step:1};save();}
+  render();window.scrollTo(0,0);
 }
 
 /* ---- timer ---- */
@@ -588,7 +605,10 @@ function renderGraf(){
   if(!list.some(x=>x.s.id===ui.gsel))ui.gsel=null;
   h+='<p class="muted">Un filo per ogni allenamento'+(all.length>8?' (ultimi 8)':'')+'. Tocca una data per metterla in evidenza in tutti i grafici.</p>';
   h+='<div class="dates">'+list.map((x,k)=>'<button class="chip'+(ui.gsel===x.s.id?' on':'')+'" data-a="gsel" data-s="'+x.s.id+'"><i style="background:'+GC[n-1-k]+'"></i>'+shortDate(x.s.start)+'</button>').reverse().join('')+'</div>';
-  h+=day.exercises.map(ex=>{
+  return h+exCards(day,list);
+}
+function exCards(day,list){
+  return day.exercises.map(ex=>{
     const bw=ex.type==='c';
     const rows=list.map(x=>{
       const e=x.d.exercises.find(e=>e.name===ex.name),ok=e&&(e.type==='c')===bw;
@@ -601,7 +621,6 @@ function renderGraf(){
     return head+chart3d(rows,bw,ui.gsel)+'<div class="cells"><b>'+shortDate(one.date)+'</b> · sett. '+one.week+': '+
       (one.cells.length?Array.from(one.cells,c=>cellText(one.ex,c)).join(' · '):'–')+'</div></div>';
   }).join('');
-  return h;
 }
 // grafico a tre assi: x = serie, y = kg o ripetizioni, z (profondità) = data
 const GC=['#ff3b30','#fbbf24','#4ade80','#38bdf8','#c084fc','#f9a8d4','#fb923c','#ffffff'];
@@ -1314,6 +1333,9 @@ function renderModal(){
   if(m.t==='comment'){
     const s=curSession();if(!s){ui.modal=null;el.innerHTML='';return;}
     b='<h2>Commento</h2><label>Palestra (facoltativo)</label><input data-in="gym" list="gyms" value="'+esc(s.gym)+'"><datalist id="gyms">'+gymList().map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist><label>Commento sull\'allenamento</label><textarea data-in="comment">'+esc(s.comment)+'</textarea><button class="big primary" data-a="closemodal">Fatto</button>';
+  }else if(m.t==='askc'){
+    const s=db.sessions.find(x=>x.id===m.sid);if(!s){ui.modal=null;el.innerHTML='';return;}
+    b='<h2>Com’è andata?</h2><p class="muted">Non hai scritto nessun commento su questo allenamento.</p><textarea data-in="ac" placeholder="Come ti sei sentito, cosa è andato bene o male…">'+esc(s.comment||'')+'</textarea><button class="big primary" data-a="acsave">Salva commento</button><button class="big" data-a="acskip">Continua senza commento</button>';
   }else if(m.t==='cell'){
     const s=db.sessions.find(x=>x.id===m.sid),p=s&&plan(s.planId),d=p&&p.days.find(x=>x.id===s.dayId),ex=d&&d.exercises.find(e=>e.id===m.exId);
     if(!ex){ui.modal=null;el.innerHTML='';return;}
@@ -1367,7 +1389,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.calStill=false;ui.tab=t.t;ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.after=null;ui.calStill=false;ui.tab=t.t;ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'startex':{ensureAudio();const {s,ex}=curEx();s.started[ex.id]=true;save();render();break;}
   case 'confirm':{
@@ -1394,6 +1416,12 @@ function act(a,t){
   case 'pdo':case 'pcont':case 'pres':case 'rshare':case 'rcopy':case 'rsave':case 'rdel':progAct(a,t);break;
   case 'ovclose':break;
   case 'finish':finishSession();break;
+  case 'acsave':case 'acskip':{
+    const q=db.sessions.find(x=>x.id===ui.modal.sid);
+    if(a==='acsave'&&q&&!(q.comment||'').trim()){toast('Scrivi il commento, oppure continua senza');break;}
+    if(a==='acskip'&&q){q.comment='';save();}
+    ui.modal=null;ui.anim=true;render();window.scrollTo(0,0);break;}
+  case 'afterdone':afterDone();break;
   case 'finishnow':{const s=curSession();s.cur=99999;save();render();window.scrollTo(0,0);break;}
   case 'discard':if(confirm('Annullare l\'allenamento? I dati di oggi vanno persi.')){const s=curSession();db.sessions=db.sessions.filter(x=>x!==s);db.currentSessionId=null;save();unwake();render();}break;
   case 'editcell':openCell(+t.i);break;
@@ -1550,6 +1578,7 @@ document.addEventListener('input',e=>{
   else if(k.startsWith('m:')){const f=k.slice(2);if(f==='date'){ui.md.date=v;const c=$('#mchart');if(c&&ui.md.i<MS.length)c.innerHTML=miniChart(false);}else ui.md.f[f]=v;}
   else if(k.startsWith('t:')){const f=k.slice(2);if(f==='date')ui.tdr.date=v;else ui.tdr.f[f]=v;}
   else if(k==='rp')ui.rp=v;
+  else if(k==='ac'&&ui.modal){const q=db.sessions.find(x=>x.id===ui.modal.sid);if(q){q.comment=v;save();}}
   else if(k.startsWith('tr:')){db.testRun[k.slice(3)]=v;save();}
   else if(k.startsWith('p:'))ui.pd[k.slice(2)]=v;
   else if(k.startsWith('te:'))ui.te[k.slice(3)]=v;
