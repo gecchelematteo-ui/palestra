@@ -182,7 +182,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=26; // da aumentare insieme a CACHE in sw.js
+const VER=27; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1114,49 +1114,9 @@ function trainingText(from,to){
   });
   return o;
 }
-// PROVA (solo una volta): il testo per Claude contiene tutti i dati della app. Togliere dopo la prova.
-const FULL_TRIAL=true;
-function fullPrompt(){
-  const L=[];
-  L.push('Sei il mio preparatore. Qui sotto trovi TUTTI i dati della mia app di palestra, dall’inizio delle registrazioni a oggi. Scrivi un resoconto dei progressi in italiano.');
-  L.push('Regole:\n- breve e a punti, da leggere sul telefono;\n- sezioni con titolo (##): Forza, Corpo, Muscoli allenati, Cosa va, Cosa non va;\n- per ogni esercizio capisci quali muscoli allena e collega l’allenamento alle variazioni di peso, circonferenze e pliche;\n- considera tutto il periodo, non solo gli ultimi dati;\n- usa solo i dati forniti, non inventare; se un dato non basta per una conclusione, dillo.');
-  const age=ageAt(today());
-  L.push('\nDATI PERSONALI: '+(age!=null?'età '+age+' anni':'età non indicata')+(db.person.height?', altezza '+f2(db.person.height)+' m':'')+'. Oggi è il '+dmy(today())+'.');
-  const all=measSorted();
-  L.push('\nMISURAZIONI COMPLETE O PARZIALI (con i valori calcolati)');
-  all.filter(isFull).forEach(m=>L.push(measText(m)));
-  L.push('\nPESATE DI SOLO PESO (kg)');
-  L.push(all.filter(m=>!isFull(m)&&m.v.peso).map(m=>dmy(m.date)+' '+f2(m.v.peso)).join('; '));
-  L.push('\nTEST MASSIMALI');
-  testsSorted().forEach(t=>{
-    L.push(testText(t));
-    if(t.tries)db.testEx.filter(e=>t.tries[e.id]&&t.tries[e.id].length).forEach(e=>L.push('  tentativi '+e.name+': '+t.tries[e.id].map(a=>fmtW(a.w)+' kg×'+a.r).join(', ')));
-  });
-  L.push('\nSCHEDE');
-  db.plans.forEach(p=>{
-    L.push(p.name+(p.id===db.activePlanId?' (attiva)':''));
-    p.days.forEach((d,i)=>L.push('  Giorno '+(i+1)+' '+d.title+': '+d.exercises.map(e=>e.name+' '+summary(e)+' rec '+fmtRest(e.rest)).join('; ')));
-  });
-  L.push('\nTUTTI GLI ALLENAMENTI');
-  L.push('Notazione: serie separate da "/", il numero è il peso in kg (a corpo libero le ripetizioni), • = una ripetizione in più del previsto, * = una in meno, ✕ = serie saltata, – = non fatta.');
-  db.sessions.slice().sort((a,b)=>a.start<b.start?-1:1).forEach(s=>{
-    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
-    L.push(dmy(isoDay(s.start))+' · '+d.title+' · settimana '+s.week+(s.gym?' · '+s.gym:'')+(s.comment?' · commento: '+s.comment.replace(/\s+/g,' '):''));
-    d.exercises.forEach(ex=>{
-      const c=Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex)));
-      if(c.some(Boolean))L.push('  '+ex.name+': '+c.map(x=>cellText(ex,x)).join(' / '));
-    });
-  });
-  if(db.reports.length){
-    L.push('\nRESOCONTI PRECEDENTI');
-    db.reports.forEach(r=>L.push(dmy(r.date)+':\n'+r.text));
-  }
-  return L.join('\n')+'\n';
-}
 function reportPrompt(){
-  if(FULL_TRIAL)return fullPrompt();
   const r=repState(),{m,t,prevM,prevT}=r;
-  const from=prevM?prevM.date:'',to=m.date>t.date?m.date:t.date,age=ageAt(m.date);
+  const from=prevM?prevM.date:'',to=m.date,age=ageAt(m.date);
   let o='Sei il mio preparatore. Analizza i dati qui sotto, presi dalla mia app di palestra, e scrivi un resoconto dei progressi in italiano.\n'+
    'Regole:\n- breve e a punti, da leggere in un minuto sul telefono;\n- sezioni con titolo (##): Forza, Corpo, Muscoli allenati, Cosa va, Cosa non va;\n'+
    '- per ogni esercizio capisci quali muscoli allena e collega l’allenamento alle variazioni di peso, circonferenze e pliche;\n'+
@@ -1166,8 +1126,6 @@ function reportPrompt(){
   o+='MISURAZIONI\nPrecedente: '+(prevM?measText(prevM):'nessuna')+'\nAttuale: '+measText(m)+'\n\n';
   o+='TEST MASSIMALI\nPrecedente: '+(prevT?testText(prevT):'nessuno')+'\nAttuale: '+testText(t)+'\n\n';
   o+='ALLENAMENTO\nNotazione: serie separate da "/", • = una ripetizione in più del previsto, * = una in meno, ✕ = serie saltata, – = non fatta.\n'+trainingText(from,to)+'\n';
-  o+='STORICO (per vedere l’andamento)\nMisurazioni complete:\n'+r.full.slice(-12).map(q=>{const c=calc(q),vita=q.v.c_vita;return dmy(q.date)+': peso '+(f2(q.v.peso)||'?')+(c.bf!=null?', grasso '+f1(c.bf)+'%':'')+(vita?', vita '+f2(vita):'');}).join('\n')+
-     '\nTest:\n'+r.tests.slice(-8).map(testText).join('\n')+'\n';
   return o;
 }
 // testo di Claude: titoli, elenchi e grassetto
@@ -1186,8 +1144,7 @@ function renderResoconto(){
   const r=repState(),can=r.m&&r.t,ready=can&&!r.miss.length;
   const send='<div class="row"><button class="'+(ready?'primary':'')+'" data-a="rshare">Invia a Claude</button><button data-a="rcopy">Copia il testo</button></div>';
   let h='<div class="card"><h2>1 · Chiedi a Claude</h2>';
-  if(FULL_TRIAL&&can)h+='<p><b>Prova con tutti i dati.</b></p><p class="muted">«Invia a Claude» apre la condivisione: scegli l’app Claude. Il testo contiene tutto: età, altezza, misure, pesate, test, schede, allenamenti, palestre e commenti; non il nome.</p>'+send.replace('class=""','class="primary"');
-  else if(ready)h+='<p>Misurazione del '+dmy(r.m.date)+' e test del '+dmy(r.t.date)+' pronti.</p><p class="muted">«Invia a Claude» apre la condivisione: scegli l’app Claude. Il testo contiene età, altezza, misure, test e allenamenti; non il nome né i commenti.</p>'+send;
+  if(ready)h+='<p>Misurazione del '+dmy(r.m.date)+' e test del '+dmy(r.t.date)+' pronti.</p><p class="muted">«Invia a Claude» apre la condivisione: scegli l’app Claude. Il testo contiene età, altezza, misure, test e allenamenti; non il nome né i commenti.</p>'+send;
   else h+='<p class="muted">Per un nuovo resoconto manca '+r.miss.join(' e ')+'.</p>'+(can?'<details><summary>Prepara comunque con i dati che ci sono</summary>'+send+'</details>':'');
   h+='</div>';
   if(can)h+='<div class="card"><h2>2 · Incolla la risposta</h2><textarea data-in="rp" placeholder="Copia la risposta di Claude e incollala qui">'+esc(ui.rp||'')+'</textarea><button class="big primary" data-a="rsave">Salva il resoconto</button></div>';
