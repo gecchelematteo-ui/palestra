@@ -182,7 +182,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=28; // da aumentare insieme a CACHE in sw.js
+const VER=29; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -740,11 +740,11 @@ function renderMassimali(){
   const list=testsSorted(),ex=db.testEx;
   let h='<h1>Massimali</h1><button class="big primary" data-a="tnew">'+(db.testRun?'▶ Riprendi il test':'+ Nuovo test')+'</button>';
   if(list.length){
-    h+='<div class="gridw"><table class="grid"><thead><tr><th class="dt">Data</th><th>Peso<small>kg</small></th>'+
-      ex.map(e=>'<th'+(e.custom?' data-a="tdelex" data-id="'+e.id+'"':'')+'>'+esc(e.name)+'<small>'+e.unit+(e.custom?' ✕':'')+'</small></th>').join('')+'</tr></thead><tbody>'+
-      list.map(t=>{const w=t.peso||weightAt(t.date);
-        return '<tr><th class="dt ed" data-a="tedit" data-id="'+t.id+'">'+dmy(t.date)+'</th><td>'+f2(w)+'</td>'+
-          ex.map(e=>{const v=t.v[e.id];return '<td>'+(v==null?'':'<b>'+f2(v)+'</b>'+(w?'<span class="ratio">'+f2(v/w)+'</span>':''))+'</td>';}).join('')+'</tr>';}).join('')+
+    const weights=list.map(t=>t.peso||weightAt(t.date));
+    h+='<div class="gridw" id="mgrid"><table class="grid mt"><thead><tr><th class="lbl">Data</th>'+list.map(t=>'<th class="dt ed" data-a="tedit" data-id="'+t.id+'">'+dmy(t.date)+'</th>').join('')+'</tr></thead><tbody>'+
+      '<tr><th class="lbl">Peso kg</th>'+weights.map(w=>'<td>'+f2(w)+'</td>').join('')+'</tr>'+
+      ex.map(e=>'<tr><th class="lbl"'+(e.custom?' data-a="tdelex" data-id="'+e.id+'"':'')+'>'+esc(e.name)+' <small>'+e.unit+(e.custom?' ✕':'')+'</small></th>'+
+        list.map((t,i)=>{const v=t.v[e.id],w=weights[i];return '<td>'+(v==null?'':'<b>'+f2(v)+'</b>'+(w?'<span class="ratio">'+f2(v/w)+'</span>':''))+'</td>';}).join('')+'</tr>').join('')+
       '</tbody></table></div><p class="muted">Sotto ogni valore c’è il rapporto con il peso corporeo. Tocca una data per modificarla.</p>';
   }else h+='<p class="muted">Nessun test ancora.</p>';
   return h+'<button class="big" data-a="taddex">+ Esercizio</button>';
