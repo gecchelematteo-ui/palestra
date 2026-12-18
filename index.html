@@ -89,6 +89,9 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .musc{width:100%;height:auto}.mrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--bd);padding:9px 2px}.mrow:first-of-type{border-top:0}
 .mrow i{flex:0 0 16px;height:16px;border-radius:5px}.mrow span{flex:1;min-width:0}.mrow small{display:block;color:var(--mu);font-size:12px}
 .setbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;min-height:50px;color:var(--mu)}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.badg{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:16px;background:#ffffff0d;border:1px solid var(--bd);color:var(--mu)}
+.badg span{width:40px;height:40px;border-radius:50%;background:#555;display:flex;align-items:center;justify-content:center;color:#999}.badg b{font-size:12px;line-height:1.2}.badg small{font-size:10px}
+.badg.on{border-color:#ffd75e;color:var(--tx);background:#4a3a0c}.badg.on span{background:linear-gradient(160deg,#ffd75e,#d99a00);color:#4a3a0c}.badg.big1{grid-column:1/-1}
 .editbox{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:12px 0;padding:12px;min-height:64px;border-radius:16px;background:linear-gradient(160deg,#333,#242424);border:1px solid var(--bd);box-shadow:0 2px 8px #0006}
 .editbox .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,#ff5a50,#e0281d);color:#fff;display:flex;align-items:center;justify-content:center}
 .editbox .lb{font-family:var(--hf);font-size:21px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
@@ -199,7 +202,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=33; // da aumentare insieme a CACHE in sw.js
+const VER=34; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -362,7 +365,7 @@ function animCharts(root){
 }
 function renderApp(){
   let h='';
-  if(ui.tab==='play')h=ui.set?renderData():curSession()?renderSession():ui.after?renderAfter():renderHome();
+  if(ui.tab==='play')h=ui.set==='badge'?renderBadges():ui.set?renderData():curSession()?renderSession():ui.after?renderAfter():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
   else if(ui.tab==='mis')h=renderMisure();
   else if(ui.tab==='max')h=renderMassimali();
@@ -399,7 +402,7 @@ function renderHome(){
    '<ol class="exl">'+d.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol>'+
    '<button class="big primary" data-a="start">Inizia allenamento</button></div>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
-   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': tocca «Backup e aggiornamento app», poi Esporta.</p>':'')+setBtn();
+   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': tocca «Backup e aggiornamento app», poi Esporta.</p>':'')+'<button class="big setbtn" data-a="badges">'+I.trophy+'<span>I miei obiettivi</span></button>'+setBtn();
 }
 function startSession(){
   const p=activePlan();if(!p)return;
@@ -622,7 +625,7 @@ function afterDone(){
   const s=db.sessions.find(x=>x.id===ui.after),pl=s&&plan(s.planId);
   ui.after=null;ui.gsel=null;
   if(pl&&!pl.endAsked&&endOf(pl)){pl.endAsked=true;ui.modal={t:'progend',step:1};save();}
-  render();window.scrollTo(0,0);
+  checkBadges();render();window.scrollTo(0,0);
 }
 
 /* ---- timer ---- */
@@ -1100,7 +1103,7 @@ function bodyAct(a,t){
     }else if(cur){cur.date=x.date;cur.v=v;}
     else db.meas.push({id:uid(),date:x.date,v});
     const solo=!isFull(same||cur||{v})&&v.peso;
-    ui.modal=null;save();afterCheck();render();toast(solo?'Peso salvato in «Solo peso» ✓':'Misurazione salvata ✓');break;}
+    ui.modal=null;save();afterCheck();checkBadges();render();toast(solo?'Peso salvato in «Solo peso» ✓':'Misurazione salvata ✓');break;}
   case 'mdel':if(confirm('Eliminare questa misurazione?')){db.meas=db.meas.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
   case 'allw':ui.allW=!ui.allW;renderApp();break;
   case 'allm':ui.allM=!ui.allM;renderApp();break;
@@ -1120,8 +1123,8 @@ function bodyAct(a,t){
     const peso=v.peso||null;delete v.peso;
     if(!Object.keys(v).length){toast('Scrivi almeno un massimale');break;}
     const cur=db.tests.find(q=>q.id===ui.modal.id);
-    if(cur)Object.assign(cur,{date:x.date,peso,v});else db.tests.push({id:uid(),date:x.date,peso,v});
-    ui.modal=null;save();afterCheck();render();toast('Test salvato ✓');break;}
+    const nt=cur||{id:uid()};Object.assign(nt,{date:x.date,peso,v});if(!cur)db.tests.push(nt);
+    ui.modal=null;save();afterCheck();checkBadges(cur?[]:testRecords(nt));render();toast('Test salvato ✓');break;}
   case 'tdel':if(confirm('Eliminare questo test?')){db.tests=db.tests.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
   case 'taddex':ui.te={name:'',unit:'kg'};ui.modal={t:'testex'};render();break;
   case 'tsaveex':{
@@ -1149,8 +1152,9 @@ function importHistory(f){
   if(!confirm('Aggiungere lo storico? '+newM+' date di misure e pesate, '+newT+' test massimali.'))return;
   f.meas.forEach(m=>{const q=db.meas.find(q=>q.date===m.date);if(q)q.v=Object.assign({},m.v,q.v);else db.meas.push({id:uid(),date:m.date,v:m.v});});
   f.tests.forEach(x=>{if(!db.tests.some(q=>q.date===x.date))db.tests.push({id:uid(),date:x.date,peso:x.peso,v:x.v});});
+  delete db.badges;
   if(f.person&&(!db.person.birth||!db.person.height))db.person=Object.assign({},f.person,db.person.goal?{goal:db.person.goal}:{});
-  save();render();toast('Storico importato ✓');
+  checkBadges();save();render();toast('Storico importato ✓');
 }
 
 /* ---- Mappa dei muscoli: forza in rapporto al peso corporeo ---- */
@@ -1237,6 +1241,68 @@ function renderMuscoli(){
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
   h+='<div class="card">'+MUSCLES.map(m=>{const d=out[m[0]];return '<div class="mrow"><i style="background:'+muscleColor(m[0],out)+'"></i><span><b>'+m[1]+'</b><small>'+(d?esc(d.name)+' · '+d.txt:'nessun dato')+'</small></span><em>'+(d?level(d.score):'—')+'</em></div>';}).join('')+'</div>';
   return h+'<p class="muted">Stima sugli ultimi 90 giorni e sull’ultimo test, in rapporto al tuo peso. È indicativa: cavi e macchine non pesano uguale dappertutto.</p>';
+}
+
+/* ---- Badge e record ---- */
+// settimane di calendario consecutive (da lunedì) con almeno un allenamento: la serie più lunga
+function weekStreak(list){
+  const w=[...new Set(list.map(s=>{const d=new Date(isoDay(s.start)+'T12:00:00');return Math.round((d.getTime()/864e5-((d.getDay()+6)%7))/7);}))].sort((a,b)=>a-b);
+  let best=0,n=0;w.forEach((x,i)=>{n=i&&x-w[i-1]===1?n+1:1;best=Math.max(best,n);});return best;
+}
+// ogni badge: [id, gruppo, nome, quanto serve, quanto hai, unità]
+function badgeList(){
+  const done=db.sessions.filter(s=>s.finished).sort((a,b)=>a.start<b.start?-1:1),out=[];
+  const add=(id,g,name,need,have,unit)=>out.push({id,g,name,need,have:have||0,unit:unit||'',ok:(have||0)>=need-1e-9});
+  [1,10,25,50,100,200].forEach(n=>add('all'+n,'cost',n===1?'Primo allenamento':n+' allenamenti',n,done.length));
+  const st=weekStreak(done);
+  [4,8,12].forEach(n=>add('sett'+n,'cost',n+' settimane di fila',n,st,'settimane'));
+  add('scheda','cost','Scheda completata',1,db.plans.filter(p=>endOf(p)).length);
+  let dia=0,n=0;done.forEach(s=>{n=(s.comment||'').trim()?n+1:0;dia=Math.max(dia,n);});
+  add('diario','cost','Diario completo',10,dia,'commenti di fila');
+  // forza: dai test massimali
+  const max=re=>{const ids=db.testEx.filter(e=>re.test(e.name.toLowerCase())).map(e=>e.id);return Math.max(0,...db.tests.flatMap(t=>ids.map(i=>t.v[i]||0)));};
+  const rel=re=>{const ids=db.testEx.filter(e=>re.test(e.name.toLowerCase())).map(e=>e.id);return Math.max(0,...db.tests.flatMap(t=>{const w=t.peso||weightAt(t.date);return w?ids.map(i=>Math.round((t.v[i]||0)/w*100)/100):[0];}));};
+  [['panca','Panca',/^panca/,[60,80,100,120]],['squat','Squat',/^squat/,[100,140]],['military','Military press',/military|lento/,[60,80]]].forEach(x=>{
+    const m=max(x[2]);x[3].forEach(k=>add(x[0]+k,'forza',x[1]+' '+k+' kg',k,m,'kg'));
+  });
+  add('pancapeso','forza','Panca pari al tuo peso',1,rel(/^panca/),'× peso');
+  add('squatpeso','forza','Squat 1,5 volte il peso',1.5,rel(/^squat/),'× peso');
+  add('stacco2','forza','Stacco 2 volte il peso',2,rel(/stacco/),'× peso');
+  const tr=max(/trazion/);
+  [1,5,10,20].forEach(k=>add('traz'+k,'forza',k===1?'Prima trazione':k+' trazioni',k,tr,'rip'));
+  // corpo: il miglior cambiamento rispetto alla prima misurazione
+  const ms=measSorted();
+  const delta=(get,sign)=>{const l=ms.map(get).filter(v=>v!=null);return l.length<2?0:Math.max(0,...l.slice(1).map(v=>Math.round((v-l[0])*sign*10)/10));};
+  const bf=delta(m=>calc(m).bf,-1),lean=delta(m=>calc(m).lean,1),arm=delta(m=>m.v.c_bic_dx,1),waist=delta(m=>m.v.c_vita,-1);
+  [2,5].forEach(k=>add('grassa'+k,'grasso','Massa grassa −'+k+'%',k,bf,'punti'));
+  add('vita5','grasso','Vita −5 cm',5,waist,'cm');
+  [1,3,5].forEach(k=>add('magra'+k,'muscolo','Massa magra +'+k+' kg',k,lean,'kg'));
+  add('braccio2','muscolo','Braccio +2 cm',2,arm,'cm');
+  return out;
+}
+const BGROUPS={cost:'Costanza',forza:'Forza',muscolo:'Muscolo',grasso:'Definizione'};
+// prima il gruppo che conta per il tuo obiettivo
+const goalGroups=()=>({forza:['forza'],muscolo:['muscolo'],grasso:['grasso'],ricomp:['muscolo','grasso']}[db.person.goal]||[]);
+function renderBadges(){
+  const all=badgeList(),mine=goalGroups(),order=mine.concat(Object.keys(BGROUPS).filter(g=>!mine.includes(g)));
+  const card=b=>'<div class="badg'+(b.ok?' on':'')+'"><span>'+I.trophy+'</span><b>'+esc(b.name)+'</b><small>'+(b.ok?'sbloccato':b.need>1||b.unit?f2(Math.min(b.have,b.need))+' di '+f2(b.need)+(b.unit?' '+b.unit:''):'da fare')+'</small></div>';
+  return '<button data-a="setback">‹ Torna indietro</button><h1>Obiettivi</h1><p class="muted">'+all.filter(b=>b.ok).length+' sbloccati su '+all.length+(goalName()?' · obiettivo: '+esc(goalName()):'')+'</p>'+
+    order.map(g=>'<h2>'+BGROUPS[g]+'</h2>'+(mine.includes(g)?'<p class="muted">Per il tuo obiettivo</p>':'')+'<div class="badges">'+all.filter(b=>b.g===g).map(card).join('')+'</div>').join('');
+}
+// segna i nuovi badge e li mostra in una sola schermata; la prima volta li registra in silenzio
+function checkBadges(records){
+  const ok=badgeList().filter(b=>b.ok),first=!db.badges;
+  if(!first&&ui.modal)return; // c'è già una finestra: li mostrerà la prossima volta
+  db.badges=db.badges||{};
+  const fresh=ok.filter(b=>!db.badges[b.id]);
+  fresh.forEach(b=>db.badges[b.id]=today());
+  if(fresh.length||first)save();
+  const names=first?[]:fresh.map(b=>b.name);
+  if(!ui.modal&&(names.length||(records&&records.length)))ui.modal={t:'badge',names,records:records||[]};
+}
+// massimali del test appena salvato che superano tutti quelli di prima
+function testRecords(t){
+  return db.testEx.filter(e=>{const v=t.v[e.id],old=db.tests.filter(q=>q!==t&&q.date<=t.date).map(q=>q.v[e.id]).filter(x=>x!=null);return v!=null&&old.length&&v>Math.max(...old);}).map(e=>e.name+' '+f2(t.v[e.id])+' '+e.unit);
 }
 
 /* ---- Fine programmazione ---- */
@@ -1448,8 +1514,8 @@ function trAct(a,t){
   case 'trsave':{
     if(!Object.keys(x.v).length){toast('Nessun massimale confermato');break;}
     if(!x.date){toast('Scegli la data');break;}
-    db.tests.push({id:uid(),date:x.date,peso:parseW(x.peso),v:x.v,tries:x.tries});
-    db.testRun=null;ui.modal=null;save();unwake();afterCheck();render();toast('Test salvato ✓');break;}
+    const nt={id:uid(),date:x.date,peso:parseW(x.peso),v:x.v,tries:x.tries};db.tests.push(nt);
+    db.testRun=null;ui.modal=null;save();unwake();afterCheck();checkBadges(testRecords(nt));render();toast('Test salvato ✓');break;}
   case 'trclose':ui.modal=null;ui.flow=false;save();render();break;
   case 'trkill':if(confirm('Annullare il test? I tentativi vanno persi.')){db.testRun=null;ui.modal=null;ui.flow=false;save();render();}break;
   case 'trman':ui.tdr={date:x.date,f:x.d.w?{peso:x.d.w}:{}};db.testRun=null;ui.modal={t:'test',id:null};save();render();break;
@@ -1534,6 +1600,9 @@ function renderModal(){
     const p=plan(m.pid),ex=p&&findDay(p,m.dayId).exercises.find(e=>e.id===m.exId),q=p&&sessionFor(p,m.dayId,m.week);
     if(!ex||!q){ui.modal=null;el.innerHTML='';return;}
     b='<h2>Cancella riga</h2><p class="muted">Settimana '+m.week+' · '+esc(fmtDate(q.start))+'</p><button class="big danger" data-a="rowex">Solo i dati di «'+esc(ex.name)+'»</button><button class="big danger" data-a="rowall">Tutto l’allenamento di quel giorno</button><button class="big" data-a="closemodal">Annulla</button>';
+  }else if(m.t==='badge'){
+    const item=(x,t)=>'<div class="badg on big1"><span>'+I.trophy+'</span><b>'+esc(x)+'</b><small>'+t+'</small></div>';
+    b='<h2>'+(m.records.length?'Nuovo record!':'Obiettivo sbloccato')+'</h2><div class="badges">'+m.records.map(x=>item(x,'nuovo record')).join('')+m.names.map(x=>item(x,'sbloccato')).join('')+'</div><button class="big primary" data-a="closemodal">Grande!</button>';
   }else if(m.t==='goal'){
     b='<h2>Qual è il tuo obiettivo?</h2><p class="muted">Lo puoi cambiare quando vuoi dall’ingranaggio in alto.</p>'+GOALS.map(g=>'<button class="big'+(db.person.goal===g[0]?' primary':'')+'" data-a="goal" data-g="'+g[0]+'">'+g[1]+'</button>').join('');
   }else if(m.t==='sess'){
@@ -1687,6 +1756,7 @@ function act(a,t){
   case 'dayback':ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
   case 'settings':ui.set=true;render();window.scrollTo(0,0);break;
+  case 'badges':ui.set='badge';render();window.scrollTo(0,0);break;
   case 'setback':ui.set=false;render();window.scrollTo(0,0);break;
   case 'pback':ui.sview='plan';render();break;
   case 'popen':ui.pid=t.p;ui.dview=null;ui.dedit=false;ui.sview='plan';ui.editing=false;render();window.scrollTo(0,0);break;
@@ -1768,7 +1838,7 @@ function importNotebook(f){
   });
   if(!list.length){toast(have?'Questi allenamenti ci sono già':'Niente da aggiungere alla scheda attiva');return;}
   if(!confirm('Aggiungere '+list.length+' allenamenti dal quaderno alla scheda «'+p.name+'»?'+(have?'\n'+have+' già presenti: non li tocco.':'')+(lost?'\n'+lost+' voci non corrispondono alla scheda e restano fuori.':'')))return;
-  db.sessions.push(...list);ui.dk='';save();render();toast('Aggiunti '+list.length+' allenamenti ✓');
+  db.sessions.push(...list);ui.dk='';delete db.badges;checkBadges();save();render();toast('Aggiunti '+list.length+' allenamenti ✓');
 }
 function importData(file){
   if(!file)return;
@@ -1780,7 +1850,7 @@ function importData(file){
       if(d&&d.type==='palestra-storico'){importHistory(d);return;}
       if(!d||!Array.isArray(d.plans)||!Array.isArray(d.sessions))throw new Error('bad');
       if(!confirm('Sostituire tutti i dati attuali con quelli del file?'))return;
-      db=ensure(d);ui.pid=null;ui.dk='';save();render();toast('Dati importati ✓');
+      db=ensure(d);ui.pid=null;ui.dk='';delete db.badges;checkBadges();save();render();toast('Dati importati ✓');
     }catch(e){toast('File non valido');}
   };
   r.readAsText(file);
@@ -1828,6 +1898,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 if(curSession())wake();
 else if(!db.person.goal)ui.modal={t:'goal'};
+checkBadges();
 render();
 protect();
 {const sp=$('#splash'),off=()=>sp.remove();sp.addEventListener('click',e=>{e.stopPropagation();off();});setTimeout(off,2350);}
