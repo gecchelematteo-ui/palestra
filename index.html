@@ -88,6 +88,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .plansel b{display:block;font-size:19px}.plansel small{display:block;color:var(--mu);font-size:12px}.plansel i{font-style:normal;color:var(--ac);font-size:22px}
 .musc{width:100%;height:auto}.mrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--bd);padding:9px 2px}.mrow:first-of-type{border-top:0}
 .mrow i{flex:0 0 16px;height:16px;border-radius:5px}.mrow span{flex:1;min-width:0}.mrow small{display:block;color:var(--mu);font-size:12px}
+.setbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;min-height:50px;color:var(--mu)}
 .editbox{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:12px 0;padding:12px;min-height:64px;border-radius:16px;background:linear-gradient(160deg,#333,#242424);border:1px solid var(--bd);box-shadow:0 2px 8px #0006}
 .editbox .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,#ff5a50,#e0281d);color:#fff;display:flex;align-items:center;justify-content:center}
 .editbox .lb{font-family:var(--hf);font-size:21px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
@@ -141,6 +142,8 @@ table.mt td{height:34px;font-size:14px;min-width:60px}table.mt th{height:34px}
 table.mt tbody tr>:last-child{border-radius:0 10px 10px 0}
 table.mt tr.sec th,table.mt tr.sec td{color:var(--ac);background:none;height:28px}
 table.mt tr.sec th{background:#222}
+table.mt.mx{border-spacing:0 2px}table.mx th.lbl{min-width:0;width:1%;white-space:nowrap;padding:2px 8px}
+table.mx td,table.mx th{height:28px;line-height:1.1;padding:2px}table.mx td{font-size:13px;min-width:58px}table.mx thead th{height:28px}table.mx td .ratio{font-size:10px}
 .grid .ratio{display:block;font-size:11px;color:var(--mu)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 #splash{position:fixed;inset:0;z-index:50;background:#D1D1D1;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:spoff .25s ease 2.05s forwards}
@@ -174,7 +177,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 @keyframes fxfall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes fxoff{to{opacity:0}}
 .seg.tre{display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;gap:4px}.seg.tre button{font-size:11.5px;line-height:1.2;padding:8px 0}
-.seg.tre .half{grid-column:span 2;font-size:14px}
+.seg.tre .rep{grid-column:1/-1;font-size:14px}
 .calh{display:flex;align-items:center;justify-content:space-between}.calh h2{margin:0}.calc{text-align:center;margin-bottom:8px}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
 .month b{display:block;font-size:13px;margin-bottom:4px}
@@ -196,7 +199,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=32; // da aumentare insieme a CACHE in sw.js
+const VER=33; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -283,7 +286,26 @@ function ensure(d){
   return d;
 }
 let db=ensure(load());
-function save(){try{localStorage.setItem(LS,JSON.stringify(db));}catch(e){toast('Impossibile salvare: memoria piena?');}}
+function save(){const tx=JSON.stringify(db);try{localStorage.setItem(LS,tx);}catch(e){toast('Impossibile salvare: memoria piena?');}mirrorPut(tx);}
+// seconda copia in un altro archivio del telefono: se il primo si svuota, si riparte da questa
+function mirror(mode,fn){
+  return new Promise(res=>{
+    try{
+      const o=indexedDB.open(LS+'.copia',1);
+      o.onupgradeneeded=()=>o.result.createObjectStore('k');
+      o.onerror=()=>res(null);
+      o.onsuccess=()=>{const q=fn(o.result.transaction('k',mode).objectStore('k'));q.onsuccess=()=>{res(q.result);o.result.close();};q.onerror=()=>res(null);};
+    }catch(e){res(null);}
+  });
+}
+const mirrorPut=tx=>mirror('readwrite',st=>st.put(tx,'db'));
+async function protect(){
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if(localStorage.getItem(LS)){mirrorPut(localStorage.getItem(LS));return;}
+  const tx=await mirror('readonly',st=>st.get('db'));
+  if(!tx||localStorage.getItem(LS))return; // nel frattempo si è già scritto qualcosa: non si tocca
+  try{const d=JSON.parse(tx);if(d&&Array.isArray(d.plans)){db=ensure(d);localStorage.setItem(LS,tx);ui.modal=null;render();toast('Dati recuperati dalla seconda copia ✓');}}catch(e){}
+}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
 const plan=id=>db.plans.find(p=>p.id===id);
@@ -340,7 +362,7 @@ function animCharts(root){
 }
 function renderApp(){
   let h='';
-  if(ui.tab==='play')h=curSession()?renderSession():ui.after?renderAfter():ui.set?renderData():renderHome();
+  if(ui.tab==='play')h=ui.set?renderData():curSession()?renderSession():ui.after?renderAfter():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
   else if(ui.tab==='mis')h=renderMisure();
   else if(ui.tab==='max')h=renderMassimali();
@@ -349,6 +371,7 @@ function renderApp(){
   const mg=$('#mgrid');if(mg)mg.scrollLeft=mg.scrollWidth; // la griglia delle misure si apre sulle date recenti
   if(ui.anim){ui.anim=false;animCharts();}
   const sc=$('#serie');if(sc)sc.scrollIntoView({block:'nearest'});
+  if(ui.justDone){ui.justDone=false;const f=$('#fatto');if(f){animCharts();f.scrollIntoView({block:'start'});}}
 }
 function tabBar(){
   const t=ui.tab;
@@ -361,6 +384,7 @@ function tabBar(){
 }
 
 /* ---- Home / Play ---- */
+const setBtn=()=>'<button class="big setbtn" data-a="settings">'+I.gear+'<span>Backup e aggiornamento app</span></button>';
 const homeHead=()=>'<button class="gear" data-a="settings" aria-label="Impostazioni">'+I.gear+'</button><h1 class="home">Allenamento</h1>';
 function renderHome(){
   const p=activePlan();
@@ -375,7 +399,7 @@ function renderHome(){
    '<ol class="exl">'+d.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol>'+
    '<button class="big primary" data-a="start">Inizia allenamento</button></div>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
-   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': tocca l’ingranaggio in alto, poi Esporta.</p>':'');
+   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': tocca «Backup e aggiornamento app», poi Esporta.</p>':'')+setBtn();
 }
 function startSession(){
   const p=activePlan();if(!p)return;
@@ -415,7 +439,10 @@ function renderSession(){
     h+='<div class="rest"><div class="muted">Recupero</div><div id="timer" class="timer">'+fmtRest(left)+'</div>'+(idx>=0?'<div class="muted">Prossima: serie '+(idx+1)+' di '+n+'</div>':'')+'<button data-a="skiprest" style="margin-top:8px">Salta recupero</button></div>';
   }
   if(idx<0){
-    h+='<div class="card"><b class="ok">✓ Esercizio completato</b><button class="big primary" data-a="nextex">'+(s.cur+1>=exs.length?'Vai al riepilogo':'Prossimo esercizio')+'</button></div>';
+    h+='<div class="card" id="fatto"><b class="ok">✓ Esercizio completato</b><button class="big primary" data-a="nextex">'+(s.cur+1>=exs.length?'Vai al riepilogo':'Prossimo esercizio')+'</button></div>';
+    const sel=ui.gsel;ui.gsel=s.id; // il filo di oggi in evidenza
+    h+=exCards({id:d.id,title:d.title,exercises:[ex]},daySessions(d).slice(-8));
+    ui.gsel=sel;
   }else if(!started){
     h+='<button class="big primary" data-a="startex">Inizia esercizio</button>';
   }else if(left<=0){
@@ -433,7 +460,7 @@ function renderSession(){
        '<div class="row"><button data-a="skipset">Salta serie</button><button class="primary" data-a="confirm">Conferma serie</button></div></div>';
   }
   h+='<div class="row"><button class="danger" data-a="finishnow">Termina ora</button></div>';
-  return h;
+  return h+setBtn();
 }
 function dispHTML(d){
   return d>0?'<span class="dots">'+'•'.repeat(Math.min(d,12))+'</span> +'+d+' rip':d<0?'<span class="asts">'+'*'.repeat(Math.min(-d,12))+'</span> '+d+' rip':'<span class="muted">rip esatte</span>';
@@ -586,7 +613,7 @@ function renderAfter(){
   const s=db.sessions.find(x=>x.id===ui.after),p=s&&plan(s.planId),d=p&&findDay(p,s.dayId);
   if(!d){ui.after=null;return renderHome();}
   const list=daySessions(d).slice(-8);
-  const done='<button class="big primary" data-a="afterdone">Fatto</button>';
+  const done='<button class="big primary" data-a="afterdone">Fatto</button><button class="big" data-a="export">Salva una copia dei dati (iCloud / File)</button>';
   return '<h1>Ben fatto!</h1><div class="card"><b>'+esc(d.title)+'</b><div class="muted">Settimana '+s.week+' · '+esc(fmtDate(s.start))+'</div>'+(s.comment?'<p>'+esc(s.comment)+'</p>':'')+'</div>'+
     '<p class="muted">I grafici con l’allenamento di oggi in evidenza.</p>'+exCards(d,list)+done;
 }
@@ -615,10 +642,10 @@ function daySessions(day){
     return d&&(d.id===day.id||d.title===day.title)?{s,d}:null;
   }).filter(Boolean).sort((a,b)=>a.s.start<b.s.start?-1:1);
 }
-function renderGraf(){
+function renderGraf(){return grafBody()+renderMuscoli();}
+function grafBody(){
   const sb=(k,l)=>'<button data-a="gtab" data-t="'+k+'" class="'+(ui.gtab===k?'on':'')+'">'+l+'</button>';
-  let h='<h1>Progressi</h1><div class="seg tre">'+sb('mx','Massimali')+sb('es','Esercizi')+sb('ca','Calendario')+sb('co','Composizione corporea')+'<button data-a="gtab" data-t="mu" class="half'+(ui.gtab==='mu'?' on':'')+'">Muscoli</button><button data-a="gtab" data-t="rs" class="half'+(ui.gtab==='rs'?' on':'')+'">Resoconto</button></div>';
-  if(ui.gtab==='mu')return h+renderMuscoli();
+  let h='<h1>Progressi</h1><div class="seg tre">'+sb('mx','Massimali')+sb('es','Esercizi')+sb('ca','Calendario')+sb('co','Composizione corporea')+'<button data-a="gtab" data-t="rs" class="rep'+(ui.gtab==='rs'?' on':'')+'">Resoconto</button></div>';
   if(ui.gtab==='co')return h+renderCorpo();
   if(ui.gtab==='mx')return h+renderCorpoMax();
   if(ui.gtab==='rs')return h+renderResoconto();
@@ -793,11 +820,11 @@ function renderMassimali(){
   let h='<h1>Massimali</h1><button class="big primary" data-a="tnew">'+(db.testRun?'▶ Riprendi il test':'+ Nuovo test')+'</button>';
   if(list.length){
     const weights=list.map(t=>t.peso||weightAt(t.date));
-    h+='<div class="gridw" id="mgrid"><table class="grid mt"><thead><tr><th class="lbl">Data</th>'+list.map(t=>'<th class="dt ed" data-a="tedit" data-id="'+t.id+'">'+dmy(t.date)+'</th>').join('')+'</tr></thead><tbody>'+
-      '<tr><th class="lbl">Peso kg</th>'+weights.map(w=>'<td>'+f2(w)+'</td>').join('')+'</tr>'+
-      ex.map(e=>'<tr><th class="lbl"'+(e.custom?' data-a="tdelex" data-id="'+e.id+'"':'')+'>'+esc(e.name)+' <small>'+e.unit+(e.custom?' ✕':'')+'</small></th>'+
-        list.map((t,i)=>{const v=t.v[e.id],w=weights[i];return '<td>'+(v==null?'':'<b>'+f2(v)+'</b>'+(w?'<span class="ratio">'+f2(v/w)+'</span>':''))+'</td>';}).join('')+'</tr>').join('')+
-      '</tbody></table></div><p class="muted">Sotto ogni valore c’è il rapporto con il peso corporeo. Tocca una data per modificarla.</p>';
+    h+='<div class="gridw" id="mgrid"><table class="grid mt mx"><thead><tr><th class="lbl">Data</th>'+list.map(t=>'<th class="dt ed" data-a="tedit" data-id="'+t.id+'">'+dmy(t.date)+'</th>').join('')+'</tr></thead><tbody>'+
+      '<tr><th class="lbl">Peso</th>'+weights.map(w=>'<td>'+(w?f2(w)+' kg':'')+'</td>').join('')+'</tr>'+
+      ex.map(e=>'<tr><th class="lbl"'+(e.custom?' data-a="tdelex" data-id="'+e.id+'"':'')+'>'+esc(e.name)+(e.custom?' ✕':'')+'</th>'+
+        list.map((t,i)=>{const v=t.v[e.id],w=weights[i];return '<td>'+(v==null?'':'<b>'+f2(v)+' '+e.unit+'</b>'+(w?'<span class="ratio">'+f2(v/w)+' ×</span>':''))+'</td>';}).join('')+'</tr>').join('')+
+      '</tbody></table></div><p class="muted">Sotto ogni valore, con il segno ×, quante volte il tuo peso corporeo. Tocca una data per modificarla.</p>';
   }else h+='<p class="muted">Nessun test ancora.</p>';
   return h+'<button class="big" data-a="taddex">+ Esercizio</button>';
 }
@@ -1182,10 +1209,12 @@ function muscleData(){
   return {bw,out};
 }
 const level=v=>v<.5?'Debole':v<.75?'Discreto':v<1?'Buono':v<1.25?'Forte':'Molto forte';
+// grigio senza dati, poi sempre più rosso man mano che il muscolo è forte
 function muscleColor(id,out){
-  const m=MUSCLES.find(x=>x[0]===id),d=out[id];
-  if(!d)return '#5a5a5a';
-  return 'hsl('+m[2]+',78%,'+Math.round(86-62*clamp((d.score-.35)/1.1,0,1))+'%)';
+  const d=out[id];
+  if(!d)return '#6e6e6e';
+  const t=.15+.85*clamp((d.score-.35)/1.05,0,1),mix=(a,b)=>Math.round(a+(b-a)*t);
+  return 'rgb('+mix(120,226)+','+mix(120,12)+','+mix(120,12)+')';
 }
 function bodySVG(out){
   const base='<g fill="#3c3c3c" stroke="#5a5a5a" stroke-width="1">'+
@@ -1204,7 +1233,7 @@ function bodySVG(out){
 }
 function renderMuscoli(){
   const {bw,out}=muscleData();
-  let h='<div class="card"><h2>Forza dei muscoli</h2>'+bodySVG(out)+'<div class="muted">Colore chiaro = debole, scuro = forte. Grigio = nessun dato.</div></div>';
+  let h='<div class="card"><h2>Forza dei muscoli</h2>'+bodySVG(out)+'<div class="muted">Più è rosso, più sei forte. Grigio = mancano i dati.</div></div>';
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
   h+='<div class="card">'+MUSCLES.map(m=>{const d=out[m[0]];return '<div class="mrow"><i style="background:'+muscleColor(m[0],out)+'"></i><span><b>'+m[1]+'</b><small>'+(d?esc(d.name)+' · '+d.txt:'nessun dato')+'</small></span><em>'+(d?level(d.score):'—')+'</em></div>';}).join('')+'</div>';
   return h+'<p class="muted">Stima sugli ultimi 90 giorni e sull’ultimo test, in rapporto al tuo peso. È indicativa: cavi e macchine non pesano uguale dappertutto.</p>';
@@ -1449,7 +1478,7 @@ function renderPlanTab(){
   if(ed){
     h+='<button class="big" data-a="dadd">+ Giorno</button><div class="row">'+(isAct?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>')+'<button data-a="dupplan">Duplica scheda</button><button class="danger" data-a="delplan">Elimina scheda</button></div>'+eb;
   }else{
-    h+=eb;
+    h+=eb+setBtn();
     if(!isAct)h+='<button class="big primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>';
   }
   return h;
@@ -1476,11 +1505,11 @@ function renderPlanList(){
   return h;
 }
 function renderData(){
-  return '<button data-a="setback">‹ Torna all’allenamento</button><h1>Impostazioni</h1>'+
-    '<div class="card"><h3>Su di te</h3><p class="muted">Data di nascita, altezza e obiettivo'+(goalName()?' (ora: '+esc(goalName())+')':'')+'.</p><button class="big" data-a="person">Dati personali</button></div>'+
+  return '<button data-a="setback">‹ Torna indietro</button><h1>Impostazioni</h1>'+
+    '<div class="card"><h3>Aggiornamento</h3><p class="muted">Scarica l\u2019ultima versione senza chiudere l\u2019app. Serve la connessione; i tuoi dati restano.<br>Versione installata: '+VER+'</p><button class="big primary" data-a="update">Aggiorna app</button></div>'+
     '<div class="card"><h3>Backup</h3><p class="muted">I dati sono solo su questo telefono. Esporta il file e mandalo al PC.<br>Ultimo backup: '+(db.lastExport?esc(fmtDate(db.lastExport)):'mai')+'</p>'+
     '<div class="row"><button class="primary" data-a="export">Esporta</button><button data-a="import">Importa</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>'+
-    '<div class="card"><h3>Aggiornamento</h3><p class="muted">Scarica l\u2019ultima versione senza chiudere l\u2019app. Serve la connessione; i tuoi dati restano.<br>Versione installata: '+VER+'</p><button class="big primary" data-a="update">Aggiorna app</button></div>';
+    '<div class="card"><h3>Su di te</h3><p class="muted">Data di nascita, altezza e obiettivo'+(goalName()?' (ora: '+esc(goalName())+')':'')+'.</p><button class="big" data-a="person">Dati personali</button></div>';
 }
 
 /* ====== modali ====== */
@@ -1579,11 +1608,11 @@ function act(a,t){
     ensureAudio();const {s,ex}=curEx(),n=setsOf(ex),arr=s.data[ex.id]||(s.data[ex.id]=[]);
     let i=0;while(i<n&&arr[i])i++;if(i>=n)break;
     const c=cellFromDraft(ex,ui.draft);if(!c)break;
-    arr[i]=c;if(i<n-1)s.restEnd=Date.now()+ex.rest*1000;checkRecord(s,ex);save();render();break;}
+    arr[i]=c;if(i<n-1)s.restEnd=Date.now()+ex.rest*1000;else ui.justDone=true;checkRecord(s,ex);save();render();break;}
   case 'skipset':{
     ensureAudio();const {s,ex}=curEx(),n=setsOf(ex),arr=s.data[ex.id]||(s.data[ex.id]=[]);
     let i=0;while(i<n&&arr[i])i++;if(i>=n)break;
-    arr[i]={sk:true};if(i<n-1)s.restEnd=Date.now()+ex.rest*1000;checkRecord(s,ex);save();render();break;}
+    arr[i]={sk:true};if(i<n-1)s.restEnd=Date.now()+ex.rest*1000;else ui.justDone=true;checkRecord(s,ex);save();render();break;}
   case 'skiprest':{const s=curSession();s.restEnd=null;save();render();break;}
   case 'k':keyIn(t.f,t.k);break;
   case 'q':quickAdd(parseFloat(t.q));break;
@@ -1800,6 +1829,7 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.s
 if(curSession())wake();
 else if(!db.person.goal)ui.modal={t:'goal'};
 render();
+protect();
 {const sp=$('#splash'),off=()=>sp.remove();sp.addEventListener('click',e=>{e.stopPropagation();off();});setTimeout(off,2350);}
 try{if(sessionStorage.getItem('updated')){sessionStorage.removeItem('updated');toast('App aggiornata · versione '+VER);}}catch(e){}
 </script>
