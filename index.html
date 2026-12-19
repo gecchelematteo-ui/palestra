@@ -213,10 +213,6 @@ table.mt th.lbl{background:#2a2a2f}
 .exl li .muted{display:block;font-size:12px}
 #modal .sh{border-radius:28px 28px 0 0}
 .rest{border:0;background:var(--card);border-radius:24px}.rest .timer{color:var(--ac)}
-.daytiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.dtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;text-align:left;min-height:112px;padding:14px;background:var(--card);border:2px solid transparent;border-radius:24px}
-.dtile b{font-size:36px;line-height:1;color:var(--ac)}.dtile span{font-size:14px;line-height:1.25}.dtile svg{width:34px;height:34px;color:var(--ac)}
-.dtile.on{border-color:var(--ac)}
 .stats{display:flex;gap:8px;margin:10px 0}.stats>div{flex:1;min-width:0;background:var(--card);border-radius:22px;padding:14px 6px;text-align:center;font-size:12px;color:var(--mu)}.stats b{display:block;font-size:24px;color:var(--tx)}
 .exbox{display:block;width:100%;text-align:left;background:var(--card);border-radius:22px;padding:12px 14px;margin:10px 0}
 .exbox .bt{display:flex;justify-content:space-between;gap:8px;font-weight:700}.exbox .bt small{color:var(--mu);font-weight:400;white-space:nowrap}
@@ -238,8 +234,8 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .pr>span{flex:1;min-width:0;font-size:15px;line-height:1.25}.pr em{font-style:normal;text-align:right;white-space:nowrap}.pr em b{display:block;font-size:14px}.pr em small{display:block;font-size:11px;color:var(--mu)}
 .plist .pf{border-top:1px solid var(--bd);text-align:center;padding:10px 0 6px}
 .editbox.slim{min-height:48px;padding:6px;margin:10px 0;gap:8px}.editbox.slim .ico{width:30px;height:30px}.editbox.slim .ico svg{width:18px;height:18px}.editbox.slim .lb{font-size:16px}
-.dtile.on{background:var(--ac)}.dtile.on b,.dtile.on span{color:#fff}
-.daytiles .dtile:last-child:nth-child(odd){grid-column:1/-1;min-height:80px}
+.daynum{display:flex;gap:7px;margin:14px 0 9px}.daynum button{flex:1;min-width:0;height:74px;padding:0;background:var(--card);border:0;border-radius:18px;font-size:28px;font-weight:700;color:var(--ac)}.daynum button.on{background:var(--ac);color:#fff}
+.card.dayname{text-align:center;padding:22px 16px}.dayname b{display:block;font-size:21px}.dayname small{display:block;color:var(--mu);font-size:13px;margin-top:4px}
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:22px;padding:18px 16px;margin:10px 0}
 .prow>svg{width:30px;height:30px;color:var(--ac);flex:0 0 30px}.prow span{flex:1;min-width:0}.prow b{display:block;font-size:17px}.prow small{display:block;font-size:12px;color:var(--mu);margin-top:3px}.prow i{font-style:normal;color:var(--mu);font-size:22px}
 .prow.goals>svg{color:#fbbf24}.prow u{flex:0 0 100%;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.prow u em{display:block;height:100%;background:#fbbf24}
@@ -254,7 +250,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=57; // da aumentare insieme a CACHE in sw.js
+const VER=58; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -467,7 +463,8 @@ function renderHome(){
   const never=!db.lastExport,old=db.lastExport&&(Date.now()-new Date(db.lastExport))>14*864e5;
   const sel=p.days.find(x=>x.id===ui.hday)||d,si=p.days.indexOf(sel);
   return homeHead()+''+banner()+'<div class="muted" style="text-align:center">'+esc(p.name)+' · Settimana '+w+(w>6?' (oltre le 6)':' di 6')+'</div>'+
-   '<div class="daytiles">'+p.days.map((x,i)=>'<button class="dtile'+(x===sel?' on':'')+'" data-a="hday" data-d="'+x.id+'" aria-pressed="'+(x===sel)+'"><b>'+(i+1)+'</b><span>'+esc(x.title)+'</span></button>').join('')+'</div>'+
+   '<div class="daynum">'+p.days.map((x,i)=>'<button class="'+(x===sel?'on':'')+'" data-a="hday" data-d="'+x.id+'" aria-label="Giorno '+(i+1)+': '+esc(x.title)+'" aria-pressed="'+(x===sel)+'">'+(i+1)+'</button>').join('')+'</div>'+
+   '<div class="card dayname"><b>'+esc(sel.title)+'</b><small>Giorno '+(si+1)+' · '+sel.exercises.length+' esercizi</small></div>'+
    '<button class="big primary" data-a="start">Inizia</button>'+
    '<details class="card"><summary>Esercizi del giorno '+(si+1)+'</summary><ol class="exl">'+sel.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol></details>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
