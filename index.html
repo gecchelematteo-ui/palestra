@@ -250,7 +250,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=59; // da aumentare insieme a CACHE in sw.js
+const VER=60; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1733,10 +1733,10 @@ function renderPlanList(){
 }
 function renderData(){
   return '<button data-a="setback">‹ Torna indietro</button><h1>Impostazioni</h1>'+
-    '<div class="card"><h3>Aggiornamento</h3><p class="muted">Scarica l\u2019ultima versione senza chiudere l\u2019app. Serve la connessione; i tuoi dati restano.<br>Versione installata: '+VER+'</p><button class="big primary" data-a="update">Aggiorna app</button></div>'+
+    '<div class="card"><h3>Su di te</h3><p class="muted">Data di nascita, altezza e obiettivo'+(goalName()?' (ora: '+esc(goalName())+')':'')+'.</p><button class="big" data-a="person">Dati personali</button></div>'+
     '<div class="card"><h3>Backup</h3><p class="muted">I dati sono solo su questo telefono. Esporta il file e mandalo al PC.<br>Ultimo backup: '+(db.lastExport?esc(fmtDate(db.lastExport)):'mai')+'</p>'+
-    '<div class="row"><button class="primary" data-a="export">Esporta</button><button data-a="import">Importa</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>'+
-    '<div class="card"><h3>Su di te</h3><p class="muted">Data di nascita, altezza e obiettivo'+(goalName()?' (ora: '+esc(goalName())+')':'')+'.</p><button class="big" data-a="person">Dati personali</button></div>';
+    '<div class="row"><button data-a="import">Importa</button><button class="primary" data-a="export">Esporta</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>'+
+    '<div class="card"><h3>Aggiornamento</h3><p class="muted">Scarica l\u2019ultima versione senza chiudere l\u2019app. Serve la connessione; i tuoi dati restano.<br>Versione installata: '+VER+'</p><button class="big" data-a="update">Aggiorna app</button></div>';
 }
 
 /* ====== modali ====== */
