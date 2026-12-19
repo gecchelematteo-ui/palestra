@@ -92,6 +92,8 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.badg{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:16px;background:#ffffff0d;border:1px solid var(--bd);color:var(--mu)}
 .badg span{width:40px;height:40px;border-radius:50%;background:#555;display:flex;align-items:center;justify-content:center;color:#999}.badg b{font-size:12px;line-height:1.2}.badg small{font-size:10px}
 .badg.on{border-color:#ffd75e;color:var(--tx);background:#4a3a0c}.badg.on span{background:linear-gradient(160deg,#ffd75e,#d99a00);color:#4a3a0c}.badg.big1{grid-column:1/-1}
+.bhead,.bsub{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:12px}.bhead span,.bsub span{flex:1}.bhead{font-family:var(--hf);font-size:17px;text-transform:uppercase;font-weight:700}
+.bsub{margin-top:6px;background:#ffffff0a;font-size:15px}.bhead small,.bsub small{color:var(--mu);font-size:13px}.bhead i,.bsub i{font-style:normal;color:var(--ac)}
 .editbox{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:12px 0;padding:12px;min-height:64px;border-radius:16px;background:linear-gradient(160deg,#333,#242424);border:1px solid var(--bd);box-shadow:0 2px 8px #0006}
 .editbox .ico{width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,#ff5a50,#e0281d);color:#fff;display:flex;align-items:center;justify-content:center}
 .editbox .lb{font-family:var(--hf);font-size:21px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
@@ -202,7 +204,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=37; // da aumentare insieme a CACHE in sw.js
+const VER=38; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -358,10 +360,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ====== render ====== */
 function render(){renderApp();renderModal();}
 // i fili salgono quando il grafico entra nello schermo, una volta per ogni apertura
+function revealCharts(){
+  document.querySelectorAll('.chart.pre').forEach(c=>{
+    const r=c.getBoundingClientRect(),h=window.innerHeight||800;
+    if(r.top<h-120&&r.bottom>80){c.classList.remove('pre');c.classList.add('go');}
+  });
+}
+window.addEventListener('scroll',revealCharts,{passive:true});
 function animCharts(root){
-  if(!window.IntersectionObserver)return;
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.replace('pre','go');io.unobserve(e.target);}}),{threshold:0.4,rootMargin:'0px 0px -60px 0px'});
-  (root||document).querySelectorAll((root?'':'.gx ')+'.chart').forEach(c=>{c.classList.add('pre');io.observe(c);});
+  (root||document).querySelectorAll((root?'':'.gx ')+'.chart').forEach(c=>{c.classList.remove('go');c.classList.add('pre');});
+  setTimeout(revealCharts,60);setTimeout(revealCharts,600);
 }
 function renderApp(){
   let h='';
@@ -646,7 +654,7 @@ function daySessions(day){
     return d&&(d.id===day.id||d.title===day.title)?{s,d}:null;
   }).filter(Boolean).sort((a,b)=>a.s.start<b.s.start?-1:1);
 }
-function renderGraf(){return grafBody()+renderMuscoli();}
+function renderGraf(){let m='';try{m=renderMuscoli();}catch(e){}return grafBody()+m;} // il disegno non deve mai bloccare i grafici
 function grafBody(){
   const sb=(k,l)=>'<button data-a="gtab" data-t="'+k+'" class="'+(ui.gtab===k?'on':'')+'">'+l+'</button>';
   let h='<h1>Progressi</h1><div class="seg tre">'+sb('mx','Massimali')+sb('es','Esercizi')+sb('ca','Calendario')+sb('co','Composizione corporea')+'<button data-a="gtab" data-t="rs" class="rep'+(ui.gtab==='rs'?' on':'')+'">Resoconto</button></div>';
@@ -1250,49 +1258,90 @@ function weekStreak(list){
   const w=[...new Set(list.map(s=>{const d=new Date(isoDay(s.start)+'T12:00:00');return Math.round((d.getTime()/864e5-((d.getDay()+6)%7))/7);}))].sort((a,b)=>a-b);
   let best=0,n=0;w.forEach((x,i)=>{n=i&&x-w[i-1]===1?n+1:1;best=Math.max(best,n);});return best;
 }
-// ogni badge: [id, gruppo, nome, quanto serve, quanto hai, unità]
+// forza, esercizio per esercizio: [chiave, titolo, nome dell'esercizio, unità, traguardi]
+const STRENGTH=[
+  ['panca','Panca',/^panca(?!.*(incl|manubri|30|45|60))/,'kg',[60,80,100,120]],
+  ['military','Military press',/^(military|lento)(?!.*manubri)/,'kg',[40,60,80]],
+  ['squat','Squat',/^squat(?!.*(pressa|hack))/,'kg',[60,100,140,180]],
+  ['stacco','Stacco',/stacco/,'kg',[100,140,180,220]],
+  ['traz','Trazioni',/trazion/,'rip',[1,5,10,20]],
+  ['dips','Dips',/\bdips?\b/,'rip',[5,10,20,40]],
+  ['curl','Curl con bilanciere',/curl (ez|bilanciere|con (il )?bilanciere)/,'kg',[30,40,50,60]],
+  ['legext','Leg extension',/leg ext(?!.*singol)/,'kg',[50,70,90,120]],
+  ['legcurl','Leg curl',/leg curl/,'kg',[40,60,80,100]],
+  ['hip','Hip thrust',/hip thr/,'kg',[80,120,160,200]]
+];
+// il massimo mai fatto: nei test e negli allenamenti
+function bestLift(re,unit){
+  let best=0;
+  const ids=db.testEx.filter(e=>re.test(e.name.toLowerCase())).map(e=>e.id);
+  db.tests.forEach(t=>ids.forEach(i=>{best=Math.max(best,t.v[i]||0);}));
+  db.sessions.forEach(s=>{
+    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
+    d.exercises.forEach(ex=>{
+      if(!re.test(ex.name.toLowerCase())||(unit==='rip')!==(ex.type==='c'))return;
+      (s.data[ex.id]||[]).forEach(c=>{if(c&&!c.sk)best=Math.max(best,(unit==='rip'?c.r:c.w)||0);});
+    });
+  });
+  return best;
+}
+// ogni badge: gruppo, eventuale sottogruppo, nome, quanto serve, quanto hai
 function badgeList(){
   const done=db.sessions.filter(s=>s.finished).sort((a,b)=>a.start<b.start?-1:1),out=[];
-  const add=(id,g,name,need,have,unit)=>out.push({id,g,name,need,have:have||0,unit:unit||'',ok:(have||0)>=need-1e-9});
+  const add=(id,g,name,need,have,unit,sub,note)=>out.push({id,g,sub,note,name,need,have:have||0,unit:unit||'',ok:(have||0)>=need-1e-9});
   [1,10,25,50,100,200].forEach(n=>add('all'+n,'cost',n===1?'Primo allenamento':n+' allenamenti',n,done.length));
   const st=weekStreak(done);
   [4,8,12].forEach(n=>add('sett'+n,'cost',n+' settimane di fila',n,st,'settimane'));
   add('scheda','cost','Scheda completata',1,db.plans.filter(p=>endOf(p)).length);
   let dia=0,n=0;done.forEach(s=>{n=(s.comment||'').trim()?n+1:0;dia=Math.max(dia,n);});
   add('diario','cost','Diario completo',10,dia,'commenti di fila');
-  // forza: dai test massimali
-  const max=re=>{const ids=db.testEx.filter(e=>re.test(e.name.toLowerCase())).map(e=>e.id);return Math.max(0,...db.tests.flatMap(t=>ids.map(i=>t.v[i]||0)));};
   const rel=re=>{const ids=db.testEx.filter(e=>re.test(e.name.toLowerCase())).map(e=>e.id);return Math.max(0,...db.tests.flatMap(t=>{const w=t.peso||weightAt(t.date);return w?ids.map(i=>Math.round((t.v[i]||0)/w*100)/100):[0];}));};
-  [['panca','Panca',/^panca/,[60,80,100,120]],['squat','Squat',/^squat/,[100,140]],['military','Military press',/military|lento/,[60,80]]].forEach(x=>{
-    const m=max(x[2]);x[3].forEach(k=>add(x[0]+k,'forza',x[1]+' '+k+' kg',k,m,'kg'));
+  STRENGTH.forEach(([key,title,re,unit,goals])=>{
+    const m=bestLift(re,unit);
+    goals.forEach(k=>add(key+k,'forza',unit==='kg'?k+' kg':k===1?'Prima trazione':k+' ripetizioni',k,m,unit,key));
+    if(key==='panca')add('pancapeso','forza','Pari al tuo peso',1,rel(re),'× peso',key);
+    if(key==='squat')add('squatpeso','forza','1,5 volte il peso',1.5,rel(re),'× peso',key);
+    if(key==='stacco')add('stacco2','forza','2 volte il peso',2,rel(re),'× peso',key);
   });
-  add('pancapeso','forza','Panca pari al tuo peso',1,rel(/^panca/),'× peso');
-  add('squatpeso','forza','Squat 1,5 volte il peso',1.5,rel(/^squat/),'× peso');
-  add('stacco2','forza','Stacco 2 volte il peso',2,rel(/stacco/),'× peso');
-  const tr=max(/trazion/);
-  [1,5,10,20].forEach(k=>add('traz'+k,'forza',k===1?'Prima trazione':k+' trazioni',k,tr,'rip'));
-  // corpo: il miglior cambiamento rispetto alla prima misurazione
+  // composizione corporea: rispetto alla prima misurazione
   const ms=measSorted();
-  const delta=(get,sign)=>{const l=ms.map(get).filter(v=>v!=null);return l.length<2?0:Math.max(0,...l.slice(1).map(v=>Math.round((v-l[0])*sign*10)/10));};
-  const bf=delta(m=>calc(m).bf,-1),lean=delta(m=>calc(m).lean,1),arm=delta(m=>m.v.c_bic_dx,1),waist=delta(m=>m.v.c_vita,-1);
-  [2,5].forEach(k=>add('grassa'+k,'grasso','Massa grassa −'+k+'%',k,bf,'punti'));
-  add('vita5','grasso','Vita −5 cm',5,waist,'cm');
-  [1,3,5].forEach(k=>add('magra'+k,'muscolo','Massa magra +'+k+' kg',k,lean,'kg'));
-  add('braccio2','muscolo','Braccio +2 cm',2,arm,'cm');
+  const vals=get=>ms.map(get).filter(v=>v!=null);
+  const delta=(get,sign)=>{const l=vals(get);return l.length<2?0:Math.max(0,...l.slice(1).map(v=>Math.round((v-l[0])*sign*10)/10));};
+  const bfs=vals(m=>calc(m).bf),low=bfs.length?Math.min(...bfs):null,lean=vals(m=>calc(m).lean);
+  const bf=delta(m=>calc(m).bf,-1),gain=lean.length<2?0:Math.max(0,...lean.slice(1).map(v=>Math.round((v-lean[0])/lean[0]*1000)/10));
+  [2,5].forEach(k=>add('grassa'+k,'corpo','Massa grassa −'+k+'%',k,bf,'punti'));
+  [15,12,10].forEach(k=>add('sotto'+k,'corpo','Massa grassa sotto il '+k+'%',1,low!=null&&low<=k?1:0,'',null,low==null?'servono le pliche':'minimo '+f1(low)+'%'));
+  [2,5,8].forEach(k=>add('musc'+k,'corpo','Massa muscolare +'+k+'%',k,gain,'%'));
+  add('vita5','corpo','Vita −5 cm',5,delta(m=>m.v.c_vita,-1),'cm');
+  add('braccio2','corpo','Braccio +2 cm',2,delta(m=>m.v.c_bic_dx,1),'cm');
   return out;
 }
-const BGROUPS={cost:'Costanza',forza:'Forza',muscolo:'Muscolo',grasso:'Definizione'};
-// prima il gruppo che conta per il tuo obiettivo
-const goalGroups=()=>({forza:['forza'],muscolo:['muscolo'],grasso:['grasso'],ricomp:['muscolo','grasso']}[db.person.goal]||[]);
+const BGROUPS={forza:'Forza',corpo:'Composizione corporea',cost:'Costanza'};
+// prima il gruppo che conta per il tuo obiettivo, la costanza sempre per ultima
+const goalGroups=()=>({forza:['forza'],muscolo:['corpo'],grasso:['corpo'],ricomp:['corpo']}[db.person.goal]||[]);
+const badgeOpen=(k,def)=>db.badgeOpen&&k in db.badgeOpen?db.badgeOpen[k]:def;
 function renderBadges(){
-  const all=badgeList(),mine=goalGroups(),order=mine.concat(Object.keys(BGROUPS).filter(g=>!mine.includes(g)));
-  const card=b=>'<div class="badg'+(b.ok?' on':'')+'"><span>'+I.trophy+'</span><b>'+esc(b.name)+'</b><small>'+(b.ok?'sbloccato':b.need>1||b.unit?f2(Math.min(b.have,b.need))+' di '+f2(b.need)+(b.unit?' '+b.unit:''):'da fare')+'</small></div>';
+  const all=badgeList(),mine=goalGroups(),order=mine.concat(['forza','corpo'].filter(g=>!mine.includes(g)),'cost');
+  const status=b=>b.ok?'sbloccato':b.note?esc(b.note):b.need>1||b.unit?f2(Math.min(b.have,b.need))+' di '+f2(b.need)+(b.unit?' '+b.unit:''):'da fare';
+  const card=b=>'<div class="badg'+(b.ok?' on':'')+'"><span>'+I.trophy+'</span><b>'+esc(b.name)+'</b><small>'+status(b)+'</small></div>';
+  const head=(k,title,list,open,cls)=>'<button class="'+cls+'" data-a="btoggle" data-k="'+k+'" data-v="'+(open?'':'1')+'" aria-expanded="'+open+'"><span>'+title+'</span><small>'+list.filter(b=>b.ok).length+' / '+list.length+'</small><i>'+(open?'▾':'▸')+'</i></button>';
+  const grid=list=>'<div class="badges">'+list.map(card).join('')+'</div>';
   return '<button data-a="setback">‹ Torna indietro</button><h1>Obiettivi</h1><p class="muted">'+all.filter(b=>b.ok).length+' sbloccati su '+all.length+(goalName()?' · obiettivo: '+esc(goalName()):'')+'</p>'+
-    order.map(g=>'<h2>'+BGROUPS[g]+'</h2>'+(mine.includes(g)?'<p class="muted">Per il tuo obiettivo</p>':'')+'<div class="badges">'+all.filter(b=>b.g===g).map(card).join('')+'</div>').join('');
+    order.map(g=>{
+      const list=all.filter(b=>b.g===g),open=badgeOpen(g,true);
+      let h=head(g,BGROUPS[g],list,open,'bhead');
+      if(!open)return h;
+      if(g!=='forza')return h+grid(list);
+      return h+STRENGTH.map(([key,title])=>{
+        const sub=list.filter(b=>b.sub===key),o=badgeOpen('f_'+key,false);
+        return head('f_'+key,title,sub,o,'bsub')+(o?grid(sub):'');
+      }).join('');
+    }).join('');
 }
 // segna i nuovi badge e li mostra in una sola schermata; la prima volta li registra in silenzio
 function checkBadges(records){
-  const ok=badgeList().filter(b=>b.ok),first=!db.badges;
+  const ok=badgeList().filter(b=>b.ok),first=!db.badges||db.badgeV!==2; // nuovo elenco: si registra senza avvisi
+  db.badgeV=2;
   if(!first&&ui.modal)return; // c'è già una finestra: li mostrerà la prossima volta
   db.badges=db.badges||{};
   const fresh=ok.filter(b=>!db.badges[b.id]);
@@ -1757,6 +1806,7 @@ function act(a,t){
   case 'dayback':ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
   case 'settings':ui.set=true;render();window.scrollTo(0,0);break;
+  case 'btoggle':{db.badgeOpen=db.badgeOpen||{};db.badgeOpen[t.k]=!!t.v;save();const y=window.scrollY;renderApp();window.scrollTo(0,y);break;}
   case 'badges':ui.set='badge';render();window.scrollTo(0,0);break;
   case 'muscles':ui.backY=window.scrollY;ui.set='musc';render();window.scrollTo(0,0);break;
   case 'setback':{const y=ui.set==='musc'?ui.backY:0;ui.set=false;render();window.scrollTo(0,y||0);break;}
