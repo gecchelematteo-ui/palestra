@@ -90,6 +90,10 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .lvnums{display:flex;gap:2px;font-size:11px;color:var(--mu);text-align:right}.lvnums span{flex:1}.lvnums b{display:block;color:var(--tx);font-size:13px}
 .lvchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.lvchips button{font-size:13px;padding:8px 12px}
 .lvtab{width:100%;border-collapse:collapse;margin-top:8px}.lvtab th,.lvtab td{padding:9px 1px;text-align:center;font-size:13px}.lvtab tr+tr{border-top:1px solid var(--bd)}.lvtab tr:first-child th{font-size:10px}.lvtab th i{display:block;height:5px;border-radius:3px;margin-bottom:4px}.lvtab tr.me{background:#3a3a40}.lvtab td.here{outline:2px solid var(--wa);outline-offset:-2px;font-weight:700}
+.trwrap .only,.trwrap.solo .chart:not(.only){display:none}.trwrap.solo .only{display:block}.trsw{width:100%;margin:6px 0;font-size:13px}.trsw span+span,.solo .trsw span{display:none}.solo .trsw span+span{display:inline}
+.gunit,.grow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 10px;margin:8px 0}.grow span{flex:1}.grow .grip{touch-action:none;cursor:grab;font-style:normal;font-size:26px;padding:4px 10px}.grow.drag{border-color:var(--wa)}.grow button{min-width:44px}
+.rvoti{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0}.rvoti div{text-align:center;width:36px}.rvoti i{display:block;background:var(--ac);border-radius:6px 6px 0 0}.rvoti b{font-size:12px}.rvoti small{display:block;font-size:10px;color:var(--mu)}
+.mrow svg{width:22px;height:22px;flex:0 0 22px;color:var(--wa)}
 .daybody{max-width:300px;margin:10px auto 0}.daymus{color:var(--ac);font-weight:700;font-size:13px;margin:4px 0 8px}.dayname .exl{text-align:left;margin:0}
 .rvoto{display:flex;align-items:center;gap:14px;margin:8px 0}.rvoto svg{width:104px;flex:0 0 104px}.rvoto b{display:block;font-size:18px}.rvoto small{color:var(--mu)}
 .rpt{background:var(--card2);border-radius:12px;padding:9px 12px;margin:6px 0;border-left:4px solid #6e6e6e}.rpt b{display:block}.rpt span{font-size:13px}.rpt.good{border-color:#4ade80}.rpt.bad{border-color:#ff3b30}.rpt.tip{border-color:#fbbf24}
@@ -277,7 +281,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=71; // da aumentare insieme a CACHE in sw.js
+const VER=72; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -467,10 +471,65 @@ function renderApp(){
   else h=renderPlanTab();
   $('#app').innerHTML=h+tabBar();
   const mg=$('#mgrid');if(mg)mg.scrollLeft=mg.scrollWidth; // la griglia delle misure si apre sulle date recenti
+  arrangeGraphs();
   if(ui.anim){ui.anim=false;animCharts();}
   const sc=$('#serie');if(sc)sc.scrollIntoView({block:'nearest'});
   if(ui.justDone){ui.justDone=false;const f=$('#fatto');if(f){animCharts();f.scrollIntoView({block:'start'});}}
 }
+// Progressi: ogni grafico si può spostare o nascondere (tenendolo premuto)
+const gTab=()=>!ui.set&&ui.tab==='graf'&&['mx','es','co'].includes(ui.gtab||'mx')?ui.gtab||'mx':null;
+const gKey=el=>el.dataset.k||(el.querySelector('h2')||{}).textContent||'';
+function arrangeGraphs(){
+  const tab=gTab();if(!tab){ui.reorder=false;return;}
+  const app=$('#app'),nav=app.querySelector('nav.tabs');
+  const units=[...app.children].filter(c=>c.matches('.card,.gblock')&&gKey(c));
+  if(!units.length)return;
+  const ord=(db.gord&&db.gord[tab])||[],hid=(db.ghid&&db.ghid[tab])||[];
+  const pos=k=>{const i=ord.indexOf(k);return i<0?1e3:i;};
+  units.sort((a,b)=>pos(gKey(a))-pos(gKey(b)));
+  units.forEach(u=>{u.classList.add('gunit');app.insertBefore(u,nav);if(ui.reorder||hid.includes(gKey(u)))u.style.display='none';});
+  const box=document.createElement('div');
+  if(ui.reorder){
+    const row=(k,on)=>'<div class="grow" data-k="'+esc(k)+'">'+(on?'<i class="grip">≡</i>':'')+'<span>'+esc(k)+'</span><button data-a="'+(on?'ghide':'gshow')+'" data-k="'+esc(k)+'" aria-label="'+(on?'Nascondi':'Mostra')+'">'+(on?'✕':'+ Mostra')+'</button></div>';
+    const keys=units.map(gKey),off=keys.filter(k=>hid.includes(k));
+    box.innerHTML='<p class="muted">Trascina ≡ per spostare, ✕ per nascondere.</p><div id="glist">'+keys.filter(k=>!hid.includes(k)).map(k=>row(k,true)).join('')+'</div>'+
+      (off.length?'<h3>Nascosti</h3>'+off.map(k=>row(k,false)).join(''):'')+'<button class="big primary" data-a="gdone">Fine</button>';
+  }else box.innerHTML='<p class="muted">Tieni premuto un grafico per spostarlo o nasconderlo.</p>';
+  app.insertBefore(box,nav);
+}
+function saveOrder(){
+  const tab=gTab(),list=$('#glist');if(!tab||!list)return;
+  db.gord=db.gord||{};
+  db.gord[tab]=[...list.children].map(r=>r.dataset.k).concat((db.ghid&&db.ghid[tab])||[]);
+  save();
+}
+function setHidden(k,on){
+  const tab=gTab();if(!tab)return;
+  saveOrder();db.ghid=db.ghid||{};
+  db.ghid[tab]=(db.ghid[tab]||[]).filter(x=>x!==k);if(on)db.ghid[tab].push(k);
+  save();const y=window.scrollY;render();window.scrollTo(0,y);
+}
+let hold=null,drag=null,noClick=0;
+const endHold=()=>{clearTimeout(hold&&hold.t);hold=null;};
+document.addEventListener('pointerdown',e=>{
+  const grip=e.target.closest('.grip');
+  if(grip){drag=grip.parentElement;drag.classList.add('drag');e.preventDefault();return;}
+  if(ui.reorder||ui.modal||!e.target.closest('.gunit')||e.target.closest('button,input,select,textarea'))return;
+  endHold();
+  hold={x:e.clientX,y:e.clientY,t:setTimeout(()=>{hold=null;ui.reorder=true;noClick=Date.now()+700;try{navigator.vibrate&&navigator.vibrate(30);}catch(q){}render();window.scrollTo(0,0);},550)};
+});
+document.addEventListener('pointermove',e=>{
+  if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10)endHold();
+  if(!drag)return;
+  const others=[...drag.parentElement.children].filter(r=>r!==drag);
+  const next=others.find(r=>{const b=r.getBoundingClientRect();return e.clientY<b.top+b.height/2;});
+  if(next)drag.parentElement.insertBefore(drag,next);else drag.parentElement.appendChild(drag);
+});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{endHold();if(drag){drag.classList.remove('drag');drag=null;saveOrder();}}));
+document.addEventListener('scroll',endHold,{passive:true});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.gunit,.grow'))e.preventDefault();});
+// il tocco che chiude la pressione lunga non deve aprire niente
+document.addEventListener('click',e=>{if(Date.now()<noClick){noClick=0;e.stopPropagation();e.preventDefault();}},true);
 function tabBar(){
   const t=ui.tab;
   const b=(k,l,icon,on)=>'<button data-a="tab" data-t="'+k+'" class="'+(on?'on':'')+'">'+icon+'<span>'+l+'</span></button>';
@@ -1534,7 +1593,7 @@ function renderMuscoli(){
   const {bw,out}=muscleData();
   let h='<div class="card"><h2>Forza corporea</h2>'+bodySVG(out)+stdLegend()+'<div class="muted">Il colore è il tuo livello di forza.</div></div>';
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
-  return h+renderMuscleTable();
+  return '<div class="gblock" data-k="Forza corporea e analisi muscoli">'+h+renderMuscleTable()+'</div>';
 }
 // le tabelle di forza: a barre (un riquadro per esercizio) o per peso corporeo, come sul sito
 const LV_SHORT=['Princ.','Novizio','Interm.','Avanz.','Élite'];
@@ -1781,13 +1840,40 @@ function repStats(){
   }
   const max=[];
   if(r.t&&r.prevT)db.testEx.forEach(e=>{const a=r.prevT.v[e.id],b=r.t.v[e.id];if(a!=null&&b!=null)max.push({name:e.name,a,b,u:e.unit});});
-  return {from,to,days,skipDays,done,skipSets,ex:[...by.values()].filter(e=>e.n>1),mus,body:diff,max};
+  return {from,to,records:repRecords(from,to),forecast:repForecast(),days,skipDays,done,skipSets,ex:[...by.values()].filter(e=>e.n>1),mus,body:diff,max};
 }
+// pesi o ripetizioni mai fatti prima del periodo
+function repRecords(from,to){
+  const before={},now={},inP=d=>(!from||d>from)&&d<=to;
+  const put=(name,v,d,u)=>{if(!v)return;const k=name+'|'+u,m=inP(d)?now:d<=from?before:null;if(m&&!(m[k]>=v))m[k]=v;};
+  db.sessions.forEach(s=>{
+    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d||s.skipped)return;
+    d.exercises.forEach(ex=>(s.data[ex.id]||[]).forEach(c=>{if(c&&!c.sk)put(ex.name,ex.type==='c'?c.r:c.w,isoDay(s.start),ex.type==='c'?'rip':'kg');}));
+  });
+  db.tests.forEach(t=>db.testEx.forEach(e=>put('Massimale '+e.name,t.v[e.id],t.date,e.unit)));
+  return Object.keys(now).filter(k=>k in before&&now[k]>before[k]).map(k=>({name:k.split('|')[0],v:now[k],old:before[k],u:k.split('|')[1]}));
+}
+// di questo passo, quando si arriva al livello successivo: andamento dei test dell'ultimo anno
+function repForecast(){
+  const bw=weightAt(today()),out=[];if(!bw)return out;
+  const from=isoDay(new Date(Date.now()-365*864e5).toISOString());
+  db.testEx.forEach(e=>{
+    const m=STD_NAMES.find(l=>l[0].test(e.name.toLowerCase().trim()));if(!m)return;
+    const all=testsSorted().filter(t=>t.v[e.id]!=null);if(all.length<2)return;
+    let l=all.filter(t=>t.date>=from);if(l.length<2)l=all.slice(-2); // pochi test nell'ultimo anno: gli ultimi due
+    const a=l[0],b=l[l.length-1],days=(stamp(b.date)-stamp(a.date))/864e5;if(days<30)return;
+    const row=stdRow(m[1],bw),val=b.v[e.id],i=row.findIndex(v=>v>val);if(i<0)return;
+    const rate=(val-a.v[e.id])/days,months=rate>0?Math.ceil((row[i]-val)/rate/30.4):null;
+    out.push({name:e.name,u:e.unit,now:val,target:Math.ceil(row[i]),level:STD_LV[i+1],months:months&&months<=36?months:null,up:rate>0});
+  });
+  return out;
+}
+const lastGoals=()=>{const q=db.reports.slice().reverse().find(x=>x.json&&Array.isArray(x.json.obiettivi));return q?q.json.obiettivi.map(String):[];};
 function reportPrompt(){
   const r=repState(),{m,t,prevM,prevT}=r,{from,to}=repPeriod(),age=ageAt(m.date);
   let o='Sei il mio preparatore. Analizza i dati qui sotto, presi dalla mia app di palestra. L’app disegnerà da sola i grafici: tu scrivi giudizi e spiegazioni in italiano.\n'+
    'Rispondi SOLO con un blocco JSON, senza altro testo, con questa forma:\n'+
-   '{"voto":7,"motivo":"perché questo voto al periodo","bene":[{"titolo":"","testo":""}],"male":[{"titolo":"","testo":""}],"consigli":[{"titolo":"","testo":""}],"spiegaEsercizi":"cosa leggere nei progressi degli esercizi","spiegaMuscoli":"cosa leggere nelle serie per muscolo","spiegaCorpo":"cosa leggere nei cambiamenti di misure e massimali"}\n'+
+   '{"voto":7,"motivo":"perché questo voto al periodo","bene":[{"titolo":"","testo":""}],"male":[{"titolo":"","testo":""}],"consigli":[{"titolo":"","testo":""}],"spiegaEsercizi":"cosa leggere nei progressi degli esercizi","spiegaMuscoli":"cosa leggere nelle serie per muscolo","spiegaCorpo":"cosa leggere nei cambiamenti di misure e massimali","obiettivi":["3 traguardi concreti e misurabili per il prossimo periodo"],"esitoObiettivi":[{"obiettivo":"","centrato":true,"nota":""}]}\n'+
    'Regole: voto da 1 a 10 sul periodo indicato; 2-4 punti in bene, male e consigli; frasi brevi, leggibili sul telefono; usa solo i dati forniti, non inventare; se un dato non basta, dillo.\n\n';
   o+='DATI PERSONALI: '+(age!=null?'età '+age+' anni':'età non indicata')+(db.person.sex?', '+(sexNow()==='f'?'femmina':'maschio'):'')+(db.person.height?', altezza '+f2(db.person.height)+' m':'')+(goalName()?', obiettivo: '+goalName():'')+'\n';
   o+='PERIODO DA VALUTARE: '+(from?'dal '+dmy(from):'dall’inizio')+' al '+dmy(to)+'\n\n';
@@ -1795,6 +1881,8 @@ function reportPrompt(){
   o+='TEST MASSIMALI\nPrecedente: '+(prevT?testText(prevT):'nessuno')+'\nAttuale: '+testText(t)+'\n\n';
   const skip=db.sessions.filter(s=>s.skipped&&(!from||isoDay(s.start)>from)).length;
   o+='ALLENAMENTO\nNotazione: serie separate da "/", • = una ripetizione in più del previsto, * = una in meno, ✕ = serie saltata, – = non fatta.\nGiorni di scheda saltati: '+skip+'\n'+trainingText(from,to)+'\n';
+  const g=lastGoals();
+  o+='\nOBIETTIVI DEL RESOCONTO PRECEDENTE (in esitoObiettivi di’ se sono stati centrati): '+(g.length?g.map((x,i)=>(i+1)+') '+x).join(' '):'nessuno, lascia esitoObiettivi vuoto')+'\n';
   return o;
 }
 // la risposta di Claude in JSON; se non lo è resta il testo com'è
@@ -1817,6 +1905,10 @@ function reportHTML(x){
   // misure: il colore non dà un giudizio, perché crescere o calare dipende dall'obiettivo
   const neutral=list=>list.map(e=>'<div class="rbar two"><span>'+esc(e.name)+'</span><b>'+f2(e.a)+' → '+f2(e.b)+' '+e.u+' <i>'+(e.b>e.a?'▲ +':e.b<e.a?'▼ ':'= ')+f2(Math.round((e.b-e.a)*10)/10)+'</i></b></div>').join('');
   let h='<div class="rvoto"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#3d3d42" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="'+col+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(v*31.416).toFixed(1)+' 314.16" transform="rotate(-90 60 60)"/><text x="60" y="72" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">'+f1(v)+'</text></svg><div><b>Voto al periodo</b><small>'+(st.from?'dal '+dmy(st.from):'dall’inizio')+' al '+dmy(st.to)+'</small></div></div>'+why(j.motivo);
+  const votes=db.reports.filter(q=>q.json&&q.date<=x.date);
+  if(votes.length>1)h+='<h3>Andamento dei voti</h3><div class="rvoti">'+votes.slice(-8).map(q=>{const n=clamp(+q.json.voto,0,10);return '<div><b>'+f1(n)+'</b><i style="height:'+n*7+'px"></i><small>'+dmy(q.date).slice(0,5)+'</small></div>';}).join('')+'</div>';
+  if(Array.isArray(j.esitoObiettivi)&&j.esitoObiettivi.length)h+='<h3>Obiettivi dello scorso resoconto</h3>'+j.esitoObiettivi.map(q=>'<div class="rpt '+(q&&q.centrato?'good':'bad')+'"><b>'+(q&&q.centrato?'✓ ':'✕ ')+esc(String((q&&q.obiettivo)||''))+'</b><span>'+esc(String((q&&q.nota)||''))+'</span></div>').join('');
+  if(st.records&&st.records.length)h+='<h3>Record del periodo</h3>'+st.records.map(r=>'<div class="mrow">'+I.trophy+'<span><b>'+esc(r.name)+'</b><small>prima '+f2(r.old)+' '+r.u+'</small></span><em>'+f2(r.v)+' '+r.u+'</em></div>').join('');
   h+=points('Dove sei andato bene',j.bene,'good')+points('Dove sei andato male',j.male,'bad')+points('Come continuare',j.consigli,'tip');
   const tot=st.done+st.skipSets;
   if(tot||st.days||st.skipDays)h+='<h3>Costanza</h3>'+(tot?bar('Serie fatte',st.done/tot*100,'#4ade80',st.done+' su '+tot):'')+bar('Giorni fatti',st.days/(st.days+st.skipDays||1)*100,'#4ade80',st.days+(st.skipDays?' · '+st.skipDays+' saltati':''));
@@ -1824,6 +1916,8 @@ function reportHTML(x){
   const mus=MUSCLES.filter(m=>st.mus[m[0]]),top=Math.max(1,...mus.map(m=>st.mus[m[0]]));
   if(mus.length)h+='<h3>Serie per muscolo</h3>'+why(j.spiegaMuscoli)+mus.sort((a,b)=>st.mus[b[0]]-st.mus[a[0]]).map(m=>bar(m[1],st.mus[m[0]]/top*100,'#38bdf8',st.mus[m[0]]+' serie')).join('');
   if(st.body.length||st.max.length)h+='<h3>Corpo e massimali</h3>'+why(j.spiegaCorpo)+(st.max.length?change(st.max):'')+neutral(st.body);
+  if(st.forecast&&st.forecast.length)h+='<h3>Previsioni</h3>'+st.forecast.map(f=>'<div class="rpt tip"><b>'+esc(f.name)+': '+f.level+' a '+f.target+' '+f.u+'</b><span>Ora '+f2(f.now)+' '+f.u+'. '+(f.months?'Di questo passo, fra circa '+f.months+(f.months===1?' mese':' mesi')+'.':f.up?'Di questo passo servono più di 3 anni.':'Dagli ultimi test non risulta in crescita: nessuna previsione.')+'</span></div>').join('')+'<p class="muted">Stima in linea retta dagli ultimi test: i progressi veri rallentano.</p>';
+  if(Array.isArray(j.obiettivi)&&j.obiettivi.length)h+='<h3>Obiettivi per il prossimo resoconto</h3>'+j.obiettivi.map(q=>'<div class="rpt tip"><span>'+esc(String(q))+'</span></div>').join('');
   return '<div class="rtx">'+h+'</div>';
 }
 // testo di Claude: titoli, elenchi e grassetto
@@ -1949,9 +2043,18 @@ function trChart(e,l,val,prev,day){
   g+=dots;
   if(!rip&&prev!=null)g+='<line x1="0" x2="'+W+'" y1="'+Y(prev)+'" y2="'+Y(prev)+'" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>';
   const top=Math.max(...bars.map(b=>b.e1||0));
-  return '<svg class="chart trc" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
+  const swap=!rip&&line.length>1?'<button class="trsw" data-trline><span>Vedi solo la linea di forza stimata</span><span>Vedi le barre</span></button>':'';
+  return '<div class="trwrap"><svg class="chart trc" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+(swap?lineOnly(bars):'')+swap+'</div>'+
     (rip?'':'<div class="trleg"><span><i style="background:#ff3b30"></i>peso provato</span><span><i style="background:#fbbf24"></i>forza stimata</span>'+(prev!=null?'<span><i class="dash"></i>ultimo test '+fmtW(prev)+' kg</span>':'')+'</div>'+
       (top?'<p class="muted">Forza stimata migliore'+(day?'':' di oggi')+': <b>'+fmtW(Math.round(top*2)/2)+' kg</b> (stima, non un peso alzato).</p>':''));
+}
+// solo la forza stimata: la scala va dal valore più basso al più alto, così si vede come cambia
+function lineOnly(bars){
+  const pts=bars.filter(b=>b.e1),W=360,H=240,B=H-28,T=28,lo=Math.min(...pts.map(b=>b.e1)),hi=Math.max(...pts.map(b=>b.e1)),step=(W-20)/pts.length;
+  const text=(x,y,t,col,size)=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+size+'" font-weight="700" text-anchor="middle">'+t+'</text>';
+  const xy=pts.map((b,i)=>[+(10+step*(i+0.5)).toFixed(1),+(B-(hi===lo?0.5:(b.e1-lo)/(hi-lo))*(B-T)).toFixed(1),b]);
+  return '<svg class="chart trc only" viewBox="0 0 '+W+' '+H+'"><polyline points="'+xy.map(a=>a[0]+','+a[1]).join(' ')+'" fill="none" stroke="#fbbf24" stroke-width="3"/>'+
+    xy.map(([x,y,b])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#fbbf24"/>'+text(x,y-11,fmtW(Math.round(b.e1*2)/2),'#fbbf24',12)+text(x,H-6,String(b.lab).replace(' kg',''),'#c9c9cf',11)).join('')+'</svg>';
 }
 // la fase con cui si apre un esercizio
 function trPhase(e){
@@ -2248,7 +2351,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.reorder=false;ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'hday':{ui.hday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gotoex':{const s=curSession();s.cur=+t.i;save();render();window.scrollTo(0,0);break;}
@@ -2329,7 +2432,10 @@ function act(a,t){
     if(!s.finished){toast('Questo è l\'allenamento in corso');break;}
     if(!confirm('Eliminare questo allenamento e tutti i suoi dati?'))break;
     db.sessions=db.sessions.filter(q=>q!==s);ui.modal=null;save();render();break;}
-  case 'gtab':ui.gtab=t.t;ui.anim=true;render();break;
+  case 'gtab':ui.gtab=t.t;ui.reorder=false;ui.anim=true;render();break;
+  case 'ghide':setHidden(t.k,true);break;
+  case 'gshow':setHidden(t.k,false);break;
+  case 'gdone':ui.reorder=false;ui.anim=true;render();window.scrollTo(0,0);break;
   case 'calyear':ui.cy=(ui.cy||+today().slice(0,4))+ +t.d;ui.cd=null;ui.calStill=false;renderApp();break;
   case 'calday':ui.cd=ui.cd===t.d?null:t.d;ui.calStill=true;renderApp();break;
   /* scheda */
@@ -2445,6 +2551,7 @@ function importData(file){
 
 /* ====== eventi ====== */
 document.addEventListener('click',e=>{
+  const sw=e.target.closest('[data-trline]');if(sw){sw.closest('.trwrap').classList.toggle('solo');return;}
   const svg=e.target.closest('svg.t3d');if(svg){tapChart(svg,e);return;}
   const t=e.target.closest('[data-a]');if(!t)return;
   if(t.dataset.a==='ovclose'){if(e.target===t&&ui.modal&&ui.modal.t==='comment'){ui.modal=null;render();}return;}
