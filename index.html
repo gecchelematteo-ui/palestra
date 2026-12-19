@@ -251,7 +251,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=48; // da aumentare insieme a CACHE in sw.js
+const VER=49; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1062,11 +1062,11 @@ function renderCorpo(){
 function renderCorpoMax(){
   const list=testsSorted();
   if(!list.length)return '<p class="muted">Nessun test ancora.</p>';
-  const data=(e,ratio)=>list.map(t=>{const v=t.v[e.id],w=t.peso||weightAt(t.date);return {date:t.date,v:v==null?null:ratio?(w?Math.round(v/w*100)/100:null):v};}).filter(p=>p.v!=null);
-  const defs=(f,ratio)=>db.testEx.filter(f).map(e=>({name:e.name,data:data(e,ratio),unit:ratio?'':e.unit}));
+  const data=(e,ratio)=>list.map(t=>{const v=t.v[e.id],w=t.peso||weightAt(t.date);return {date:t.date,v:v==null?null:ratio?(w?Math.round(v/w*100):null):v};}).filter(p=>p.v!=null);
+  const defs=(f,ratio)=>db.testEx.filter(f).map(e=>({name:e.name,data:data(e,ratio),unit:ratio?'%':e.unit}));
   return timeChart('mkg','Risultati test massimali',defs(e=>e.unit==='kg'),'kg',{flat:true})+
     (db.testEx.some(e=>e.unit==='rip')?timeChart('mrip','Trazioni (max-rep)',defs(e=>e.unit==='rip'),'rip',{flat:true}):'')+
-    timeChart('mratio','Rapporto forza/peso',defs(()=>true,true),'',{ratio:true,flat:true});
+    timeChart('mratio','Rapporto forza/peso',defs(e=>e.unit==='kg',true),'%',{flat:true});
 }
 // un tocco sul grafico legge il punto più vicino, senza ridisegnare
 function tapChart(svg,ev){
