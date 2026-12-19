@@ -90,7 +90,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .lvnums{display:flex;gap:2px;font-size:11px;color:var(--mu);text-align:right}.lvnums span{flex:1}.lvnums b{display:block;color:var(--tx);font-size:13px}
 .lvchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.lvchips button{font-size:13px;padding:8px 12px}
 .lvtab{width:100%;border-collapse:collapse;margin-top:8px}.lvtab th,.lvtab td{padding:9px 1px;text-align:center;font-size:13px}.lvtab tr+tr{border-top:1px solid var(--bd)}.lvtab tr:first-child th{font-size:10px}.lvtab th i{display:block;height:5px;border-radius:3px;margin-bottom:4px}.lvtab tr.me{background:#3a3a40}.lvtab td.here{outline:2px solid var(--wa);outline-offset:-2px;font-weight:700}
-.trwrap .only,.trwrap.solo .chart:not(.only){display:none}.trwrap.solo .only{display:block}.trwrap.solo .calleg.only{display:flex}.trsw{width:100%;margin:6px 0;font-size:13px}.trsw span+span,.solo .trsw span{display:none}.solo .trsw span+span{display:inline}
+.trwrap .only,.trwrap.solo .chart:not(.only){display:none}.trwrap.solo .only{display:block}.trwrap.solo .calleg.only{display:flex}.trwrap.solo .bl{display:none}.trsw{width:100%;margin:6px 0;font-size:13px}.trsw span+span,.solo .trsw span{display:none}.solo .trsw span+span{display:inline}
 .gunit,.grow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 10px;margin:8px 0}.grow span{flex:1}.grow .grip{touch-action:none;cursor:grab;font-style:normal;font-size:26px;padding:4px 10px}.grow.drag{border-color:var(--wa)}.grow button{min-width:44px}
 .rvoti{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0}.rvoti div{text-align:center;width:36px}.rvoti i{display:block;background:var(--ac);border-radius:6px 6px 0 0}.rvoti b{font-size:12px}.rvoti small{display:block;font-size:10px;color:var(--mu)}
 .mrow svg{width:22px;height:22px;flex:0 0 22px;color:var(--wa)}
@@ -281,7 +281,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=74; // da aumentare insieme a CACHE in sw.js
+const VER=75; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1284,6 +1284,15 @@ function renderCorpoMax(){
     timeChart('mratio','Rapporto forza/peso massimali',defs(e=>e.unit==='kg',true),'%',{flat:true})+
     db.testEx.filter(e=>e.unit==='rip').map(e=>repChart(e,list)).join('');
 }
+// forza applicata = ripetizioni × peso corporeo: a parità di trazioni, chi pesa di più sale
+function powerLine(pts,B,T,size){
+  const l=pts.filter(q=>q.f);
+  if(!l.length)return '';
+  const hi=Math.max(...l.map(q=>q.f))*1.12,xy=l.map(q=>[q.cx,+(B-q.f/hi*(B-T)).toFixed(1),Math.round(q.f)]);
+  return (xy.length>1?'<polyline points="'+xy.map(a=>a[0]+','+a[1]).join(' ')+'" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round"/>':'')+
+    xy.map(([x,y,f])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#fbbf24"/><text x="'+x+'" y="'+(y-8)+'" fill="#fbbf24" stroke="#151518" stroke-width="3" paint-order="stroke" font-size="'+size+'" font-weight="700" text-anchor="middle">'+f+'</text>').join('');
+}
+const powerLegend=cls=>'<div class="trleg'+cls+'"><span><i style="background:#ff3b30"></i>ripetizioni</span><span><i style="background:#fbbf24"></i>forza applicata (ripetizioni × tuo peso)</span></div>';
 // esercizi a ripetizioni: barre nel tempo, oppure ripetizioni rispetto al peso corporeo sulle zone di forza
 function repChart(e,list){
   const l=list.filter(t=>t.v[e.id]!=null);
@@ -1298,6 +1307,7 @@ function repChart(e,list){
   for(let v=0;v<=top;v+=10)axis+='<line x1="'+L+'" x2="'+R+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#44444b"/>'+tx(L-6,Y(v)+4,v,'#c9c9cf',11,'end');
   const step=(R-L)/Math.max(pts.length,3),bw=Math.min(42,step*0.7),fit=n=>Math.min(n,+(step*n/46).toFixed(1));
   const bars=axis+pts.map((q,i)=>{const cx=+(L+step*(i+0.5)).toFixed(1);return '<rect x="'+(cx-bw/2)+'" y="'+Y(q.r)+'" width="'+bw+'" height="'+(B-Y(q.r)).toFixed(1)+'" rx="6" fill="#ff3b30"/>'+tx(cx,Y(q.r)+15,fmtW(q.r),'#fff',13)+(q.w?tx(cx,B+14,fmtW(q.w)+(pts.length>6?'':' kg'),'#fff',fit(11)):'')+tx(cx,B+27,q.d,'#8d8d95',fit(9));}).join('');
+  const line=powerLine(pts.map((q,i)=>({cx:+(L+step*(i+0.5)).toFixed(1),f:q.w?q.r*q.w:0})),B,T,fit(11));
   const svg=(g,cls)=>'<svg class="chart trc'+cls+'" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
   const w=pts.filter(p=>p.w);
   if(!w.length)return head+svg(bars,'')+'</div>';
@@ -1325,7 +1335,7 @@ function repChart(e,list){
     const x=X(q.w),y=Y(q.r),left=q.w<(x0+x1)/2;
     return '<circle cx="'+x+'" cy="'+y+'" r="'+(i===w.length-1?12:10)+'" fill="#111114" stroke="#fff" stroke-width="2.5"/>'+tx(x,y+4,i+1,'#fff',11)+tx(x+(left?-15:15),y+4,fmtW(q.r)+' rip','#fff',11,left?'end':'start');
   }).join('');
-  return head+'<div class="trwrap">'+svg(bars,'')+svg(zones+axis+grid+path+dots,' only')+leg+
+  return head+'<div class="trwrap">'+svg(bars+line,'')+powerLegend(' bl')+svg(zones+axis+grid+path+dots,' only')+leg+
     '<button class="trsw" data-trline><span>'+(key?'Vedi le zone di forza':'Vedi ripetizioni e peso')+'</span><span>Vedi le barre</span></button></div></div>';
 }
 // un tocco sul grafico legge il punto più vicino, senza ridisegnare
@@ -2053,8 +2063,8 @@ function platesHTML(w){
 // grafico di fine esercizio: colonne = peso di ogni tentativo, linea = forza stimata
 function trChart(e,l,val,prev,day){
   const rip=e.unit==='rip';
-  const bars=rip?testsSorted().filter(t=>t.v[e.id]!=null).map(t=>({v:t.v[e.id],date:t.date,lab:t.date.slice(8)+'/'+t.date.slice(5,7)+'/'+t.date.slice(2,4),top:fmtW(t.v[e.id]),ok:true,old:true}))
-      .concat({v:val,date:db.testRun?db.testRun.date:today(),lab:day||'Oggi',top:fmtW(val),ok:true}).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
+  const bars=rip?testsSorted().filter(t=>t.v[e.id]!=null).map(t=>({v:t.v[e.id],date:t.date,lab:t.date.slice(8)+'/'+t.date.slice(5,7)+'/'+t.date.slice(2,4),peso:t.peso||weightAt(t.date),top:fmtW(t.v[e.id]),ok:true,old:true}))
+      .concat({v:val,peso:db.testRun&&parseW(db.testRun.peso)||weightAt(db.testRun?db.testRun.date:today()),date:db.testRun?db.testRun.date:today(),lab:day||'Oggi',top:fmtW(val),ok:true}).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
     :l.slice().sort((a,b)=>a.w-b.w).map((a,k)=>({v:a.w,lab:fmtW(a.w)+(l.length>6?'':' kg'),top:repsInt(a.r)>=1?fmtW(a.r)+' rip':'✕',ok:repsInt(a.r)>=1,e1:oneRM(a.w,a.r)}));
   const W=360,H=240,B=H-24,T=30,hi=Math.max(...bars.map(b=>Math.max(b.v,b.e1||0)),rip?0:prev||0)*1.08||1;
   const Y=v=>+(B-v/hi*(B-T)).toFixed(1),step=W/Math.max(bars.length,2),bw=Math.min(52,step*0.62);
@@ -2068,11 +2078,13 @@ function trChart(e,l,val,prev,day){
   });
   if(line.length>1)g+='<polyline points="'+line.join(' ')+'" fill="none" stroke="#fbbf24" stroke-width="2.5"/>';
   g+=dots;
+  const power=rip?powerLine(bars.map((b,i)=>({cx:+(step*(i+0.5)).toFixed(1),f:b.peso?b.v*b.peso:0})),B,T,Math.min(11,+(step/4.8).toFixed(1))):'';
+  g+=power;
   if(!rip&&prev!=null)g+='<line x1="0" x2="'+W+'" y1="'+Y(prev)+'" y2="'+Y(prev)+'" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>';
   const top=Math.max(...bars.map(b=>b.e1||0));
   const swap=!rip&&line.length>1?'<button class="trsw" data-trline><span>Vedi solo la linea di forza stimata</span><span>Vedi le barre</span></button>':'';
   return '<div class="trwrap"><svg class="chart trc" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+(swap?lineOnly(bars):'')+swap+'</div>'+
-    (rip?'':'<div class="trleg"><span><i style="background:#ff3b30"></i>peso provato</span><span><i style="background:#fbbf24"></i>forza stimata</span>'+(prev!=null?'<span><i class="dash"></i>ultimo test '+fmtW(prev)+' kg</span>':'')+'</div>'+
+    (rip?(power?powerLegend(''):''):'<div class="trleg"><span><i style="background:#ff3b30"></i>peso provato</span><span><i style="background:#fbbf24"></i>forza stimata</span>'+(prev!=null?'<span><i class="dash"></i>ultimo test '+fmtW(prev)+' kg</span>':'')+'</div>'+
       (top?'<p class="muted">Forza stimata migliore'+(day?'':' di oggi')+': <b>'+fmtW(Math.round(top*2)/2)+' kg</b> (stima, non un peso alzato).</p>':''));
 }
 // solo la forza stimata: la scala va dal valore più basso al più alto, così si vede come cambia
