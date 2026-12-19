@@ -224,6 +224,22 @@ table.mt th.lbl{background:#2a2a2f}
 .exbox .bt{display:flex;justify-content:space-between;gap:8px;font-weight:700}.exbox .bt small{color:var(--mu);font-weight:400;white-space:nowrap}
 .chips{display:flex;gap:6px;margin-top:8px}.chips em{flex:1;min-width:0;font-style:normal;text-align:center;padding:8px 0;font-size:13px;border-radius:12px;background:var(--bg);color:var(--mu)}
 .chips em.ok{background:var(--ac);color:#fff;font-weight:700}
+.seg button{background:linear-gradient(160deg,#4a4a51,#38383f)}.seg button.on{background:var(--ac)}
+.maxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.maxes>div{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.maxes>div:last-child:nth-child(odd){grid-column:1/-1}
+.maxes span{font-size:13px;color:var(--mu)}.maxes b{font-size:30px;line-height:1.1}.maxes b i{font-style:normal;font-size:14px;color:var(--ac)}.maxes small{font-size:11px;color:var(--mu)}
+table.mt.mx{border-spacing:0 5px}table.mx td,table.mx th{height:52px;line-height:1.35;padding:6px 1px}table.mx thead th{height:38px}
+table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-width:58px}table.mx td .ratio{font-size:11px;margin-top:3px}
+.addex{display:flex;justify-content:center;margin:14px 0 4px}.addex button{font-size:13px;min-height:36px;padding:6px 14px;color:var(--mu)}
+.daytabs{display:flex;gap:6px;margin:10px 0}.daytabs button{flex:1;min-width:0;padding:6px 0;font-size:19px;font-weight:700;line-height:1.1;background:var(--card);border-radius:16px}
+.daytabs small{display:block;font-size:10px;font-weight:400;opacity:.75}.daytabs button.on{background:var(--ac)}
+.plist{padding:6px 14px}.plist .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0 10px}.plist .ph b{font-size:18px}.plist .ph small,.plist .pf{color:var(--mu);font-size:12px}
+.pr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd)}
+.pr>i{font-style:normal;flex:0 0 22px;height:22px;border-radius:7px;background:var(--card2);color:var(--ac);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pr>span{flex:1;min-width:0;font-size:15px;line-height:1.25}.pr em{font-style:normal;text-align:right;white-space:nowrap}.pr em b{display:block;font-size:14px}.pr em small{display:block;font-size:11px;color:var(--mu)}
+.plist .pf{border-top:1px solid var(--bd);text-align:center;padding:10px 0 6px}
+.editbox.slim{min-height:48px;padding:6px;margin:10px 0;gap:8px}.editbox.slim .ico{width:30px;height:30px}.editbox.slim .ico svg{width:18px;height:18px}.editbox.slim .lb{font-size:16px}
 </style>
 </head>
 <body>
@@ -235,7 +251,7 @@ table.mt th.lbl{background:#2a2a2f}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=46; // da aumentare insieme a CACHE in sw.js
+const VER=47; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -876,9 +892,10 @@ function renderMisure(){
 
 function renderMassimali(){
   const list=testsSorted(),ex=db.testEx;
-  let h='<h1>Massimali</h1><button class="big primary" data-a="tnew">'+(db.testRun?'▶ Riprendi il test':'+ Nuovo test')+'</button>';
+  let h='<h1>Massimali</h1>';
   if(list.length){
-    h+='<div class="stats">'+ex.slice(0,3).map(e=>{const l=list.filter(t=>t.v[e.id]!=null);return '<div><b>'+(l.length?f2(l[l.length-1].v[e.id]):'–')+'</b>'+esc(e.name)+'</div>';}).join('')+'</div>';
+    h+='<div class="maxes">'+ex.map(e=>{const l=list.filter(t=>t.v[e.id]!=null),t=l[l.length-1];
+      return '<div><span>'+esc(e.name)+'</span><b>'+(t?f2(t.v[e.id])+' <i>'+e.unit+'</i>':'–')+'</b><small>'+(t?dmy(t.date):'mai provato')+'</small></div>';}).join('')+'</div>';
     const weights=list.map(t=>t.peso||weightAt(t.date));
     h+='<div class="gridw" id="mgrid"><table class="grid mt mx"><thead><tr><th class="lbl">Data</th>'+list.map(t=>'<th class="dt ed" data-a="tedit" data-id="'+t.id+'">'+dmy(t.date)+'</th>').join('')+'</tr></thead><tbody>'+
       '<tr><th class="lbl">Peso</th>'+weights.map(w=>'<td>'+(w?f2(w)+' kg':'')+'</td>').join('')+'</tr>'+
@@ -886,7 +903,8 @@ function renderMassimali(){
         list.map((t,i)=>{const v=t.v[e.id],w=weights[i];return '<td>'+(v==null?'':'<b>'+f2(v)+' '+e.unit+'</b>'+(w?'<span class="ratio">'+f2(v/w)+' ×</span>':''))+'</td>';}).join('')+'</tr>').join('')+
       '</tbody></table></div><p class="muted">Sotto ogni valore, con il segno ×, quante volte il tuo peso corporeo. Tocca una data per modificarla.</p>';
   }else h+='<p class="muted">Nessun test ancora.</p>';
-  return h+'<button class="big" data-a="taddex">+ Esercizio</button>';
+  return h+'<div class="addex"><button data-a="taddex">+ Esercizio</button></div>'+
+    '<button class="big primary" data-a="tnew">'+(db.testRun?'▶ Riprendi il test':'+ Nuovo test')+'</button>';
 }
 
 /* grafico piano: stesse serie del 3D, una scala sola. Toccando un nome resta solo quel filo, ingrandito */
@@ -1629,7 +1647,14 @@ function renderPlanTab(){
   ui.pid=p.id;const ed=ui.editing,isAct=p.id===db.activePlanId;
   let h='<h1>Scheda</h1><button class="plansel" data-a="plist"><span><b>'+esc(p.name)+'</b><small>'+(isAct?'scheda attiva · settimana '+weekNow(p):'non attiva')+'</small></span><i>▾</i></button>'+
     (ed?'<label>Nome scheda</label><input data-ch="pname" value="'+esc(p.name)+'">':'');
-  p.days.forEach((d,di)=>{
+  if(!ed&&p.days.length){
+    const day=p.days.find(x=>x.id===ui.pday)||p.days[isAct?nextDayIdx(p):0],n=p.days.indexOf(day)+1;
+    h+='<div class="daytabs">'+p.days.map((x,i)=>'<button class="'+(x===day?'on':'')+'" data-a="pday" data-d="'+x.id+'"><small>Giorno</small>'+(i+1)+'</button>').join('')+'</div>'+
+      '<div class="card tap plist" data-a="dayopen" data-d="'+day.id+'"><div class="ph"><b>'+esc(day.title)+'</b><small>'+day.exercises.length+' esercizi</small></div>'+
+      day.exercises.map((e,i)=>'<div class="pr"><i>'+(i+1)+'</i><span>'+esc(e.name)+'</span><em><b>'+summary(e)+'</b><small>'+fmtRest(e.rest)+'</small></em></div>').join('')+
+      '<div class="pf">Tocca per vedere i pesi del giorno '+n+' ›</div></div>';
+  }
+  if(ed)p.days.forEach((d,di)=>{
     h+='<div class="card'+(ed?'':' tap')+'"'+(ed?'':' data-a="dayopen" data-d="'+d.id+'"')+'><div class="dayh">'+(ed?'<b>'+(di+1)+'</b><input data-ch="dtitle" data-d="'+d.id+'" value="'+esc(d.title)+'"><button data-a="dmove" data-d="'+d.id+'" data-dir="-1">↑</button><button data-a="dmove" data-d="'+d.id+'" data-dir="1">↓</button><button class="danger" data-a="ddel" data-d="'+d.id+'">✕</button>':'<button class="dayopen" data-a="dayopen" data-d="'+d.id+'"><span>'+(di+1)+' – '+esc(d.title)+'</span><span>›</span></button>')+'</div>';
     if(ed){
       h+='<ul class="exl ed">'+d.exercises.map(e=>'<li><div class="t"><b>'+esc(e.name)+'</b><div class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</div></div><button data-a="exmove" data-d="'+d.id+'" data-e="'+e.id+'" data-dir="-1">↑</button><button data-a="exmove" data-d="'+d.id+'" data-e="'+e.id+'" data-dir="1">↓</button><button data-a="exedit" data-d="'+d.id+'" data-e="'+e.id+'">✎</button><button class="danger" data-a="exdel" data-d="'+d.id+'" data-e="'+e.id+'">✕</button></li>').join('')+'</ul><button data-a="exadd" data-d="'+d.id+'">+ Esercizio</button>';
@@ -1638,7 +1663,7 @@ function renderPlanTab(){
     }
     h+='</div>';
   });
-  const eb='<button class="editbox'+(ed?' on':'')+'" data-a="toggleedit"><span class="ico">'+I.edit+'</span><span class="lb">'+(ed?'Fine':'Modifica')+'</span></button>';
+  const eb='<button class="editbox'+(ed?' on':' slim')+'" data-a="toggleedit"><span class="ico">'+I.edit+'</span><span class="lb">'+(ed?'Fine':'Modifica')+'</span></button>';
   if(ed){
     h+='<button class="big" data-a="dadd">+ Giorno</button><div class="row">'+(isAct?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>')+'<button data-a="dupplan">Duplica scheda</button><button class="danger" data-a="delplan">Elimina scheda</button></div>'+eb;
   }else{
@@ -1852,6 +1877,7 @@ function act(a,t){
   case 'calday':ui.cd=ui.cd===t.d?null:t.d;ui.calStill=true;renderApp();break;
   /* scheda */
   case 'toggleedit':ui.editing=!ui.editing;ui.dview=null;render();break;
+  case 'pday':{ui.pday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'dayopen':ui.dview=t.d;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'dayback':ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
