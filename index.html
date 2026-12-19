@@ -38,11 +38,9 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .exl.ed li{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:10px;padding:6px 8px}
 .exl.ed li .t{flex:1;min-width:0}
 .exl.ed button{padding:4px 9px;min-height:36px}
-.tabs{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(10px + var(--sa));display:grid;grid-template-columns:repeat(5,1fr);align-items:end;background:var(--bar);border:1px solid #fff;border-radius:999px;box-shadow:0 6px 20px #000b;padding:6px 8px;max-width:536px;margin:0 auto}
+.tabs{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(10px + var(--sa));display:grid;grid-template-columns:repeat(4,1fr);align-items:center;background:var(--bar);border:1px solid #fff;border-radius:999px;box-shadow:0 6px 20px #000b;padding:6px 8px;max-width:536px;margin:0 auto}
 .tabs button{background:none;border:0;color:#555;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:52px;min-width:0;padding:6px 0}
 .tabs button.on{color:var(--ac)}
-.tabs .playbtn{width:68px;height:68px;border-radius:50%;margin:-26px auto 0;background:var(--ac);color:#fff;justify-content:center;border:4px solid var(--bar);box-shadow:0 4px 14px #0008}
-.tabs .playbtn.on{background:#ff6a60}
 .stop{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .nav button{min-width:48px}
@@ -240,6 +238,12 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .pr>span{flex:1;min-width:0;font-size:15px;line-height:1.25}.pr em{font-style:normal;text-align:right;white-space:nowrap}.pr em b{display:block;font-size:14px}.pr em small{display:block;font-size:11px;color:var(--mu)}
 .plist .pf{border-top:1px solid var(--bd);text-align:center;padding:10px 0 6px}
 .editbox.slim{min-height:48px;padding:6px;margin:10px 0;gap:8px}.editbox.slim .ico{width:30px;height:30px}.editbox.slim .ico svg{width:18px;height:18px}.editbox.slim .lb{font-size:16px}
+.dtile.sel{grid-column:1/-1;background:var(--ac);border-color:var(--ac);min-height:0}.dtile.sel b,.dtile.sel span{color:#fff}
+.dtile.sel button{align-self:stretch;background:#fff;color:var(--ac);border:0;border-radius:16px;font-size:18px;font-weight:700;min-height:54px}
+.daytiles .dtile:not(.sel):last-child:nth-child(even){grid-column:1/-1;min-height:80px}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:22px;padding:18px 16px;margin:10px 0}
+.prow>svg{width:30px;height:30px;color:var(--ac);flex:0 0 30px}.prow span{flex:1;min-width:0}.prow b{display:block;font-size:17px}.prow small{display:block;font-size:12px;color:var(--mu);margin-top:3px}.prow i{font-style:normal;color:var(--mu);font-size:22px}
+.prow.goals>svg{color:#fbbf24}.prow u{flex:0 0 100%;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.prow u em{display:block;height:100%;background:#fbbf24}
 </style>
 </head>
 <body>
@@ -251,7 +255,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=54; // da aumentare insieme a CACHE in sw.js
+const VER=55; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -272,6 +276,9 @@ const I={
  binder:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="14" height="18" rx="2"/><path d="M2.5 7.5h5M2.5 12h5M2.5 16.5h5"/></svg>',
  backup:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5a4.75 4.75 0 0 1-.5 9.5z"/><path d="M12 16v-6M9.5 12.5L12 10l2.5 2.5"/></svg>',
  plus:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+ home:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>',
+ user:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>',
+ bar:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>',
  tape:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>',
  trophy:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4"/></svg>',
  chat:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
@@ -423,8 +430,8 @@ function renderApp(){
   if(ui.set)h=ui.set==='musc'?renderMuscleTable():ui.set==='badge'?renderBadges():renderData(); // schermate che si aprono da qualsiasi sezione
   else if(ui.tab==='play')h=curSession()?renderSession():ui.after?renderAfter():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
-  else if(ui.tab==='mis')h=renderMisure();
-  else if(ui.tab==='max')h=renderMassimali();
+  else if(ui.tab==='pro')h=renderProfilo();
+  else if(ui.tab==='mis'||ui.tab==='max')h='<button data-a="tab" data-t="pro">‹ Profilo</button>'+(ui.tab==='mis'?renderMisure():renderMassimali());
   else h=renderPlanTab();
   $('#app').innerHTML=h+tabBar();
   const mg=$('#mgrid');if(mg)mg.scrollLeft=mg.scrollWidth; // la griglia delle misure si apre sulle date recenti
@@ -434,12 +441,18 @@ function renderApp(){
 }
 function tabBar(){
   const t=ui.tab;
-  return '<nav class="tabs">'+
-   '<button data-a="tab" data-t="mis" class="'+(t==='mis'?'on':'')+'">'+I.tape+'<span>Misure</span></button>'+
-   '<button data-a="tab" data-t="graf" class="'+(t==='graf'?'on':'')+'">'+I.chart+'<span>Progressi</span></button>'+
-   '<button data-a="tab" data-t="play" class="playbtn '+(t==='play'?'on':'')+'" aria-label="Allenamento">'+I.play+'</button>'+
-   '<button data-a="tab" data-t="plan" class="'+(t==='plan'?'on':'')+'">'+I.list+'<span>Scheda</span></button>'+
-   '<button data-a="tab" data-t="max" class="'+(t==='max'?'on':'')+'">'+I.trophy+'<span>Massimali</span></button></nav>';
+  const b=(k,l,icon,on)=>'<button data-a="tab" data-t="'+k+'" class="'+(on?'on':'')+'">'+icon+'<span>'+l+'</span></button>';
+  return '<nav class="tabs">'+b('play','Home',I.home,t==='play')+b('plan','Scheda',I.list,t==='plan')+
+    b('graf','Progressi',I.chart,t==='graf')+b('pro','Profilo',I.user,t==='pro'||t==='mis'||t==='max')+'</nav>';
+}
+// Profilo: obiettivi, massimali, misure e gestione dell'app
+function renderProfilo(){
+  const all=badgeList(),n=all.filter(x=>x.ok).length;
+  const row=(attrs,icon,title,sub)=>'<button class="prow" '+attrs+'>'+icon+'<span><b>'+title+'</b><small>'+sub+'</small></span><i>›</i></button>';
+  return '<h1>Profilo</h1><button class="prow goals" data-a="badges">'+I.trophy+'<span><b>I miei obiettivi</b><small>'+n+' sbloccati su '+all.length+'</small></span><u><em style="width:'+(all.length?Math.round(n/all.length*100):0)+'%"></em></u></button>'+
+    row('data-a="tab" data-t="max"',I.bar,'Massimali','test e tabella')+
+    row('data-a="tab" data-t="mis"',I.tape,'Misurazioni','peso, pliche, circonferenze')+
+    row('data-a="settings"',I.gear,'Backup e aggiornamento app','esporta, importa, aggiorna');
 }
 
 /* ---- Home / Play ---- */
@@ -455,9 +468,9 @@ function renderHome(){
   const never=!db.lastExport,old=db.lastExport&&(Date.now()-new Date(db.lastExport))>14*864e5;
   const sel=p.days.find(x=>x.id===ui.hday)||d,si=p.days.indexOf(sel);
   return homeHead()+''+banner()+'<div class="muted" style="text-align:center">'+esc(p.name)+' · Settimana '+w+(w>6?' (oltre le 6)':' di 6')+'</div>'+
-   '<div class="daytiles">'+p.days.map((x,i)=>'<button class="dtile'+(x===sel?' on':'')+'" data-a="hday" data-d="'+x.id+'"><b>'+(i+1)+'</b><span>'+esc(x.title)+'</span></button>').join('')+
-   '<button class="dtile" data-a="badges">'+I.trophy+'<span>I miei obiettivi</span></button></div>'+
-   '<button class="big primary" data-a="start">▶ Inizia '+esc(sel.title)+'</button>'+
+   '<div class="daytiles">'+
+     '<div class="dtile sel"><b>'+(si+1)+'</b><span>'+esc(sel.title)+' · '+sel.exercises.length+' esercizi</span><button data-a="start">▶ Inizia</button></div>'+
+     p.days.filter(x=>x!==sel).map(x=>'<button class="dtile" data-a="hday" data-d="'+x.id+'"><b>'+(p.days.indexOf(x)+1)+'</b><span>'+esc(x.title)+'</span></button>').join('')+'</div>'+
    '<details class="card"><summary>Esercizi del giorno '+(si+1)+'</summary><ol class="exl">'+sel.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol></details>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
    (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': tocca «Backup e aggiornamento app», poi Esporta.</p>':'')+setBtn();
