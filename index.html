@@ -204,7 +204,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=44; // da aumentare insieme a CACHE in sw.js
+const VER=45; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -691,10 +691,10 @@ function exCards(day,list){
     return head+chart3d(rows,bw,ui.gsel)+'</div>';
   }).join('');
 }
-// punto di una serie: tondo se come previsto; altrimenti triangolo verde in su o rosso in giù,
+// punto di una serie: tondo se come previsto; altrimenti triangolo in su o in giù, del colore della sua linea,
 // vuoto = 1 ripetizione, pieno a metà = 2, tutto pieno = 3 o più
-function tri(x,y,q,a){
-  const k=q>0?1:-1,col=q>0?'#4ade80':'#ff5a50',n=Math.abs(q);
+function tri(x,y,q,a,col='#cfcfcf'){
+  const k=q>0?1:-1,n=Math.abs(q);
   const P=(dx,dy)=>(x+dx*a).toFixed(1)+' '+(y-k*dy*a).toFixed(1);
   const all='M'+P(0,1)+'L'+P(1,-.75)+'L'+P(-1,-.75)+'Z';
   const half='M'+P(-.5,.125)+'L'+P(.5,.125)+'L'+P(1,-.75)+'L'+P(-1,-.75)+'Z';
@@ -702,7 +702,7 @@ function tri(x,y,q,a){
 }
 function mark(x,y,q,c,on,o,st){
   if(!q)return '<circle class="a rise"'+st+' cx="'+x+'" cy="'+y+'" r="'+(on?4.5:3.5)+'" fill="'+c+'" opacity="'+o+'"/>';
-  return '<g class="a rise"'+st+' opacity="'+o+'">'+tri(x,y,q,on?7:6)+'</g>';
+  return '<g class="a rise"'+st+' opacity="'+o+'">'+tri(x,y,q,on?7:6,c)+'</g>';
 }
 // grafico a tre assi: x = serie, y = kg o ripetizioni, z (profondità) = data
 const GC=['#ff3b30','#fbbf24','#4ade80','#38bdf8','#c084fc','#f9a8d4','#fb923c','#ffffff'];
