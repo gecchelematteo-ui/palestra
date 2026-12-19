@@ -255,7 +255,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=55; // da aumentare insieme a CACHE in sw.js
+const VER=56; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -469,7 +469,7 @@ function renderHome(){
   const sel=p.days.find(x=>x.id===ui.hday)||d,si=p.days.indexOf(sel);
   return homeHead()+''+banner()+'<div class="muted" style="text-align:center">'+esc(p.name)+' · Settimana '+w+(w>6?' (oltre le 6)':' di 6')+'</div>'+
    '<div class="daytiles">'+
-     '<div class="dtile sel"><b>'+(si+1)+'</b><span>'+esc(sel.title)+' · '+sel.exercises.length+' esercizi</span><button data-a="start">▶ Inizia</button></div>'+
+     '<div class="dtile sel"><b>'+(si+1)+'</b><span>'+esc(sel.title)+' · '+sel.exercises.length+' esercizi</span><button data-a="start">Inizia</button></div>'+
      p.days.filter(x=>x!==sel).map(x=>'<button class="dtile" data-a="hday" data-d="'+x.id+'"><b>'+(p.days.indexOf(x)+1)+'</b><span>'+esc(x.title)+'</span></button>').join('')+'</div>'+
    '<details class="card"><summary>Esercizi del giorno '+(si+1)+'</summary><ol class="exl">'+sel.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol></details>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
@@ -917,7 +917,7 @@ function renderMassimali(){
       '</tbody></table></div>'+'<div class="addex"><button data-a="taddex">+ Esercizio</button></div>'+'<p class="muted">Sotto i chili, la percentuale rispetto al tuo peso corporeo. Tocca una data per modificarla.</p>';
   }else h+='<p class="muted">Nessun test ancora.</p>';
   return h+(list.length?'':'<div class="addex"><button data-a="taddex">+ Esercizio</button></div>')+
-    '<button class="big primary" data-a="tnew">'+(db.testRun?'▶ Riprendi il test':'+ Nuovo test')+'</button>';
+    '<button class="big primary" data-a="tnew">'+(db.testRun?'Riprendi il test':'+ Nuovo test')+'</button>';
 }
 
 /* grafico piano: stesse serie del 3D, una scala sola. Toccando un nome resta solo quel filo, ingrandito */
