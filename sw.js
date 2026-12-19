@@ -1,4 +1,4 @@
-const CACHE = 'palestra-v66';
+const CACHE = 'palestra-v67';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
