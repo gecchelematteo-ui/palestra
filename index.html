@@ -187,10 +187,15 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 .mdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .mdays em{font-style:normal;font-size:8px;color:var(--mu);text-align:center}
 .mdays i{display:block;aspect-ratio:1;border-radius:3px;background:#454545}
-.mdays i.on{background:var(--ac);cursor:pointer}.mdays i.oggi{box-shadow:0 0 0 1.5px #fff}.mdays i.sel{background:#fff;box-shadow:0 0 0 2px var(--ac)}
-.mdays i.test{background:#a855f7;cursor:pointer}.mdays i.test.on{border:3px solid var(--ac)}.mdays i.test.sel{background:#a855f7;box-shadow:0 0 0 2px #fff}
+.mdays i.on{background:var(--ac);cursor:pointer}.mdays i.oggi{box-shadow:0 0 0 1.5px #fff}
+.mdays i.test{background:var(--wa);cursor:pointer}.mdays i.mis{background:#38bdf8;cursor:pointer}
+.mdays i.on.test,.calleg i.on.test{background:linear-gradient(135deg,var(--ac) 50%,var(--wa) 50%)}
+.mdays i.on.mis{background:linear-gradient(135deg,var(--ac) 50%,#38bdf8 50%)}
+.mdays i.test.mis{background:linear-gradient(135deg,var(--wa) 50%,#38bdf8 50%)}
+.mdays i.on.test.mis,.calleg i.on.test.mis{background:linear-gradient(135deg,var(--ac) 33.3%,var(--wa) 33.3% 66.6%,#38bdf8 66.6%)}
+.mdays i.sel{box-shadow:0 0 0 2px #fff}
 .calleg{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mu)}.calleg span{display:flex;align-items:center;gap:5px}.calleg i{display:block;width:13px;height:13px;border-radius:3px;box-sizing:border-box}
-.calleg i.on{background:var(--ac)}.calleg i.test{background:#a855f7}.calleg i.on.test{border:3px solid var(--ac)}
+.calleg i.on{background:var(--ac)}.calleg i.test{background:var(--wa)}.calleg i.mis{background:#38bdf8}
 .calt{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--bd)}
 .month{animation:fade .35s ease var(--t) backwards}.still .month{animation:none}
 .sw{display:flex;gap:6px;margin:6px 0}.sw button{flex:1;min-height:36px;padding:4px;font-size:13px}.sw button.on{background:var(--ac);color:#fff;font-weight:700}
@@ -263,7 +268,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=63; // da aumentare insieme a CACHE in sw.js
+const VER=64; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1008,6 +1013,9 @@ function renderCalendario(){
   db.sessions.filter(trained).forEach(s=>{const d=isoDay(s.start);(by[d]=by[d]||[]).push(s);});
   const tests={};
   testsSorted().forEach(t=>(tests[t.date]=tests[t.date]||[]).push(t));
+  // sul calendario solo le misurazioni complete (pliche o circonferenze), non le sole pesate
+  const mis={};
+  db.meas.filter(m=>Object.keys(m.v).some(k=>/^[pc]_/.test(k))).forEach(m=>(mis[m.date]=mis[m.date]||[]).push(m));
   const now=today(),y=ui.cy||+now.slice(0,4),two=n=>String(n).padStart(2,'0');
   const days=Object.keys(by).filter(d=>d.startsWith(y+'-')).length;
   let h='<div class="card"><div class="calh"><button class="ic" data-a="calyear" data-d="-1" aria-label="Anno prima">‹</button><h2>'+y+'</h2><button class="ic" data-a="calyear" data-d="1" aria-label="Anno dopo">›</button></div>'+
@@ -1016,15 +1024,19 @@ function renderCalendario(){
     const first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
     h+='<div class="month" style="--t:'+(m*0.05).toFixed(2)+'s"><b>'+name+'</b><div class="mdays">'+['L','M','M','G','V','S','D'].map(l=>'<em>'+l+'</em>').join('')+'<span></span>'.repeat(first);
     for(let d=1;d<=len;d++){
-      const iso=y+'-'+two(m+1)+'-'+two(d),on=!!by[iso],test=!!tests[iso],what=[on?'allenamento':'',test?'test massimali':''].filter(Boolean).join(' e ');
-      h+='<i class="'+(on?'on':'')+(test?' test':'')+(iso===now?' oggi':'')+(iso===ui.cd?' sel':'')+'"'+(what?' data-a="calday" data-d="'+iso+'" aria-label="'+d+' '+name+', '+what+'"':'')+'></i>';
+      const iso=y+'-'+two(m+1)+'-'+two(d),on=!!by[iso],test=!!tests[iso],me=!!mis[iso],what=[on?'allenamento':'',test?'test massimali':'',me?'misurazione':''].filter(Boolean).join(', ');
+      h+='<i class="'+(on?'on':'')+(test?' test':'')+(me?' mis':'')+(iso===now?' oggi':'')+(iso===ui.cd?' sel':'')+'"'+(what?' data-a="calday" data-d="'+iso+'" aria-label="'+d+' '+name+', '+what+'"':'')+'></i>';
     }
     h+='</div></div>';
   });
-  h+='</div><div class="calleg"><span><i class="on"></i>allenamento</span><span><i class="test"></i>test</span><span><i class="on test"></i>entrambi</span></div></div>';
-  const cur=ui.cd&&ui.cd.startsWith(y+'-')?ui.cd:null,list=cur&&by[cur]||[],tl=cur&&tests[cur]||[];
-  if(!list.length&&!tl.length)return h+'<p class="muted">Tocca un quadratino colorato per vedere l’allenamento o il test.</p>';
+  h+='</div><div class="calleg"><span><i class="on"></i>allenamento</span><span><i class="test"></i>test</span><span><i class="mis"></i>misurazione</span><span><i class="on test mis"></i>più insieme</span></div></div>';
+  const cur=ui.cd&&ui.cd.startsWith(y+'-')?ui.cd:null,list=cur&&by[cur]||[],tl=cur&&tests[cur]||[],ml=cur&&mis[cur]||[];
+  if(!list.length&&!tl.length&&!ml.length)return h+'<p class="muted">Tocca un quadratino colorato per vedere l’allenamento, il test o la misurazione.</p>';
   h+=tl.map(t=>'<div class="card"><b>'+esc(dmy(t.date))+'</b><h3>Test massimali</h3>'+db.testEx.filter(e=>t.v[e.id]!=null).map(e=>'<div class="calt"><span>'+esc(e.name)+'</span><b>'+f2(t.v[e.id])+' '+e.unit+'</b></div>').join('')+'</div>').join('');
+  h+=ml.map(m=>{
+    const c=calc(m),row=(a,b)=>'<div class="calt"><span>'+a+'</span><b>'+b+'</b></div>';
+    return '<div class="card"><b>'+esc(dmy(m.date))+'</b><h3>Misurazione</h3>'+(m.v.peso!=null?row('Peso',f2(m.v.peso)+' kg'):'')+(c.bf!=null?row('Massa grassa',f1(c.bf)+'%'):'')+(c.lean!=null?row('Massa magra',f1(c.lean)+' kg'):'')+'</div>';
+  }).join('');
   return h+list.map(s=>{
     const pl=plan(s.planId),d=pl&&findDay(pl,s.dayId);
     return '<div class="card"><b>'+esc(fmtDate(s.start))+'</b><h3>'+esc(d?d.title:'Allenamento')+'</h3><div class="muted">Settimana '+s.week+(s.gym?' · '+esc(s.gym):'')+'</div>'+(s.comment?'<p>'+esc(s.comment)+'</p>':'')+'</div>';
