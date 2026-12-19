@@ -251,7 +251,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=52; // da aumentare insieme a CACHE in sw.js
+const VER=53; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1093,9 +1093,9 @@ function renderCorpoMax(){
   const data=(e,ratio)=>list.map(t=>{const v=t.v[e.id],w=t.peso||weightAt(t.date);return {date:t.date,v:v==null?null:ratio?(w?Math.round(v/w*100):null):v};}).filter(p=>p.v!=null);
   const defs=(f,ratio)=>db.testEx.filter(f).map(e=>({name:e.name,data:data(e,ratio),unit:ratio?'%':e.unit}));
   return timeChart('mkg','Risultati test massimali',defs(e=>e.unit==='kg'),'kg',{flat:true})+
-    timeChart('mratio','Rapporto forza/peso',defs(e=>e.unit==='kg',true),'%',{flat:true})+
+    timeChart('mratio','Rapporto forza/peso massimali',defs(e=>e.unit==='kg',true),'%',{flat:true})+
     // a corpo libero: ripetizioni (scala a sinistra) e ripetizioni/peso (scala a destra) insieme
-    db.testEx.filter(e=>e.unit==='rip').map(e=>timeChart('mrip_'+e.id,esc(e.name)+' (max-rep)',
+    db.testEx.filter(e=>e.unit==='rip').map(e=>timeChart('mrip_'+e.id,esc(e.name)+' massimali',
       [{name:'Ripetizioni',data:data(e,false),unit:'rip'},{name:'Rapporto peso/rip',data:data(e,true),unit:'%'}],'rip',{flat:true,dual:true})).join('');
 }
 // un tocco sul grafico legge il punto più vicino, senza ridisegnare
@@ -1337,7 +1337,7 @@ function bodySVG(out){
 // in Progressi solo il disegno: toccandolo si apre l'analisi
 function renderMuscoli(){
   const {bw,out}=muscleData();
-  let h='<div class="card tap" data-a="muscles" role="button"><h2>Forza dei muscoli</h2>'+bodySVG(out)+'<div class="muted">Più è rosso, più sei forte. Grigio = mancano i dati. Tocca il disegno per l’analisi.</div></div>';
+  let h='<div class="card tap" data-a="muscles" role="button"><h2>Forza corporea</h2>'+bodySVG(out)+'<div class="muted">Più è rosso, più sei forte. Grigio = mancano i dati. Tocca il disegno per l’analisi.</div></div>';
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
   return h;
 }
