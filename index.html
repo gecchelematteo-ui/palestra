@@ -238,9 +238,8 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .pr>span{flex:1;min-width:0;font-size:15px;line-height:1.25}.pr em{font-style:normal;text-align:right;white-space:nowrap}.pr em b{display:block;font-size:14px}.pr em small{display:block;font-size:11px;color:var(--mu)}
 .plist .pf{border-top:1px solid var(--bd);text-align:center;padding:10px 0 6px}
 .editbox.slim{min-height:48px;padding:6px;margin:10px 0;gap:8px}.editbox.slim .ico{width:30px;height:30px}.editbox.slim .ico svg{width:18px;height:18px}.editbox.slim .lb{font-size:16px}
-.dtile.sel{grid-column:1/-1;background:var(--ac);border-color:var(--ac);min-height:0}.dtile.sel b,.dtile.sel span{color:#fff}
-.dtile.sel button{align-self:stretch;background:#fff;color:var(--ac);border:0;border-radius:16px;font-size:18px;font-weight:700;min-height:54px}
-.daytiles .dtile:not(.sel):last-child:nth-child(even){grid-column:1/-1;min-height:80px}
+.dtile.on{background:var(--ac)}.dtile.on b,.dtile.on span{color:#fff}
+.daytiles .dtile:last-child:nth-child(odd){grid-column:1/-1;min-height:80px}
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:22px;padding:18px 16px;margin:10px 0}
 .prow>svg{width:30px;height:30px;color:var(--ac);flex:0 0 30px}.prow span{flex:1;min-width:0}.prow b{display:block;font-size:17px}.prow small{display:block;font-size:12px;color:var(--mu);margin-top:3px}.prow i{font-style:normal;color:var(--mu);font-size:22px}
 .prow.goals>svg{color:#fbbf24}.prow u{flex:0 0 100%;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.prow u em{display:block;height:100%;background:#fbbf24}
@@ -255,7 +254,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=56; // da aumentare insieme a CACHE in sw.js
+const VER=57; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -468,9 +467,8 @@ function renderHome(){
   const never=!db.lastExport,old=db.lastExport&&(Date.now()-new Date(db.lastExport))>14*864e5;
   const sel=p.days.find(x=>x.id===ui.hday)||d,si=p.days.indexOf(sel);
   return homeHead()+''+banner()+'<div class="muted" style="text-align:center">'+esc(p.name)+' · Settimana '+w+(w>6?' (oltre le 6)':' di 6')+'</div>'+
-   '<div class="daytiles">'+
-     '<div class="dtile sel"><b>'+(si+1)+'</b><span>'+esc(sel.title)+' · '+sel.exercises.length+' esercizi</span><button data-a="start">Inizia</button></div>'+
-     p.days.filter(x=>x!==sel).map(x=>'<button class="dtile" data-a="hday" data-d="'+x.id+'"><b>'+(p.days.indexOf(x)+1)+'</b><span>'+esc(x.title)+'</span></button>').join('')+'</div>'+
+   '<div class="daytiles">'+p.days.map((x,i)=>'<button class="dtile'+(x===sel?' on':'')+'" data-a="hday" data-d="'+x.id+'" aria-pressed="'+(x===sel)+'"><b>'+(i+1)+'</b><span>'+esc(x.title)+'</span></button>').join('')+'</div>'+
+   '<button class="big primary" data-a="start">Inizia</button>'+
    '<details class="card"><summary>Esercizi del giorno '+(si+1)+'</summary><ol class="exl">'+sel.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol></details>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
    (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': tocca «Backup e aggiornamento app», poi Esporta.</p>':'')+setBtn();
@@ -1836,7 +1834,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.set=false;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'hday':{ui.hday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gotoex':{const s=curSession();s.cur=+t.i;save();render();window.scrollTo(0,0);break;}
