@@ -268,7 +268,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=64; // da aumentare insieme a CACHE in sw.js
+const VER=65; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1339,8 +1339,70 @@ const LIFTS=[
   [/lento/,'spalle',{kg:1,db:.45}],
   [/\bdips?\b/,'tricipiti',{rip:40}]
 ];
+/* Con una tabella di forza importata (resta solo sul telefono) l'omino usa i suoi livelli:
+   per ogni muscolo un esercizio principale e una riserva. */
+const STD_MUS={petto:['bench-press','chest-press'],dorso:['pull-ups','seated-cable-row'],spalle:['military-press','dumbbell-lateral-raise'],bicipiti:['ez-bar-curl','cable-bicep-curl'],tricipiti:['dips','lying-tricep-extension'],addome:['crunches','sit-ups'],quadricipiti:['squat','leg-extension'],femorali:['seated-leg-curl'],glutei:['squat','sled-leg-press'],polpacci:['machine-calf-raise']};
+const STD_NAMES=[[/french/,'lying-tricep-extension'],[/leg curl/,'seated-leg-curl'],[/leg ext/,'leg-extension'],[/curl.*\bez\b|\bez\b.*curl/,'ez-bar-curl'],[/curl.*cavo|cavo.*curl/,'cable-bicep-curl'],[/^(?!.*hack).*(pressa|leg press)/,'sled-leg-press'],[/^squat( (con )?bilanciere)?$/,'squat'],[/^panca( piana)?( (con )?bilanciere)?$/,'bench-press'],[/chest press/,'chest-press'],[/trazion/,'pull-ups'],[/\bdips?\b/,'dips'],[/military/,'military-press'],[/alzate laterali/,'dumbbell-lateral-raise'],[/pulley|low row/,'seated-cable-row'],[/polpacc|calf/,'machine-calf-raise'],[/crunch/,'crunches'],[/sit ?up/,'sit-ups']];
+const STD_LV=['Sotto principiante','Principiante','Novizio','Intermedio','Avanzato','Élite'];
+// riga della tabella per il peso, a metà strada se il peso sta fra due righe
+function stdRow(key,bw){
+  const tab=db.std.t[key];if(!tab)return null;
+  const w=Object.keys(tab.rows).map(Number).sort((a,b)=>a-b),x=clamp(bw,w[0],w[w.length-1]);
+  const hi=w.find(v=>v>=x),lo=w.filter(v=>v<=x).pop(),f=hi===lo?0:(x-lo)/(hi-lo);
+  return tab.rows[lo].map((v,i)=>v+(tab.rows[hi][i]-v)*f);
+}
+// da 0 a 5: 1 = principiante ... 5 = élite, con i decimali in mezzo
+function stdScore(val,row){
+  if(val>=row[4])return 5;
+  let i=4;while(i>=0&&val<row[i])i--;
+  if(i<0)return row[0]?val/row[0]:0;
+  return i+1+(val-row[i])/(row[i+1]-row[i]);
+}
+function stdData(bw){
+  const best={},out={};
+  const add=(name,load,reps,bodyweight,when)=>{
+    const n=name.toLowerCase().trim(),m=STD_NAMES.find(l=>l[0].test(n));if(!m)return;
+    const key=m[1],tab=db.std.t[key];if(!tab||(tab.kind==='rip')!==!!bodyweight)return;
+    let val,txt;
+    if(bodyweight){val=reps;txt=fmtW(reps)+' ripetizioni';}
+    else{
+      if(!load)return;
+      if(/singol|unilat/.test(n))load*=2; // la tabella è per due gambe o due braccia
+      val=load*(1+(reps>1?reps:0)/30);txt=fmtW(load)+' kg'+(reps?' × '+reps:'');
+    }
+    if(!best[key]||val>best[key].val)best[key]={val,name,txt,when};
+  };
+  const from=isoDay(new Date(Date.now()-90*864e5).toISOString());
+  db.sessions.filter(s=>isoDay(s.start)>=from).forEach(s=>{
+    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
+    d.exercises.forEach(ex=>Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex))).forEach((c,i)=>{
+      if(!c||c.sk)return;
+      if(ex.type==='c')add(ex.name,0,c.r,true,s.start);
+      else add(ex.name,c.w,Math.max(1,(parseInt(target(ex,i),10)||1)+(c.d||0)),false,s.start);
+    }));
+  });
+  // dei massimali conta l'ultimo test di ogni esercizio
+  db.testEx.forEach(e=>{
+    const l=testsSorted().filter(t=>t.v[e.id]!=null);if(!l.length)return;
+    const t=l[l.length-1];
+    if(e.unit==='rip')add(e.name,0,parseInt(t.v[e.id],10),true,t.date);
+    else add(e.name,t.v[e.id],0,false,t.date);
+  });
+  Object.keys(STD_MUS).forEach(m=>{
+    const key=STD_MUS[m].find(k=>best[k]);if(!key||!bw)return;
+    const b=best[key],row=stdRow(key,bw),score=stdScore(b.val,row);
+    let next='';
+    if(score<5){
+      const i=Math.floor(score),miss=row[i]-b.val,rip=db.std.t[key].kind==='rip';
+      next='mancano '+(rip?Math.ceil(miss-1e-6)+' ripetizioni':fmtW(Math.ceil(miss*2-1e-6)/2)+' kg')+' per '+STD_LV[i+1];
+    }
+    out[m]={score,name:b.name,txt:b.txt,when:b.when,std:true,next};
+  });
+  return out;
+}
 function muscleData(){
   const bw=weightAt(today()),out={};
+  if(db.std)return {bw,out:stdData(bw)};
   const add=(name,load,reps,bodyweight,when)=>{
     const n=name.toLowerCase(),lf=LIFTS.find(l=>l[0].test(n));if(!lf)return;
     const m=lf[1],ref=lf[2];let score,txt;
@@ -1369,7 +1431,7 @@ const level=v=>v<.5?'Debole':v<.75?'Discreto':v<1?'Buono':v<1.25?'Forte':'Molto 
 function muscleColor(id,out){
   const d=out[id];
   if(!d)return '#6e6e6e';
-  const t=.15+.85*clamp((d.score-.35)/1.05,0,1),mix=(a,b)=>Math.round(a+(b-a)*t);
+  const t=.15+.85*clamp(d.std?(d.score-1)/4:(d.score-.35)/1.05,0,1),mix=(a,b)=>Math.round(a+(b-a)*t);
   return 'rgb('+mix(120,226)+','+mix(120,12)+','+mix(120,12)+')';
 }
 // la figura: di ogni parte si disegna la metà destra e si specchia
@@ -1397,7 +1459,8 @@ function renderMuscoli(){
 function renderMuscleTable(){
   const {out}=muscleData();
   let h='<button data-a="setback">‹ Torna indietro</button><h1>Analisi muscoli</h1>';
-  h+='<div class="card">'+MUSCLES.map(m=>{const d=out[m[0]];return '<div class="mrow"><i style="background:'+muscleColor(m[0],out)+'"></i><span><b>'+m[1]+'</b><small>'+(d?esc(d.name)+' · '+d.txt:'nessun dato')+'</small></span><em>'+(d?level(d.score):'—')+'</em></div>';}).join('')+'</div>';
+  h+='<div class="card">'+MUSCLES.map(m=>{const d=out[m[0]];return '<div class="mrow"><i style="background:'+muscleColor(m[0],out)+'"></i><span><b>'+m[1]+'</b><small>'+(d?esc(d.name)+' · '+d.txt+(d.next?'<br>'+d.next:''):'nessun dato')+'</small></span><em>'+(d?(d.std?STD_LV[Math.floor(d.score)]:level(d.score)):'—')+'</em></div>';}).join('')+'</div>';
+  if(db.std)return h+'<p class="muted">Livelli dalla tabella di forza importata ('+esc(db.std.fonte||'')+', '+esc(db.std.sesso||'')+'), sul tuo peso di oggi: allenamenti degli ultimi 90 giorni e ultimo test. È indicativa: cavi e macchine non pesano uguale dappertutto.</p>';
   return h+'<p class="muted">Stima sugli esercizi di isolamento (e pochi altri, come pressa, trazioni e spinte) degli ultimi 90 giorni, in rapporto al tuo peso. È indicativa: cavi e macchine non pesano uguale dappertutto.</p>';
 }
 
@@ -2192,6 +2255,10 @@ function importData(file){
       const d=JSON.parse(r.result);
       if(d&&d.type==='palestra-quaderno'){importNotebook(d);return;}
       if(d&&d.type==='palestra-storico'){importHistory(d);return;}
+      if(d&&d.type==='palestra-tabelle'&&d.t){
+        if(!confirm('Usare questa tabella di forza per l’omino? Gli altri dati restano come sono.'))return;
+        db.std=d;save();render();toast('Tabella importata ✓');return;
+      }
       if(!d||!Array.isArray(d.plans)||!Array.isArray(d.sessions))throw new Error('bad');
       if(!confirm('Sostituire tutti i dati attuali con quelli del file?'))return;
       db=ensure(d);ui.pid=null;ui.dk='';delete db.badges;checkBadges();save();render();toast('Dati importati ✓');
