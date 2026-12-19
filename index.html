@@ -250,7 +250,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=58; // da aumentare insieme a CACHE in sw.js
+const VER=59; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -451,8 +451,8 @@ function renderProfilo(){
 }
 
 /* ---- Home / Play ---- */
-const setBtn=()=>'<button class="big setbtn" data-a="settings">'+I.gear+'<span>Backup e aggiornamento app</span></button>';
-const homeHead=()=>'<button class="gear" data-a="settings" aria-label="Impostazioni">'+I.gear+'</button><h1 class="home">Allenamento</h1>';
+
+const homeHead=()=>'<h1 class="home">Allenamento</h1>';
 function renderHome(){
   const p=activePlan();
   if(!p||!p.days.length)return homeHead()+'<div class="card"><h2>Nessuna scheda pronta</h2><p class="muted">Crea una scheda nella sezione Scheda.</p></div>';
@@ -468,7 +468,7 @@ function renderHome(){
    '<button class="big primary" data-a="start">Inizia</button>'+
    '<details class="card"><summary>Esercizi del giorno '+(si+1)+'</summary><ol class="exl">'+sel.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol></details>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
-   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': tocca «Backup e aggiornamento app», poi Esporta.</p>':'')+setBtn();
+   (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': vai in Profilo, poi «Backup e aggiornamento app» ed Esporta.</p>':'');
 }
 function startSession(){
   const p=activePlan();if(!p)return;
@@ -542,7 +542,7 @@ function renderSession(){
   }
   h+=otherExercises(p,s,exs);
   h+='<div class="row"><button class="danger" data-a="finishnow">Termina ora</button></div>';
-  return h+setBtn();
+  return h;
 }
 function dispHTML(d){
   return d>0?'<span class="dots">'+'•'.repeat(Math.min(d,12))+'</span> +'+d+' rip':d<0?'<span class="asts">'+'*'.repeat(Math.min(-d,12))+'</span> '+d+' rip':'<span class="muted">rip esatte</span>';
@@ -1705,7 +1705,7 @@ function renderPlanTab(){
   if(ed){
     h+='<button class="big" data-a="dadd">+ Giorno</button><div class="row">'+(isAct?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>')+'<button data-a="dupplan">Duplica scheda</button><button class="danger" data-a="delplan">Elimina scheda</button></div>'+eb;
   }else{
-    h+=eb+setBtn();
+    h+=eb;
     if(!isAct)h+='<button class="big primary" data-a="setactive" data-p="'+p.id+'">Imposta come attiva</button>';
   }
   return h;
