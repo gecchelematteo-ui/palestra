@@ -188,9 +188,9 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 .mdays em{font-style:normal;font-size:8px;color:var(--mu);text-align:center}
 .mdays i{display:block;aspect-ratio:1;border-radius:3px;background:#454545}
 .mdays i.on{background:var(--ac);cursor:pointer}.mdays i.oggi{box-shadow:0 0 0 1.5px #fff}.mdays i.sel{background:#fff;box-shadow:0 0 0 2px var(--ac)}
-.mdays i.test{background:#fbbf24;cursor:pointer}.mdays i.test.on{border:3px solid var(--ac)}.mdays i.test.sel{background:#fbbf24;box-shadow:0 0 0 2px #fff}
+.mdays i.test{background:#a855f7;cursor:pointer}.mdays i.test.on{border:3px solid var(--ac)}.mdays i.test.sel{background:#a855f7;box-shadow:0 0 0 2px #fff}
 .calleg{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mu)}.calleg span{display:flex;align-items:center;gap:5px}.calleg i{display:block;width:13px;height:13px;border-radius:3px;box-sizing:border-box}
-.calleg i.on{background:var(--ac)}.calleg i.test{background:#fbbf24}.calleg i.on.test{border:3px solid var(--ac)}
+.calleg i.on{background:var(--ac)}.calleg i.test{background:#a855f7}.calleg i.on.test{border:3px solid var(--ac)}
 .calt{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--bd)}
 .month{animation:fade .35s ease var(--t) backwards}.still .month{animation:none}
 .sw{display:flex;gap:6px;margin:6px 0}.sw button{flex:1;min-height:36px;padding:4px;font-size:13px}.sw button.on{background:var(--ac);color:#fff;font-weight:700}
@@ -243,6 +243,14 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:22px;padding:18px 16px;margin:10px 0}
 .prow>svg{width:30px;height:30px;color:var(--ac);flex:0 0 30px}.prow span{flex:1;min-width:0}.prow b{display:block;font-size:17px}.prow small{display:block;font-size:12px;color:var(--mu);margin-top:3px}.prow i{font-style:normal;color:var(--mu);font-size:22px}
 .prow.goals>svg{color:#fbbf24}.prow u{flex:0 0 100%;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.prow u em{display:block;height:100%;background:#fbbf24}
+.ask{background:var(--bg);border:2px solid var(--bd);border-radius:22px;padding:18px 14px;margin:10px 0;text-align:center;font-size:24px;font-weight:700;line-height:1.35}
+.ask{padding:12px 14px}.ask b.kg{display:block;font-size:56px;line-height:1.15;color:var(--ac)}
+.sugg{background:var(--bg);border-radius:16px;padding:12px;margin:8px 0;text-align:center;font-size:17px}.sugg b{font-size:26px;color:#4ade80}
+.plates{text-align:center;margin:8px 0;font-size:17px}.plates svg{width:100%;height:130px;display:block;margin-bottom:6px}
+.setline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin:8px 0}.setline b{color:var(--tx)}.setline button{font-size:13px;min-height:36px;padding:4px 12px}
+.rest.trrest{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;margin:8px 0;background:var(--bg)}.trrest .timer{font-size:34px}.trrest button{font-size:13px;margin:0}
+.trc{width:100%;height:auto;background:var(--bg);border-radius:16px;margin:8px 0}
+.trleg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;color:var(--mu)}.trleg span{display:flex;align-items:center;gap:5px}.trleg i{display:block;width:12px;height:12px;border-radius:3px}.trleg i.dash{height:0;border-top:2px dashed #fff}
 </style>
 </head>
 <body>
@@ -254,7 +262,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=61; // da aumentare insieme a CACHE in sw.js
+const VER=62; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -561,9 +569,9 @@ function updStep(){
   if(ui.modal&&ui.modal.t==='trun')save();
 }
 const QK=[1.25,2.5];
-function keypad(f){
+function keypad(f,comma){
   const k=n=>'<button data-a="k" data-f="'+f+'" data-k="'+n+'">'+(n==='b'?'⌫':n==='x'?'C':n)+'</button>';
-  return '<div class="kp">'+['1','2','3','4','5','6','7','8','9'].map(k).join('')+(f==='w'?k(','):k('x'))+k('0')+k('b')+'</div>';
+  return '<div class="kp">'+['1','2','3','4','5','6','7','8','9'].map(k).join('')+(f==='w'||comma?k(','):k('x'))+k('0')+k('b')+'</div>';
 }
 function inputBlock(ex,dr){
   if(ex.type==='c'){
@@ -713,6 +721,12 @@ function afterDone(){
 
 /* ---- timer ---- */
 function tick(){
+  const x=db.testRun;
+  if(x&&x.restEnd){
+    const l=Math.ceil((x.restEnd-Date.now())/1000),el=$('#ttimer');
+    if(l<=0){x.restEnd=null;save();beep();if(el)el.parentNode.remove();else toast('Recupero finito');}
+    else if(el)el.textContent=fmtRest(l);
+  }
   const s=curSession();if(!s||!s.restEnd)return;
   const left=Math.ceil((s.restEnd-Date.now())/1000);
   if(left<=0){s.restEnd=null;save();beep();renderApp();}
@@ -1610,13 +1624,93 @@ function progAct(a,t){
 }
 
 /* ---- Test massimale guidato: carichi finché non riesci più ---- */
-const bestTry=l=>(l||[]).reduce((m,a)=>a.r>0&&(m==null||a.w>m)?a.w:m,null);
+const repsInt=r=>Math.floor(r);
+const bestTry=l=>(l||[]).reduce((m,a)=>repsInt(a.r)>=1&&(m==null||a.w>m)?a.w:m,null);
+// esercizi col bilanciere: altezze, riscaldamento, dischi e tasti grandi
+const isBar=e=>!!e&&e.unit==='kg'&&/panca|squat|military|lento avanti/i.test(e.name);
+const lastMax=id=>{const l=testsSorted().filter(t=>t.v[id]!=null);return l.length?l[l.length-1].v[id]:null;};
+const r25=v=>Math.round(v/2.5)*2.5;
+const oneRM=(w,r)=>repsInt(r)<1?null:repsInt(r)===1?w:w*(1+repsInt(r)/30);
+// recupero dopo un tentativo, in base alle ripetizioni intere (0 = non riuscito)
+const trRestSec=r=>{const n=repsInt(r);return n>5?90:n===5?120:n===4?180:n>=2?210:240;};
+function warmSteps(e){
+  const m=lastMax(e.id),l=[{w:20,r:null}];
+  if(m)[[0.5,5],[0.7,3],[0.85,1]].forEach(([k,r])=>{const w=r25(m*k);if(w>l[l.length-1].w)l.push({w,r});});
+  return l;
+}
+// peso consigliato per il tentativo successivo
+function suggestW(l){
+  const last=l[l.length-1];if(!last)return null;
+  const best=bestTry(l),n=repsInt(last.r),half=(a,b)=>{const m=Math.round((a+b)/2/1.25)*1.25;return m>a&&m<b?m:null;};
+  if(n>=1){
+    const s=n===1?last.w+1.25:Math.max(last.w+2.5,r25(last.w*(1+Math.min(n-2,10)*0.025)));
+    const fails=l.filter(a=>repsInt(a.r)<1&&a.w>last.w).map(a=>a.w),f=fails.length?Math.min(...fails):null;
+    return f!=null&&s>=f?half(last.w,f):s;
+  }
+  if(best!=null)return best<last.w?half(best,last.w):null;
+  return r25(last.w*0.9);
+}
+// dischi per lato su bilanciere da 20 kg: [kg, spessore mm, raggio mm, colore]
+const PLATES=[[25,105,225,'#e02424'],[20,80,225,'#2563eb'],[15,70,225,'#facc15'],[10,52,225,'#22c55e'],[5,25,225,'#4b5563'],[2.5,30,82.5,'#9ca3af'],[1.25,21,72,'#b6bcc6']];
+function platesFor(w){
+  let side=(w-20)/2;const list=[];
+  PLATES.forEach(pl=>{while(side>=pl[0]-1e-9){list.push(pl);side-=pl[0];}});
+  return {list,rest:Math.round(side*200)/100};
+}
+function platesHTML(w){
+  if(w<20)return '<div class="plates"><p class="muted">Meno del bilanciere (20 kg).</p></div>';
+  const {list,rest}=platesFor(w),W=Math.max(560,170+list.reduce((t,p)=>t+p[1]+4,0)),H=480,c=H/2;
+  const box=(x,y,wd,h,fill,rx)=>'<rect x="'+x+'" y="'+y+'" width="'+wd+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'"/>';
+  let x=130,g=box(0,c-14,100,28,'#8a8f98',4)+box(130,c-25,W-140,50,'#aeb3bb',8);
+  list.forEach(p=>{g+='<rect x="'+x+'" y="'+(c-p[2])+'" width="'+p[1]+'" height="'+2*p[2]+'" rx="9" fill="'+p[3]+'" stroke="#ffffff66" stroke-width="3"/>';x+=p[1]+4;});
+  g+=box(100,c-38,30,76,'#d1d5db',6);
+  const txt=list.length?'Per lato: <b>'+list.map(p=>fmtW(p[0])).join(' + ')+'</b>':'<b>Solo il bilanciere</b>, senza dischi';
+  return '<div class="plates"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Dischi su un lato del bilanciere">'+g+'</svg><div>'+txt+'</div>'+
+    (rest?'<div class="muted">Con questi dischi restano fuori '+fmtW(rest)+' kg.</div>':'')+'</div>';
+}
+// grafico di fine esercizio: colonne = peso di ogni tentativo, linea = forza stimata
+function trChart(e,x){
+  const rip=e.unit==='rip',prev=lastMax(e.id),l=x.tries[e.id]||[];
+  const bars=rip?[].concat(prev!=null?[{v:prev,lab:'Ultimo test',top:fmtW(prev)+' rip',ok:true,old:true}]:[],[{v:x.v[e.id],lab:'Oggi',top:fmtW(x.v[e.id])+' rip',ok:true}])
+    :l.map((a,k)=>({v:a.w,lab:fmtW(a.w)+' kg',top:repsInt(a.r)>=1?fmtW(a.r)+' rip':'✕',ok:repsInt(a.r)>=1,e1:oneRM(a.w,a.r)}));
+  const W=360,H=240,B=H-24,T=30,hi=Math.max(...bars.map(b=>Math.max(b.v,b.e1||0)),rip?0:prev||0)*1.08||1;
+  const Y=v=>+(B-v/hi*(B-T)).toFixed(1),step=W/Math.max(bars.length,2),bw=Math.min(52,step*0.62);
+  const text=(x,y,t,col,size,anchor)=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+size+'" font-weight="700" text-anchor="'+(anchor||'middle')+'">'+t+'</text>';
+  let g='',line=[],dots='';
+  bars.forEach((b,i)=>{
+    const cx=+(step*(i+0.5)).toFixed(1),y=Y(b.v);
+    g+='<rect x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+(B-y)+'" rx="6" '+(b.ok?'fill="'+(b.old?'#55555d':'#ff3b30')+'"':'fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4 3"')+'/>'+
+      text(cx,B-8,b.top,'#fff',11)+text(cx,H-8,b.lab,'#c9c9cf',11);
+    if(b.e1){line.push(cx+','+Y(b.e1));dots+='<circle cx="'+cx+'" cy="'+Y(b.e1)+'" r="4" fill="#fbbf24"/>'+text(cx,Y(b.e1)-9,fmtW(Math.round(b.e1*2)/2),'#fbbf24',11);}
+  });
+  if(line.length>1)g+='<polyline points="'+line.join(' ')+'" fill="none" stroke="#fbbf24" stroke-width="2.5"/>';
+  g+=dots;
+  if(!rip&&prev!=null)g+='<line x1="0" x2="'+W+'" y1="'+Y(prev)+'" y2="'+Y(prev)+'" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>';
+  const top=Math.max(...bars.map(b=>b.e1||0));
+  return '<svg class="chart trc" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
+    (rip?'':'<div class="trleg"><span><i style="background:#ff3b30"></i>peso provato</span><span><i style="background:#fbbf24"></i>forza stimata</span>'+(prev!=null?'<span><i class="dash"></i>ultimo test '+fmtW(prev)+' kg</span>':'')+'</div>'+
+      (top?'<p class="muted">Forza stimata migliore di oggi: <b>'+fmtW(Math.round(top*2)/2)+' kg</b> (stima, non un peso alzato).</p>':''));
+}
+// la fase con cui si apre un esercizio
+function trPhase(e){
+  const x=db.testRun;x.setupOk=x.setupOk||{};x.warm=x.warm||{};
+  if(!e||e.unit==='rip')return e?'r':'w';
+  if(isBar(e)){
+    if(!x.setupOk[e.id]){trSetupDraft(e);return 'set';}
+    if(!(x.tries[e.id]||[]).length&&(x.warm[e.id]||0)<warmSteps(e).length)return 'warm';
+  }
+  return 'w';
+}
+function trSetupDraft(e){
+  const x=db.testRun,u=e.setup||{};
+  x.su={rack:u.rack||'',safety:u.safety||'',noSafety:!!u.noSafety};x.edit=!u.ok;
+}
 // apre l'esercizio i: in alto il peso già provato per ultimo
 function trGo(i){
   const x=db.testRun;x.i=clamp(i,0,db.testEx.length);
-  const e=db.testEx[x.i];x.ph=e&&e.unit==='rip'?'r':'w';
+  const e=db.testEx[x.i];x.back=null;x.ph=trPhase(e);
   const l=e&&x.tries[e.id],last=l&&l.length?fmtW(l[l.length-1].w):'';
-  x.d={w:last,r:e&&e.unit==='rip'&&x.v[e.id]!=null?String(x.v[e.id]):'',fresh:true};
+  x.d={w:last,r:e&&e.unit==='rip'&&x.v[e.id]!=null?fmtW(x.v[e.id]):'',fresh:true};
   save();renderModal();
 }
 function trunModal(){
@@ -1635,43 +1729,95 @@ function trunModal(){
       numField('tr:peso','Peso corporeo (kg)',x.peso||'')+
       '<button class="big primary" data-a="trsave">Salva il test</button><div class="row"><button data-a="trclose">Chiudi</button><button class="danger" data-a="trkill">Annulla test</button></div>';
   }
-  const e=list[x.i],rip=e.unit==='rip',l=x.tries[e.id]||[],best=bestTry(l),last=l[l.length-1];
+  const e=list[x.i],rip=e.unit==='rip',l=x.tries[e.id]||[],best=bestTry(l),last=l[l.length-1],bar=isBar(e),u=e.setup||{};
+  const left=x.restEnd?Math.ceil((x.restEnd-Date.now())/1000):0;
   let h='<div class="muted">Esercizio '+(x.i+1)+' di '+list.length+'</div><h2>'+esc(e.name)+'</h2>';
-  if(l.length)h+='<div class="tries">'+l.map((a,k)=>'<div class="'+(a.r?'okk':'ko')+'"><span>Tentativo '+(k+1)+': '+fmtW(a.w)+' kg</span><b>'+(a.r?'✓ '+a.r+' rip':'✕ non riuscito')+'</b></div>').join('')+'</div><button class="ic" data-a="trundo">Cancella ultimo tentativo</button>';
-  const wd=(f,ph,u,v)=>'<div class="wd" data-f="'+f+'" data-ph="'+ph+'"><span class="v'+(v?'':' ph')+'">'+esc(v||ph)+'</span><span class="u">'+u+'</span></div>';
-  if(rip){
-    h+='<p class="muted">Quante ripetizioni hai fatto?</p>'+wd('r','rip','rip',x.d.r)+keypad('r')+'<button class="big primary" data-a="trrip">Conferma e vai avanti ›</button>';
-  }else if(x.ph==='w'){
-    if(last&&!last.r)h+='<div class="hint">'+fmtW(last.w)+' kg non riuscito. '+(best!=null?'Prova un peso più basso (sopra '+fmtW(best)+' kg) oppure conferma '+fmtW(best)+' kg.':'Prova un peso più basso.')+'</div>';
-    h+='<p class="muted">Con che peso provi?</p>'+wd('w','peso','kg',x.d.w)+
-      '<div class="qk">'+QK.slice().reverse().map(q=>'<button class="m" data-a="q" data-q="-'+q+'">−'+fmtW(q)+'</button>').join('')+QK.map(q=>'<button class="p" data-a="q" data-q="'+q+'">+'+fmtW(q)+'</button>').join('')+'</div>'+
-      keypad('w')+'<button class="big'+(best!=null&&last&&!last.r?'':' primary')+'" data-a="trw">Avanti: ripetizioni ›</button>';
-    if(best!=null)h+='<button class="big'+(last&&!last.r?' primary':'')+'" data-a="trok">Confermo '+fmtW(best)+' kg come massimale ✓</button>';
-  }else{
-    h+='<p class="muted">Quante ripetizioni con <b>'+esc(x.d.w)+' kg</b>?</p>'+wd('r','rip','rip',x.d.r)+keypad('r')+
-      '<button class="big primary" data-a="trtry">Registra</button><div class="row"><button class="danger" data-a="trfail">Non riuscito (0)</button><button data-a="trpeso">‹ Cambia peso</button></div>';
+  if(left>0)h+='<div class="rest trrest"><div class="muted">Recupero</div><div id="ttimer" class="timer">'+fmtRest(left)+'</div><button data-a="trrest">Salta recupero</button></div>';
+  const foot='<div class="row"><button data-a="trgo" data-i="'+(x.i-1)+'"'+(x.i?'':' disabled')+'>‹ Esercizio prima</button><button data-a="trgo" data-i="'+(x.i+1)+'">Salta ›</button></div><div class="row"><button data-a="trclose">Chiudi (resta in sospeso)</button></div>';
+  const heights='Appoggi: <b>'+esc(u.rack||'—')+'</b><br>Sicurezze: <b>'+(u.noSafety?'senza sbarre':esc(u.safety||'—'))+'</b>';
+  if(x.ph==='set'){
+    const su=x.su||(trSetupDraft(e),x.su);
+    if(!x.edit)return h+'<p class="muted">Sistema il bilanciere prima di iniziare.</p><div class="ask">'+heights+'</div>'+
+      '<button class="big primary" data-a="trsetok">Fatto, sono pronto</button><button class="big" data-a="trsetedit">Modifica altezze</button>'+foot;
+    return h+'<p class="muted">'+(u.ok?'Cambia le altezze.':'Prima volta: segna le altezze, le ritroverai ai prossimi test.')+'</p>'+
+      '<label>Altezza appoggi del bilanciere</label><input data-in="su:rack" value="'+esc(su.rack)+'" placeholder="es. terzo foro dall’alto">'+
+      (su.noSafety?'':'<label>Altezza sbarre di sicurezza</label><input data-in="su:safety" value="'+esc(su.safety)+'" placeholder="es. foro 7">')+
+      '<button class="big'+(su.noSafety?' on':'')+'" data-a="trnosafe" aria-pressed="'+!!su.noSafety+'">'+(su.noSafety?'✓ ':'')+'Senza sbarre di sicurezza</button>'+
+      '<button class="big primary" data-a="trsetok">Conferma altezze</button>'+foot;
   }
-  return h+'<div class="row"><button data-a="trgo" data-i="'+(x.i-1)+'"'+(x.i?'':' disabled')+'>‹ Esercizio prima</button><button data-a="trgo" data-i="'+(x.i+1)+'">Salta ›</button></div><div class="row"><button data-a="trclose">Chiudi (resta in sospeso)</button></div>';
+  const setline=bar&&u.ok?'<div class="setline"><span>'+heights.replace('<br>',' · ')+'</span><button data-a="trheights">Modifica</button></div>':'';
+  if(x.ph==='warm'){
+    const st=warmSteps(e),k=Math.min(x.warm[e.id]||0,st.length-1),c=st[k];
+    return h+setline+'<p class="muted">Riscaldamento '+(k+1)+' di '+st.length+' · non conta nel massimale</p>'+
+      '<div class="ask">'+(c.r?'<b class="kg">'+fmtW(c.w)+' kg</b>× '+c.r+' ripetizioni':'<b class="kg">20 kg</b>sbarra vuota')+'</div>'+platesHTML(c.w)+
+      '<button class="big primary" data-a="trwarm">Fatto ›</button><button class="big" data-a="trwarmskip">Salta il riscaldamento</button>'+foot;
+  }
+  if(x.ph==='end'){
+    return h+'<p class="muted">Massimale di oggi: <b>'+(x.v[e.id]!=null?fmtW(x.v[e.id])+' '+e.unit:'—')+'</b></p>'+trChart(e,x)+
+      '<button class="big primary" data-a="trnext">'+(x.i+1<list.length?'Prossimo esercizio ›':'Vai al riepilogo ›')+'</button><button class="big" data-a="trback">‹ Torna ai tentativi</button>';
+  }
+  const asking=!rip&&x.ph==='r';
+  const triesH=l.length?'<div class="tries">'+l.map((a,k)=>{const ok=repsInt(a.r)>=1;return '<div class="'+(ok?'okk':'ko')+'"><span>Tentativo '+(k+1)+': '+fmtW(a.w)+' kg</span><b>'+(ok?'✓ '+fmtW(a.r)+' rip':'✕ non riuscito'+(a.r>0?' ('+fmtW(a.r)+')':''))+'</b></div>';}).join('')+'</div><button class="ic" data-a="trundo">Cancella ultimo tentativo</button>':'';
+  if(!asking)h+=triesH+setline;
+  const wd=(f,ph,u2,v)=>'<div class="wd" data-f="'+f+'" data-ph="'+ph+'"><span class="v'+(v?'':' ph')+'">'+esc(v||ph)+'</span><span class="u">'+u2+'</span></div>';
+  const note='<p class="muted">Se cedi a metà di una ripetizione scrivi la virgola: 2,5 = due fatte, ceduto alla terza.</p>';
+  if(rip){
+    h+='<div class="ask">Quante ripetizioni hai fatto?</div>'+wd('r','rip','rip',x.d.r)+keypad('r',true)+note+'<button class="big primary" data-a="trrip">Conferma ›</button>';
+  }else if(x.ph==='w'){
+    const sug=suggestW(l);
+    if(last&&repsInt(last.r)<1)h+='<div class="hint">'+fmtW(last.w)+' kg non riuscito. '+(sug!=null?'':best!=null?'Conferma '+fmtW(best)+' kg.':'Prova un peso più basso.')+'</div>';
+    if(sug!=null)h+='<div class="sugg">Consigliato: <b>'+fmtW(sug)+' kg</b></div>';
+    else if(!l.length&&lastMax(e.id)!=null)h+='<div class="sugg">Ultimo test: <b>'+fmtW(lastMax(e.id))+' kg</b></div>';
+    const q=bar?[1.25,2.5,5,10]:QK;
+    h+='<p class="muted">Con che peso provi?</p>'+wd('w','peso','kg',x.d.w)+
+      '<div class="qk">'+q.slice().reverse().map(n=>'<button class="m" data-a="q" data-q="-'+n+'">−'+fmtW(n)+'</button>').join('')+q.map(n=>'<button class="p" data-a="q" data-q="'+n+'">+'+fmtW(n)+'</button>').join('')+'</div>'+
+      keypad('w')+'<button class="big'+(best!=null&&last&&repsInt(last.r)>=1?'':' primary')+'" data-a="trw">Avanti: ripetizioni ›</button>';
+    if(best!=null)h+='<button class="big'+(last&&repsInt(last.r)<1?' primary':'')+'" data-a="trok">Confermo '+fmtW(best)+' kg come massimale ✓</button>';
+  }else{
+    const w=parseW(x.d.w);
+    h+='<div class="ask">Quante ripetizioni con<b class="kg">'+esc(x.d.w)+' kg?</b></div>'+(bar?platesHTML(w):'')+wd('r','rip','rip',x.d.r)+keypad('r',true)+note+
+      '<button class="big primary" data-a="trtry">Registra</button><div class="row"><button class="danger" data-a="trfail">Non riuscito (0)</button><button data-a="trpeso">‹ Cambia peso</button></div>'+triesH+setline;
+  }
+  return h+foot;
 }
 function trTry(r){
   const x=db.testRun,e=db.testEx[x.i],w=parseW(x.d.w);
   if(w==null||!w){toast('Inserisci il peso');return;}
   (x.tries[e.id]=x.tries[e.id]||[]).push({w,r});
+  x.restEnd=Date.now()+trRestSec(r)*1000;
   x.ph='w';x.d={w:fmtW(w),r:'',fresh:true};save();renderModal();
 }
 function trAct(a,t){
   const x=db.testRun;if(!x)return;
   const e=db.testEx[x.i];
+  ensureAudio();
   switch(a){
   case 'trgo':trGo(+t.i);break;
   case 'trpesook':{const w=parseW(x.d.w);if(w==null||!w){toast('Scrivi quanto pesi');break;}x.peso=fmtW(w);trGo(0);break;}
+  case 'trnosafe':x.su.noSafety=!x.su.noSafety;save();renderModal();break;
+  case 'trsetedit':x.edit=true;save();renderModal();break;
+  case 'trheights':x.back=x.ph;trSetupDraft(e);x.edit=true;x.ph='set';save();renderModal();break;
+  case 'trsetok':{
+    if(x.edit){
+      const su=x.su,rack=su.rack.trim(),safety=su.safety.trim();
+      if(!rack){toast('Scrivi l’altezza degli appoggi');break;}
+      if(!su.noSafety&&!safety){toast('Scrivi l’altezza delle sicurezze o scegli senza sbarre');break;}
+      e.setup={rack,safety:su.noSafety?'':safety,noSafety:su.noSafety,ok:true};
+    }
+    x.setupOk=x.setupOk||{};x.setupOk[e.id]=true;
+    x.ph=x.back||trPhase(e);x.back=null;save();renderModal();break;}
+  case 'trwarm':x.warm[e.id]=(x.warm[e.id]||0)+1;x.restEnd=Date.now()+90000;x.ph=trPhase(e);save();renderModal();break;
+  case 'trwarmskip':x.warm[e.id]=warmSteps(e).length;x.ph='w';save();renderModal();break;
+  case 'trrest':x.restEnd=null;save();renderModal();break;
   case 'trw':{const w=parseW(x.d.w);if(w==null||!w){toast('Inserisci il peso');break;}x.ph='r';x.d.r='';save();renderModal();break;}
   case 'trpeso':x.ph='w';x.d.fresh=true;save();renderModal();break;
-  case 'trtry':{const r=parseInt(x.d.r,10);if(isNaN(r)){toast('Inserisci le ripetizioni');break;}trTry(r);break;}
+  case 'trtry':{const r=parseW(x.d.r);if(r==null){toast('Inserisci le ripetizioni');break;}trTry(r);break;}
   case 'trfail':trTry(0);break;
-  case 'trundo':{const l=x.tries[e.id];l.pop();delete x.v[e.id];x.ph='w';x.d={w:l.length?fmtW(l[l.length-1].w):'',r:'',fresh:true};save();renderModal();break;}
-  case 'trok':x.v[e.id]=bestTry(x.tries[e.id]);trGo(x.i+1);break;
-  case 'trrip':{const r=parseInt(x.d.r,10);if(isNaN(r)){toast('Inserisci le ripetizioni');break;}x.v[e.id]=r;trGo(x.i+1);break;}
+  case 'trundo':{const l=x.tries[e.id];l.pop();delete x.v[e.id];x.restEnd=null;x.ph='w';x.d={w:l.length?fmtW(l[l.length-1].w):'',r:'',fresh:true};save();renderModal();break;}
+  case 'trok':x.v[e.id]=bestTry(x.tries[e.id]);x.ph='end';save();renderModal();break;
+  case 'trrip':{const r=parseW(x.d.r);if(r==null){toast('Inserisci le ripetizioni');break;}x.v[e.id]=r;x.ph='end';save();renderModal();break;}
+  case 'trnext':trGo(x.i+1);break;
+  case 'trback':x.ph=e.unit==='rip'?'r':'w';save();renderModal();break;
   case 'trsave':{
     if(!Object.keys(x.v).length){toast('Nessun massimale confermato');break;}
     if(!x.date){toast('Scegli la data');break;}
@@ -1865,7 +2011,7 @@ function act(a,t){
   case 'closemodal':ui.modal=null;ui.flow=false;render();break;
   case 'askgoal':ui.modal={t:'goal'};renderModal();break;
   case 'goal':db.person.goal=t.g;save();ui.modal=null;render();toast('Obiettivo salvato ✓');break;
-  case 'trgo':case 'trpesook':case 'trw':case 'trpeso':case 'trtry':case 'trfail':case 'trundo':case 'trok':case 'trrip':case 'trsave':case 'trclose':case 'trkill':case 'trman':trAct(a,t);break;
+  case 'trgo':case 'trpesook':case 'trw':case 'trpeso':case 'trtry':case 'trfail':case 'trundo':case 'trok':case 'trrip':case 'trsave':case 'trclose':case 'trkill':case 'trman':case 'trnosafe':case 'trsetedit':case 'trheights':case 'trsetok':case 'trwarm':case 'trwarmskip':case 'trrest':case 'trnext':case 'trback':trAct(a,t);break;
   case 'pdo':case 'pcont':case 'pres':case 'rshare':case 'rcopy':case 'rsave':case 'rdel':case 'rforce':case 'redit':case 'rcancel':case 'rupd':progAct(a,t);break;
   case 'ovclose':break;
   case 'finish':finishSession();break;
@@ -2051,6 +2197,7 @@ document.addEventListener('input',e=>{
   else if(k==='re'&&ui.redit)ui.redit.text=v;
   else if(k==='ac'&&ui.modal){const q=db.sessions.find(x=>x.id===ui.modal.sid);if(q){q.comment=v;save();}}
   else if(k.startsWith('tr:')){db.testRun[k.slice(3)]=v;save();}
+  else if(k.startsWith('su:')){db.testRun.su[k.slice(3)]=v;save();}
   else if(k.startsWith('p:'))ui.pd[k.slice(2)]=v;
   else if(k.startsWith('te:'))ui.te[k.slice(3)]=v;
 });
