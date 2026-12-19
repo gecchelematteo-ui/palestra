@@ -85,6 +85,11 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .plansel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 16px;border-radius:16px;margin-bottom:4px}
 .plansel b{display:block;font-size:19px}.plansel small{display:block;color:var(--mu);font-size:12px}.plansel i{font-style:normal;color:var(--ac);font-size:22px}
 .musc{width:100%;height:auto}.mrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--bd);padding:9px 2px}.mrow:first-of-type{border-top:0}
+.lvhead b{display:block;font-size:16px}.lvhead small{display:block;color:var(--mu);font-size:12px}.lvnext{color:var(--wa);font-size:13px;margin-top:8px}
+.lvbar{position:relative;padding-top:22px;margin:8px 0 4px}.lvbar div{display:flex;gap:2px}.lvbar i{flex:1;height:12px;border-radius:3px;background:#3d3d42}.lvbar span{position:absolute;top:0;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--wa);white-space:nowrap}.lvbar em{position:absolute;top:17px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:var(--wa)}
+.lvnums{display:flex;gap:2px;font-size:11px;color:var(--mu);text-align:right}.lvnums span{flex:1}.lvnums b{display:block;color:var(--tx);font-size:13px}
+.lvchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.lvchips button{font-size:13px;padding:8px 12px}
+.lvtab{width:100%;border-collapse:collapse;margin-top:8px}.lvtab th,.lvtab td{padding:9px 1px;text-align:center;font-size:13px}.lvtab tr+tr{border-top:1px solid var(--bd)}.lvtab tr:first-child th{font-size:10px}.lvtab th i{display:block;height:5px;border-radius:3px;margin-bottom:4px}.lvtab tr.me{background:#3a3a40}.lvtab td.here{outline:2px solid var(--wa);outline-offset:-2px;font-weight:700}
 .mrow i{flex:0 0 16px;height:16px;border-radius:5px}.mrow span{flex:1;min-width:0}.mrow small{display:block;color:var(--mu);font-size:12px}
 .setbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;min-height:50px;color:var(--mu)}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.badg{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:16px;background:#ffffff0d;border:1px solid var(--bd);color:var(--mu)}
@@ -268,7 +273,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=68; // da aumentare insieme a CACHE in sw.js
+const VER=69; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1390,7 +1395,7 @@ function muscleData(){
       else if(/singol|unilat/.test(n))load*=2; // la tabella è per due gambe o due braccia
       val=load*(1+(reps>1?reps:0)/30);txt=fmtW(load)+' kg'+(reps?' × '+reps:'');
     }
-    if(!best[key]||val>best[key].val)best[key]={val,name,txt,when};
+    if(!best[key]||val>best[key].val)best[key]={val,name,txt,when,reps:bodyweight?0:reps};
   };
   const from=isoDay(new Date(Date.now()-90*864e5).toISOString());
   db.sessions.filter(s=>isoDay(s.start)>=from).forEach(s=>{
@@ -1416,7 +1421,7 @@ function muscleData(){
       const i=Math.floor(score),miss=row[i]-b.val,rip=STD[key][0]==='rip';
       next='mancano '+(rip?Math.max(1,Math.ceil(miss-1e-6))+' ripetizioni':fmtW(Math.ceil(miss*2-1e-6)/2)+' kg')+' per '+STD_LV[i+1];
     }
-    out[m]={score,name:b.name,txt:b.txt,when:b.when,next};
+    out[m]={score,key,val:b.val,reps:b.reps,name:b.name,txt:b.txt,when:b.when,next};
   });
   return {bw,out};
 }
@@ -1461,10 +1466,38 @@ function renderMuscoli(){
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
   return h;
 }
+// le tabelle di forza: a barre (un riquadro per esercizio) o per peso corporeo, come sul sito
+const LV_SHORT=['Princ.','Novizio','Interm.','Avanz.','Élite'];
 function renderMuscleTable(){
-  const {out}=muscleData();
+  const {bw,out}=muscleData(),ex=[],none=[];
+  MUSCLES.forEach(m=>{
+    const d=out[m[0]];if(!d){none.push(m[1]);return;}
+    const x=ex.find(x=>x.key===d.key);
+    if(x)x.mus.push(m[1]);else ex.push(Object.assign({mus:[m[1]]},d));
+  });
+  const view=ui.lvview==='b'?'b':'a';
   let h='<button data-a="setback">‹ Torna indietro</button><h1>Analisi muscoli</h1>';
-  h+='<div class="card">'+MUSCLES.map(m=>{const d=out[m[0]];return '<div class="mrow"><i style="background:'+muscleColor(m[0],out)+'"></i><span><b>'+m[1]+'</b><small>'+(d?esc(d.name)+' · '+d.txt+(d.next?'<br>'+d.next:''):'nessun dato')+'</small></span><em>'+(d?STD_LV[Math.floor(d.score)]:'—')+'</em></div>';}).join('')+'</div>';
+  if(ex.length){
+    h+='<div class="row">'+[['a','Barre'],['b','Tabella']].map(v=>'<button class="'+(view===v[0]?'primary':'')+'" data-a="lvview" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
+    const head=x=>'<div class="lvhead"><b>'+esc(x.name)+'</b><small>'+x.mus.join(', ')+' · '+x.txt+'</small></div>';
+    const next=x=>'<div class="lvnext">'+(x.next||'Livello massimo')+'</div>';
+    if(view==='a')h+=ex.map(x=>{
+      const rip=STD[x.key][0]==='rip',pos=Math.min(100,x.score*20),max=rip?x.val+' rip':fmtW(Math.round(x.val*2)/2)+' kg';
+      return '<div class="card">'+head(x)+'<div class="lvbar"><span style="left:clamp(30px,'+pos+'%,calc(100% - 30px))">'+max+'</span><div>'+[1,2,3,4,5].map(i=>'<i'+(x.score>=i?' style="background:'+STD_COL[i]+'"':'')+'></i>').join('')+'</div><em style="left:clamp(2px,'+pos+'%,calc(100% - 2px))"></em></div>'+
+        '<div class="lvnums">'+stdRow(x.key,bw).map((v,i)=>'<span>'+LV_SHORT[i]+'<b>'+Math.round(v)+'</b></span>').join('')+'</div>'+next(x)+'</div>';
+    }).join('')+'<p class="muted">Sopra la linea gialla c’è il tuo massimale'+(ex.some(x=>x.reps>1)?' (dagli allenamenti è stimato da peso e ripetizioni)':'')+'. Sotto, i kg o le ripetizioni che servono per ogni livello.</p>';
+    else{
+      const x=ex.find(x=>x.key===ui.lvex)||ex[0],f=sexNow()==='f',lo=f?40:50,hi=lo+5*(STD[x.key][f?2:1].split(';').length-1);
+      // due pesi sotto e due sopra, a passi di 5 kg, con il tuo in mezzo
+      const c=Math.round(bw/5)*5,rows=[c-10,c-5].filter(w=>w>=lo&&w<bw).concat(bw,[c+5,c+10].filter(w=>w<=hi&&w>bw));
+      const mine=Math.floor(x.score);
+      h+='<div class="lvchips">'+ex.map(e=>'<button class="'+(e===x?'primary':'')+'" data-a="lvex" data-k="'+e.key+'">'+esc(e.name)+'</button>').join('')+'</div>'+
+        '<div class="card">'+head(x)+'<table class="lvtab"><tr><th>Peso</th>'+LV_SHORT.map((n,i)=>'<th><i style="background:'+STD_COL[i+1]+'"></i>'+n+'</th>').join('')+'</tr>'+
+        rows.map(w=>'<tr'+(w===bw?' class="me"':'')+'><th>'+f2(w)+' kg</th>'+stdRow(x.key,w).map((v,i)=>'<td'+(w===bw&&mine===i+1?' class="here"':'')+'>'+Math.round(v)+'</td>').join('')+'</tr>').join('')+'</table>'+next(x)+'</div>'+
+        '<p class="muted">La riga evidenziata è il tuo peso. Il contorno dorato segna il livello che hai già raggiunto: il tuo massimale è almeno quel numero, ma non ancora quello dopo.'+(STD[x.key][0]==='rip'?' I numeri sono ripetizioni.':' I numeri sono kg.')+'</p>';
+    }
+  }
+  if(none.length)h+='<p class="muted">Nessun dato: '+none.join(', ')+'.</p>';
   return h+stdLegend()+'<p class="muted">Livelli di Strength Level per '+(sexNow()==='f'?'donne':'uomini')+', sul tuo peso di riferimento: allenamenti degli ultimi 90 giorni e ultimo test. È indicativo: cavi e macchine non pesano uguale dappertutto.</p>';
 }
 
@@ -2171,6 +2204,8 @@ function act(a,t){
   case 'settings':ui.set=true;render();window.scrollTo(0,0);break;
   case 'btoggle':{db.badgeOpen=db.badgeOpen||{};db.badgeOpen[t.k]=!!t.v;save();const y=window.scrollY;renderApp();window.scrollTo(0,y);break;}
   case 'badges':ui.set='badge';render();window.scrollTo(0,0);break;
+  case 'lvview':ui.lvview=t.v;render();break;
+  case 'lvex':ui.lvex=t.k;render();break;
   case 'muscles':ui.backY=window.scrollY;ui.set='musc';render();window.scrollTo(0,0);break;
   case 'setback':{const y=ui.set==='musc'?ui.backY:0;ui.set=false;render();window.scrollTo(0,y||0);break;}
   case 'pback':ui.sview='plan';render();break;
