@@ -202,7 +202,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=36; // da aumentare insieme a CACHE in sw.js
+const VER=37; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1160,7 +1160,7 @@ function importHistory(f){
 
 /* ---- Mappa dei muscoli: forza in rapporto al peso corporeo ---- */
 const MUSCLES=[['petto','Petto',4],['spalle','Spalle',32],['dorso','Dorso',210],['bicipiti','Bicipiti',275],['tricipiti','Tricipiti',320],['addome','Addome',52],['quadricipiti','Quadricipiti',130],['femorali','Femorali',172],['glutei','Glutei',345],['polpacci','Polpacci',95]];
-// Contano solo gli esercizi di isolamento: in quelli a più articolazioni non si sa quale muscolo lavora di più.
+// Contano gli esercizi di isolamento, più alcuni a più articolazioni scelti a mano (in fondo alla lista).
 // [nome dell'esercizio, muscolo, riferimento «forte»: massimale stimato diviso peso corporeo]
 // sono valori indicativi: cavi e macchine cambiano molto da palestra a palestra
 const LIFTS=[
@@ -1171,9 +1171,16 @@ const LIFTS=[
   [/hip thrust|glute|slanci|abduzion/,'glutei',{kg:2.2}],
   [/french|push ?down|tricip|estension|kick ?back/,'tricipiti',{kg:.7}],
   [/curl/,'bicipiti',{kg:.65,db:.32}],
-  [/alzate|delt/,'spalle',{kg:.32}],
+  [/alzate/,'spalle',{kg:.32}],[/delt/,'spalle',{kg:1}],
   [/croci|pectoral|pec deck|fly/,'petto',{kg:1,db:.45}],
-  [/pull ?over|braccia tese|iliac/,'dorso',{kg:.7}]
+  [/pull ?over|braccia tese|iliac/,'dorso',{kg:.7}],
+  [/^(?!.*hack).*pressa/,'glutei',{kg:3.5}],
+  [/^(?!.*hack).*squat/,'glutei',{kg:1.9}],
+  [/trazion/,'dorso',{rip:22}],
+  [/chest press/,'petto',{kg:1.5}],
+  [/spinte/,'petto',{kg:.6}],
+  [/lento/,'spalle',{kg:1,db:.45}],
+  [/\bdips?\b/,'tricipiti',{rip:40}]
 ];
 function muscleData(){
   const bw=weightAt(today()),out={};
@@ -1182,7 +1189,7 @@ function muscleData(){
     const m=lf[1],ref=lf[2];let score,txt;
     if(bodyweight){if(!ref.rip)return;score=reps/ref.rip;txt=reps+' ripetizioni';}
     else{
-      if(!bw||!load)return;
+      if(!bw||!load||!ref.kg)return;
       // con i manubri il peso segnato è quello di una mano
       const std=/singol|unilat/.test(n)&&ref.one?ref.one:/manubri/.test(n)&&ref.db?ref.db:ref.kg;
       score=load*(1+(reps>1?reps:0)/30)/bw/std;txt=fmtW(load)+' kg × '+reps;
@@ -1234,7 +1241,7 @@ function renderMuscleTable(){
   const {out}=muscleData();
   let h='<button data-a="setback">‹ Torna indietro</button><h1>Analisi muscoli</h1>';
   h+='<div class="card">'+MUSCLES.map(m=>{const d=out[m[0]];return '<div class="mrow"><i style="background:'+muscleColor(m[0],out)+'"></i><span><b>'+m[1]+'</b><small>'+(d?esc(d.name)+' · '+d.txt:'nessun dato')+'</small></span><em>'+(d?level(d.score):'—')+'</em></div>';}).join('')+'</div>';
-  return h+'<p class="muted">Stima sugli esercizi di isolamento degli ultimi 90 giorni, in rapporto al tuo peso. È indicativa: cavi e macchine non pesano uguale dappertutto.</p>';
+  return h+'<p class="muted">Stima sugli esercizi di isolamento (e pochi altri, come pressa, trazioni e spinte) degli ultimi 90 giorni, in rapporto al tuo peso. È indicativa: cavi e macchine non pesano uguale dappertutto.</p>';
 }
 
 /* ---- Badge e record ---- */
