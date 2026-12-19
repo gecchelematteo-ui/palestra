@@ -202,7 +202,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=34; // da aumentare insieme a CACHE in sw.js
+const VER=35; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -365,7 +365,8 @@ function animCharts(root){
 }
 function renderApp(){
   let h='';
-  if(ui.tab==='play')h=ui.set==='badge'?renderBadges():ui.set?renderData():curSession()?renderSession():ui.after?renderAfter():renderHome();
+  if(ui.set)h=ui.set==='musc'?renderMuscleTable():ui.set==='badge'?renderBadges():renderData(); // schermate che si aprono da qualsiasi sezione
+  else if(ui.tab==='play')h=curSession()?renderSession():ui.after?renderAfter():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
   else if(ui.tab==='mis')h=renderMisure();
   else if(ui.tab==='max')h=renderMassimali();
@@ -1235,10 +1236,16 @@ function bodySVG(out){
   const fig=(x,m,lbl)=>'<g transform="translate('+x+',8)">'+head+'<g>'+base+m+'</g><g transform="scale(-1,1)">'+base+m+'</g><text x="0" y="330" fill="#a9a9a9" font-size="12" text-anchor="middle">'+lbl+'</text></g>';
   return '<svg class="musc" viewBox="0 0 340 344">'+fig(85,front,'davanti')+fig(255,back,'dietro')+'</svg>';
 }
+// in Progressi solo il disegno: toccandolo si apre l'analisi
 function renderMuscoli(){
   const {bw,out}=muscleData();
-  let h='<div class="card"><h2>Forza dei muscoli</h2>'+bodySVG(out)+'<div class="muted">Più è rosso, più sei forte. Grigio = mancano i dati.</div></div>';
+  let h='<div class="card tap" data-a="muscles" role="button"><h2>Forza dei muscoli</h2>'+bodySVG(out)+'<div class="muted">Più è rosso, più sei forte. Grigio = mancano i dati. Tocca il disegno per l’analisi.</div></div>';
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
+  return h;
+}
+function renderMuscleTable(){
+  const {out}=muscleData();
+  let h='<button data-a="setback">‹ Torna indietro</button><h1>Analisi muscoli</h1>';
   h+='<div class="card">'+MUSCLES.map(m=>{const d=out[m[0]];return '<div class="mrow"><i style="background:'+muscleColor(m[0],out)+'"></i><span><b>'+m[1]+'</b><small>'+(d?esc(d.name)+' · '+d.txt:'nessun dato')+'</small></span><em>'+(d?level(d.score):'—')+'</em></div>';}).join('')+'</div>';
   return h+'<p class="muted">Stima sugli ultimi 90 giorni e sull’ultimo test, in rapporto al tuo peso. È indicativa: cavi e macchine non pesano uguale dappertutto.</p>';
 }
@@ -1757,7 +1764,8 @@ function act(a,t){
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
   case 'settings':ui.set=true;render();window.scrollTo(0,0);break;
   case 'badges':ui.set='badge';render();window.scrollTo(0,0);break;
-  case 'setback':ui.set=false;render();window.scrollTo(0,0);break;
+  case 'muscles':ui.backY=window.scrollY;ui.set='musc';render();window.scrollTo(0,0);break;
+  case 'setback':{const y=ui.set==='musc'?ui.backY:0;ui.set=false;render();window.scrollTo(0,y||0);break;}
   case 'pback':ui.sview='plan';render();break;
   case 'popen':ui.pid=t.p;ui.dview=null;ui.dedit=false;ui.sview='plan';ui.editing=false;render();window.scrollTo(0,0);break;
   case 'setactive':db.activePlanId=t.p;save();render();toast('Scheda attivata');break;
