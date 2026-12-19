@@ -251,7 +251,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=53; // da aumentare insieme a CACHE in sw.js
+const VER=54; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -901,9 +901,9 @@ function renderMassimali(){
       '<tr><th class="lbl">Peso</th>'+weights.map(w=>'<td>'+(w?f2(w)+' kg':'')+'</td>').join('')+'</tr>'+
       ex.map(e=>'<tr><th class="lbl"'+(e.custom?' data-a="tdelex" data-id="'+e.id+'"':'')+'>'+esc(e.name)+(e.custom?' ✕':'')+'</th>'+
         list.map((t,i)=>{const v=t.v[e.id],w=weights[i];return '<td>'+(v==null?'':'<b>'+f2(v)+' '+e.unit+'</b>'+(w&&e.unit==='kg'?'<span class="ratio">'+Math.round(v/w*100)+'%</span>':''))+'</td>';}).join('')+'</tr>').join('')+
-      '</tbody></table></div><p class="muted">Sotto i chili, la percentuale rispetto al tuo peso corporeo. Tocca una data per modificarla.</p>';
+      '</tbody></table></div>'+'<div class="addex"><button data-a="taddex">+ Esercizio</button></div>'+'<p class="muted">Sotto i chili, la percentuale rispetto al tuo peso corporeo. Tocca una data per modificarla.</p>';
   }else h+='<p class="muted">Nessun test ancora.</p>';
-  return h+'<div class="addex"><button data-a="taddex">+ Esercizio</button></div>'+
+  return h+(list.length?'':'<div class="addex"><button data-a="taddex">+ Esercizio</button></div>')+
     '<button class="big primary" data-a="tnew">'+(db.testRun?'▶ Riprendi il test':'+ Nuovo test')+'</button>';
 }
 
