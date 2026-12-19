@@ -268,7 +268,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=67; // da aumentare insieme a CACHE in sw.js
+const VER=68; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -359,6 +359,11 @@ function ensure(d){
   if(!d.wsync){
     d.tests.forEach(t=>{if(!t.peso)return;const m=d.meas.find(q=>q.date===t.date);if(!m)d.meas.push({id:'w'+t.date,date:t.date,v:{peso:t.peso}});else if(m.v.peso==null)m.v.peso=t.peso;});
     d.wsync=1;
+  }
+  // una volta sola, per chi ha già allenamenti: nel curl EZ e nel French press EZ si segnano i dischi di un lato, sbarra da 10 kg
+  if(!d.barEz&&(d.sessions||[]).length){
+    d.plans.forEach(p=>p.days.forEach(day=>day.exercises.forEach(e=>{if(e.bar==null&&/french.*\bez\b|curl.*\bez\b|\bez\b.*curl/i.test(e.name))e.bar=10;})));
+    d.barEz=1;
   }
   return d;
 }
@@ -1322,7 +1327,7 @@ function importHistory(f){
   if(!confirm('Aggiungere lo storico? '+newM+' date di misure e pesate, '+newT+' test massimali.'))return;
   f.meas.forEach(m=>{const q=db.meas.find(q=>q.date===m.date);if(q)q.v=Object.assign({},m.v,q.v);else db.meas.push({id:uid(),date:m.date,v:m.v});});
   f.tests.forEach(x=>{if(!db.tests.some(q=>q.date===x.date))db.tests.push({id:uid(),date:x.date,peso:x.peso,v:x.v});});
-  delete db.badges;delete db.wsync;ensure(db);
+  delete db.badges;delete db.wsync;delete db.barEz;ensure(db);
   if(f.person&&(!db.person.birth||!db.person.height))db.person=Object.assign({},f.person,db.person.goal?{goal:db.person.goal}:{});
   checkBadges();save();render();toast('Storico importato ✓');
 }
