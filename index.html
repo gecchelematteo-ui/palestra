@@ -251,6 +251,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .rest.trrest{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;margin:8px 0;background:var(--bg)}.trrest .timer{font-size:34px}.trrest button{font-size:13px;margin:0}
 .trc{width:100%;height:auto;background:var(--bg);border-radius:16px;margin:8px 0}
 .trleg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;color:var(--mu)}.trleg span{display:flex;align-items:center;gap:5px}.trleg i{display:block;width:12px;height:12px;border-radius:3px}.trleg i.dash{height:0;border-top:2px dashed #fff}
+.trh{font-size:18px;text-align:center;margin:18px 0 6px}.card .trc{margin:6px 0}
 </style>
 </head>
 <body>
@@ -262,7 +263,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=62; // da aumentare insieme a CACHE in sw.js
+const VER=63; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1125,7 +1126,18 @@ function renderCorpoMax(){
     timeChart('mratio','Rapporto forza/peso massimali',defs(e=>e.unit==='kg',true),'%',{flat:true})+
     // a corpo libero: ripetizioni (scala a sinistra) e ripetizioni/peso (scala a destra) insieme
     db.testEx.filter(e=>e.unit==='rip').map(e=>timeChart('mrip_'+e.id,esc(e.name)+' massimali',
-      [{name:'Ripetizioni',data:data(e,false),unit:'rip'},{name:'Rapporto peso/rip',data:data(e,true),unit:'%'}],'rip',{flat:true,dual:true})).join('');
+      [{name:'Ripetizioni',data:data(e,false),unit:'rip'},{name:'Rapporto peso/rip',data:data(e,true),unit:'%'}],'rip',{flat:true,dual:true})).join('')+testCharts(list);
+}
+// grafici di fine esercizio di un test salvato (quelli fatti con il test guidato)
+function testCharts(list){
+  const done=list.filter(t=>t.tries&&Object.keys(t.tries).length).reverse();
+  if(!done.length)return '';
+  const t=done.find(q=>q.id===ui.trt)||done[0],before=list.slice(0,list.indexOf(t));
+  const prevOf=id=>{const l=before.filter(q=>q.v[id]!=null);return l.length?l[l.length-1].v[id]:null;};
+  const pick=done.length>1?'<div class="dates">'+done.map(q=>'<button class="chip'+(q===t?' on':'')+'" data-a="trday" data-id="'+q.id+'">'+dmy(q.date)+'</button>').join('')+'</div>':'';
+  return '<h2 class="trh">Tentativi del test del '+dmy(t.date)+'</h2>'+pick+
+    db.testEx.filter(e=>t.v[e.id]!=null&&(e.unit==='rip'||(t.tries[e.id]||[]).length)).map(e=>
+      '<div class="card"><h2>'+esc(e.name)+'</h2><p class="muted">Massimale: <b>'+fmtW(t.v[e.id])+' '+e.unit+'</b></p>'+trChart(e,t.tries[e.id]||[],t.v[e.id],prevOf(e.id),dmy(t.date))+'</div>').join('');
 }
 // un tocco sul grafico legge il punto più vicino, senza ridisegnare
 function tapChart(svg,ev){
@@ -1669,10 +1681,10 @@ function platesHTML(w){
     (rest?'<div class="muted">Con questi dischi restano fuori '+fmtW(rest)+' kg.</div>':'')+'</div>';
 }
 // grafico di fine esercizio: colonne = peso di ogni tentativo, linea = forza stimata
-function trChart(e,x){
-  const rip=e.unit==='rip',prev=lastMax(e.id),l=x.tries[e.id]||[];
-  const bars=rip?[].concat(prev!=null?[{v:prev,lab:'Ultimo test',top:fmtW(prev)+' rip',ok:true,old:true}]:[],[{v:x.v[e.id],lab:'Oggi',top:fmtW(x.v[e.id])+' rip',ok:true}])
-    :l.map((a,k)=>({v:a.w,lab:fmtW(a.w)+' kg',top:repsInt(a.r)>=1?fmtW(a.r)+' rip':'✕',ok:repsInt(a.r)>=1,e1:oneRM(a.w,a.r)}));
+function trChart(e,l,val,prev,day){
+  const rip=e.unit==='rip';
+  const bars=rip?[].concat(prev!=null?[{v:prev,lab:'Ultimo test',top:fmtW(prev)+' rip',ok:true,old:true}]:[],[{v:val,lab:day||'Oggi',top:fmtW(val)+' rip',ok:true}])
+    :l.map((a,k)=>({v:a.w,lab:fmtW(a.w)+(l.length>6?'':' kg'),top:repsInt(a.r)>=1?fmtW(a.r)+' rip':'✕',ok:repsInt(a.r)>=1,e1:oneRM(a.w,a.r)}));
   const W=360,H=240,B=H-24,T=30,hi=Math.max(...bars.map(b=>Math.max(b.v,b.e1||0)),rip?0:prev||0)*1.08||1;
   const Y=v=>+(B-v/hi*(B-T)).toFixed(1),step=W/Math.max(bars.length,2),bw=Math.min(52,step*0.62);
   const text=(x,y,t,col,size,anchor)=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+size+'" font-weight="700" text-anchor="'+(anchor||'middle')+'">'+t+'</text>';
@@ -1689,7 +1701,7 @@ function trChart(e,x){
   const top=Math.max(...bars.map(b=>b.e1||0));
   return '<svg class="chart trc" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
     (rip?'':'<div class="trleg"><span><i style="background:#ff3b30"></i>peso provato</span><span><i style="background:#fbbf24"></i>forza stimata</span>'+(prev!=null?'<span><i class="dash"></i>ultimo test '+fmtW(prev)+' kg</span>':'')+'</div>'+
-      (top?'<p class="muted">Forza stimata migliore di oggi: <b>'+fmtW(Math.round(top*2)/2)+' kg</b> (stima, non un peso alzato).</p>':''));
+      (top?'<p class="muted">Forza stimata migliore'+(day?'':' di oggi')+': <b>'+fmtW(Math.round(top*2)/2)+' kg</b> (stima, non un peso alzato).</p>':''));
 }
 // la fase con cui si apre un esercizio
 function trPhase(e){
@@ -1753,7 +1765,7 @@ function trunModal(){
       '<button class="big primary" data-a="trwarm">Fatto ›</button><button class="big" data-a="trwarmskip">Salta il riscaldamento</button>'+foot;
   }
   if(x.ph==='end'){
-    return h+'<p class="muted">Massimale di oggi: <b>'+(x.v[e.id]!=null?fmtW(x.v[e.id])+' '+e.unit:'—')+'</b></p>'+trChart(e,x)+
+    return h+'<p class="muted">Massimale di oggi: <b>'+(x.v[e.id]!=null?fmtW(x.v[e.id])+' '+e.unit:'—')+'</b></p>'+trChart(e,x.tries[e.id]||[],x.v[e.id],lastMax(e.id))+
       '<button class="big primary" data-a="trnext">'+(x.i+1<list.length?'Prossimo esercizio ›':'Vai al riepilogo ›')+'</button><button class="big" data-a="trback">‹ Torna ai tentativi</button>';
   }
   const asking=!rip&&x.ph==='r';
@@ -2063,6 +2075,7 @@ function act(a,t){
     if(!s.finished){toast('Questo è l\'allenamento in corso');break;}
     if(!confirm('Eliminare questo allenamento e tutti i suoi dati?'))break;
     db.sessions=db.sessions.filter(q=>q!==s);ui.modal=null;save();render();break;}
+  case 'trday':{ui.trt=t.id;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gtab':ui.gtab=t.t;ui.anim=true;render();break;
   case 'calyear':ui.cy=(ui.cy||+today().slice(0,4))+ +t.d;ui.cd=null;ui.calStill=false;renderApp();break;
   case 'calday':ui.cd=ui.cd===t.d?null:t.d;ui.calStill=true;renderApp();break;
