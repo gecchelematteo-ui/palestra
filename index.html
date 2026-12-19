@@ -251,7 +251,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=51; // da aumentare insieme a CACHE in sw.js
+const VER=52; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -386,7 +386,7 @@ function cellText(ex,c){
 }
 
 /* ====== stato interfaccia ====== */
-const ui={gsel:null,dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'es',gday:null,modal:null,draft:{},dk:'',mdraft:{},xd:{},hl:{},md:null,tdr:null,pd:null,te:null,allW:false};
+const ui={gsel:null,dedit:false,sd:{},tab:'play',pid:null,editing:false,sview:'plan',gtab:'mx',gday:null,modal:null,draft:{},dk:'',mdraft:{},xd:{},hl:{},md:null,tdr:null,pd:null,te:null,allW:false};
 const D=()=>ui.modal&&ui.modal.t==='trun'?db.testRun.d:ui.modal&&ui.modal.t==='cell'?ui.mdraft:ui.modal&&ui.modal.t==='meas'?ui.md.d:ui.draft;
 
 let tt=null;
@@ -908,7 +908,35 @@ function renderMassimali(){
 }
 
 /* grafico piano: stesse serie del 3D, una scala sola. Toccando un nome resta solo quel filo, ingrandito */
+// due grandezze sullo stesso grafico: le percentuali hanno la scala a destra
+function chartDual(o){
+  const W=360,H=230,L=30,R=34,T=22,B=24,N=5;
+  const sel=ui.hl[o.id],show=sel?o.series.filter(s=>s.name===sel):o.series;
+  const X=f=>+(L+10+f*(W-L-R-20)).toFixed(1),Y=f=>+(H-B-f*(H-T-B)).toFixed(1);
+  const text=(x,y,t,anchor,color,size,bold)=>'<text x="'+x+'" y="'+y+'" fill="'+(color||'#a9a9a9')+'" font-size="'+(size||10)+'" text-anchor="'+(anchor||'middle')+'"'+(bold?' font-weight="700"':'')+'>'+t+'</text>';
+  const top=s=>{const hi=Math.max(...s.pts.map(p=>p.v))*1.1;return N*([1,2,4,5,8,10,20,25,40,50,100].find(x=>x*N>=hi)||200);};
+  let g='';
+  for(let i=0;i<=N;i++)g+='<line x1="'+L+'" y1="'+Y(i/N)+'" x2="'+(W-R)+'" y2="'+Y(i/N)+'" stroke="#444"/>';
+  o.ticks.forEach(t=>{g+=text(X(t.x),H-8,t.t);});
+  show.forEach(s=>{
+    const right=s.unit==='%',hi=top(s),u=right?'%':'';
+    for(let i=0;i<=N;i++)g+=text(right?W-R+4:L-4,Y(i/N)+3,(hi/N*i)+u,right?'start':'end',s.color);
+    g+=text(right?W-R+4:L-4,12,right?'%':'rip',right?'start':'end',s.color,11,true);
+    let prev=null,segs='',dots='',marks='';
+    const vs=s.pts.map(p=>p.v),mark=s.pts.length<=6?vs.map((v,i)=>i):[...new Set([vs.indexOf(Math.min(...vs)),vs.indexOf(Math.max(...vs)),vs.length-1])];
+    s.pts.forEach((p,i)=>{
+      const x=X(p.x),y=Y(p.v/hi),t=p.x*1.8;
+      if(prev)segs+='<path class="a draw" style="--t:'+prev.t.toFixed(2)+'s;animation-duration:'+Math.max(.05,t-prev.t).toFixed(2)+'s" d="M'+prev.x+' '+prev.y+'L'+x+' '+y+'" pathLength="1" fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linecap="round"/>';
+      prev={x,y,t};
+      dots+='<circle class="a fade pt" style="--t:'+t.toFixed(2)+'s" cx="'+x+'" cy="'+y+'" r="'+(s.pts.length>40?1.9:3)+'" fill="'+s.color+'" data-info="'+esc(p.info)+'"/>';
+      if(mark.includes(i))marks+='<g class="a fade" style="--t:'+(t+0.2).toFixed(2)+'s">'+text(x,right?y+14:y-7,f2(p.v)+u,p.x>0.92?'end':p.x<0.08?'start':'middle',s.color,10,true)+'</g>';
+    });
+    g+=segs+dots+marks;
+  });
+  return '<svg class="chart t3d" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
+}
 function chart2d(o){
+  if(o.dual)return chartDual(o);
   const W=360,H=230,L=34,R=14,T=22,B=24;
   const sel=ui.hl[o.id],show=sel?o.series.filter(s=>s.name===sel):o.series;
   const all=show.flatMap(s=>s.pts.map(p=>p.v));
@@ -1027,7 +1055,7 @@ const stamp=d=>Date.parse(d+'T12:00:00');
 function timeChart(id,title,defs,unit,extra){
   const dates=[...new Set(defs.flatMap(s=>s.data.map(p=>p.date)))].sort();
   const t0=dates.length?stamp(dates[0]):0,t1=dates.length?stamp(dates[dates.length-1]):0,xf=d=>t1===t0?0.5:(stamp(d)-t0)/(t1-t0);
-  const series=defs.map((s,i)=>({name:s.name,color:GC[i%GC.length],pts:s.data.map(p=>({x:xf(p.date),v:p.v,info:dmy(p.date)+' · '+s.name+': '+f2(p.v)+' '+(s.unit===undefined?unit:s.unit)}))}));
+  const series=defs.map((s,i)=>({name:s.name,unit:s.unit,color:GC[i%GC.length],pts:s.data.map(p=>({x:xf(p.date),v:p.v,info:dmy(p.date)+' · '+s.name+': '+f2(p.v)+' '+(s.unit===undefined?unit:s.unit)}))}));
   const ticks=[];
   if(t1-t0>420*864e5){for(let y=+dates[0].slice(0,4)+1;y<=+dates[dates.length-1].slice(0,4);y++)ticks.push({x:xf(y+'-01-01'),t:y});}
   else{
@@ -1064,11 +1092,11 @@ function renderCorpoMax(){
   if(!list.length)return '<p class="muted">Nessun test ancora.</p>';
   const data=(e,ratio)=>list.map(t=>{const v=t.v[e.id],w=t.peso||weightAt(t.date);return {date:t.date,v:v==null?null:ratio?(w?Math.round(v/w*100):null):v};}).filter(p=>p.v!=null);
   const defs=(f,ratio)=>db.testEx.filter(f).map(e=>({name:e.name,data:data(e,ratio),unit:ratio?'%':e.unit}));
-  const rip=db.testEx.some(e=>e.unit==='rip');
   return timeChart('mkg','Risultati test massimali',defs(e=>e.unit==='kg'),'kg',{flat:true})+
     timeChart('mratio','Rapporto forza/peso',defs(e=>e.unit==='kg',true),'%',{flat:true})+
-    (rip?timeChart('mrip','Trazioni (max-rep)',defs(e=>e.unit==='rip'),'rip',{flat:true})+
-      timeChart('mbw','Rapporto peso/ripetizioni (corpo libero)',defs(e=>e.unit==='rip',true),'%',{flat:true}):'');
+    // a corpo libero: ripetizioni (scala a sinistra) e ripetizioni/peso (scala a destra) insieme
+    db.testEx.filter(e=>e.unit==='rip').map(e=>timeChart('mrip_'+e.id,esc(e.name)+' (max-rep)',
+      [{name:'Ripetizioni',data:data(e,false),unit:'rip'},{name:'Rapporto peso/rip',data:data(e,true),unit:'%'}],'rip',{flat:true,dual:true})).join('');
 }
 // un tocco sul grafico legge il punto più vicino, senza ridisegnare
 function tapChart(svg,ev){
@@ -1795,7 +1823,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.set=false;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.tab=t.t;ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.set=false;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'hday':{ui.hday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gotoex':{const s=curSession();s.cur=+t.i;save();render();window.scrollTo(0,0);break;}
