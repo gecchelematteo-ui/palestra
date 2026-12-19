@@ -261,7 +261,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .rest.trrest{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;margin:8px 0;background:var(--bg)}.trrest .timer{font-size:34px}.trrest button{font-size:13px;margin:0}
 .trc{width:100%;height:auto;background:var(--bg);border-radius:16px;margin:8px 0}
 .trleg{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;color:var(--mu)}.trleg span{display:flex;align-items:center;gap:5px}.trleg i{display:block;width:12px;height:12px;border-radius:3px}.trleg i.dash{height:0;border-top:2px dashed #fff}
-.trh{font-size:18px;text-align:center;margin:18px 0 6px}.card .trc{margin:6px 0}
+.card .trc{margin:6px 0}
 </style>
 </head>
 <body>
@@ -273,7 +273,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=69; // da aumentare insieme a CACHE in sw.js
+const VER=70; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1160,18 +1160,7 @@ function renderCorpoMax(){
     timeChart('mratio','Rapporto forza/peso massimali',defs(e=>e.unit==='kg',true),'%',{flat:true})+
     // a corpo libero: ripetizioni (scala a sinistra) e ripetizioni/peso (scala a destra) insieme
     db.testEx.filter(e=>e.unit==='rip').map(e=>timeChart('mrip_'+e.id,esc(e.name)+' massimali',
-      [{name:'Ripetizioni',data:data(e,false),unit:'rip'},{name:'Rapporto peso/rip',data:data(e,true),unit:'%'}],'rip',{flat:true,dual:true})).join('')+testCharts(list);
-}
-// grafici di fine esercizio di un test salvato (quelli fatti con il test guidato)
-function testCharts(list){
-  const done=list.filter(t=>t.tries&&Object.keys(t.tries).length).reverse();
-  if(!done.length)return '';
-  const t=done.find(q=>q.id===ui.trt)||done[0],before=list.slice(0,list.indexOf(t));
-  const prevOf=id=>{const l=before.filter(q=>q.v[id]!=null);return l.length?l[l.length-1].v[id]:null;};
-  const pick=done.length>1?'<div class="dates">'+done.map(q=>'<button class="chip'+(q===t?' on':'')+'" data-a="trday" data-id="'+q.id+'">'+dmy(q.date)+'</button>').join('')+'</div>':'';
-  return '<h2 class="trh">Tentativi del test del '+dmy(t.date)+'</h2>'+pick+
-    db.testEx.filter(e=>t.v[e.id]!=null&&(e.unit==='rip'||(t.tries[e.id]||[]).length)).map(e=>
-      '<div class="card"><h2>'+esc(e.name)+'</h2><p class="muted">Massimale: <b>'+fmtW(t.v[e.id])+' '+e.unit+'</b></p>'+trChart(e,t.tries[e.id]||[],t.v[e.id],prevOf(e.id),dmy(t.date))+'</div>').join('');
+      [{name:'Ripetizioni',data:data(e,false),unit:'rip'},{name:'Rapporto peso/rip',data:data(e,true),unit:'%'}],'rip',{flat:true,dual:true})).join('');
 }
 // un tocco sul grafico legge il punto più vicino, senza ridisegnare
 function tapChart(svg,ev){
@@ -2191,7 +2180,6 @@ function act(a,t){
     if(!s.finished){toast('Questo è l\'allenamento in corso');break;}
     if(!confirm('Eliminare questo allenamento e tutti i suoi dati?'))break;
     db.sessions=db.sessions.filter(q=>q!==s);ui.modal=null;save();render();break;}
-  case 'trday':{ui.trt=t.id;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gtab':ui.gtab=t.t;ui.anim=true;render();break;
   case 'calyear':ui.cy=(ui.cy||+today().slice(0,4))+ +t.d;ui.cd=null;ui.calStill=false;renderApp();break;
   case 'calday':ui.cd=ui.cd===t.d?null:t.d;ui.calStill=true;renderApp();break;
