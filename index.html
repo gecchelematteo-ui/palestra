@@ -281,7 +281,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=75; // da aumentare insieme a CACHE in sw.js
+const VER=76; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -467,7 +467,7 @@ function renderApp(){
   else if(ui.tab==='play')h=curSession()?renderSession():ui.after?renderAfter():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
   else if(ui.tab==='pro')h=renderProfilo();
-  else if(ui.tab==='mis'||ui.tab==='max')h='<button data-a="tab" data-t="pro">‹ Profilo</button>'+(ui.tab==='mis'?renderMisure():renderMassimali());
+  else if(ui.tab==='mis'||ui.tab==='max')h=(ui.tab==='max'&&ui.mfrom==='play'?'<button data-a="tab" data-t="play">‹ Allenati</button>':'<button data-a="tab" data-t="pro">‹ Profilo</button>')+(ui.tab==='mis'?renderMisure():renderMassimali());
   else h=renderPlanTab();
   $('#app').innerHTML=h+tabBar();
   const mg=$('#mgrid');if(mg)mg.scrollLeft=mg.scrollWidth; // la griglia delle misure si apre sulle date recenti
@@ -533,8 +533,8 @@ document.addEventListener('click',e=>{if(Date.now()<noClick){noClick=0;e.stopPro
 function tabBar(){
   const t=ui.tab;
   const b=(k,l,icon,on)=>'<button data-a="tab" data-t="'+k+'" class="'+(on?'on':'')+'">'+icon+'<span>'+l+'</span></button>';
-  return '<nav class="tabs">'+b('play','Allenati',I.bar,t==='play')+b('plan','Scheda',I.list,t==='plan')+
-    b('graf','Progressi',I.chart,t==='graf')+b('pro','Profilo',I.user,t==='pro'||t==='mis'||t==='max')+'</nav>';
+  return '<nav class="tabs">'+b('play','Allenati',I.bar,t==='play'||t==='max'&&ui.mfrom==='play')+b('graf','Progressi',I.chart,t==='graf')+
+    b('plan','Schede',I.list,t==='plan')+b('pro','Profilo',I.user,t==='pro'||t==='mis'||t==='max'&&ui.mfrom!=='play')+'</nav>';
 }
 // Profilo: obiettivi, massimali, misure e gestione dell'app
 function renderProfilo(){
@@ -552,9 +552,9 @@ function renderProfilo(){
 const homeHead=()=>'<h1 class="home">Allenamento</h1>';
 function renderHome(){
   const p=activePlan();
-  if(!p||!p.days.length)return homeHead()+'<div class="card"><h2>Nessuna scheda pronta</h2><p class="muted">Crea una scheda nella sezione Scheda.</p></div>';
+  if(!p||!p.days.length)return homeHead()+'<div class="card"><h2>Nessuna scheda pronta</h2><p class="muted">Crea una scheda nella sezione Schede.</p></div>';
   const w=weekNow(p);
-  if(w>6&&!p.cont)return homeHead()+''+banner()+'<div class="card"><h2>Scheda completata 🎉</h2><p class="muted">Le 6 settimane di «'+esc(p.name)+'» sono finite. Puoi continuare con questa scheda o crearne una nuova dalla sezione Scheda.</p><button class="big primary" data-a="pcont">Continua ad allenarti</button></div>';
+  if(w>6&&!p.cont)return homeHead()+''+banner()+'<div class="card"><h2>Scheda completata 🎉</h2><p class="muted">Le 6 settimane di «'+esc(p.name)+'» sono finite. Puoi continuare con questa scheda o crearne una nuova dalla sezione Schede.</p><button class="big primary" data-a="pcont">Continua ad allenarti</button></div>';
   const di=nextDayIdx(p),d=p.days[di];
   const f=finishedOf(p.id).filter(x=>!x.skipped),last=f[f.length-1];
   const never=!db.lastExport,old=db.lastExport&&(Date.now()-new Date(db.lastExport))>14*864e5;
@@ -563,11 +563,12 @@ function renderHome(){
   const names=MUSCLES.filter(m=>work[m[0]]).map(m=>m[1]);
   return homeHead()+''+banner()+
    '<div class="daynum">'+p.days.map((x,i)=>'<button class="'+(x===sel?'on':'')+'" data-a="hday" data-d="'+x.id+'" aria-label="Giorno '+(i+1)+': '+esc(x.title)+'" aria-pressed="'+(x===sel)+'">'+(i+1)+'</button>').join('')+'</div>'+
-   '<button class="big primary" data-a="start">Inizia</button>'+
    '<div class="card dayname"><small>'+esc(p.name)+' · Settimana '+w+(w>6?' (oltre le 6)':' di 6')+'</small><b>'+esc(sel.title)+'</b><small>Giorno '+(si+1)+' · '+sel.exercises.length+' esercizi</small>'+
      '<div class="daybody">'+bodySVG({},null,id=>work[id]?'#ff3b30':'#6e6e6e')+'</div>'+
      (names.length?'<p class="daymus">'+names.join(' · ')+'</p>':'')+
+     '<button class="big primary" data-a="start">Inizia</button>'+
      '<ol class="exl">'+sel.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol></div>'+
+   '<button class="big" data-a="tab" data-t="max" data-from="play">Massimali</button>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
    (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': vai in Profilo, poi «Backup e aggiornamento app» ed Esporta.</p>':'');
 }
@@ -2238,9 +2239,9 @@ function renderPlanTab(){
   if(ui.sview==='list')return renderPlanList();
   if(ui.dview&&!ui.editing)return renderDayView();
   const p=plan(ui.pid)||activePlan();
-  if(!p)return '<h1>Scheda</h1><div class="card"><p class="muted">Nessuna scheda.</p><button class="big primary" data-a="newplan">+ Nuova scheda</button></div>';
+  if(!p)return '<h1>Schede</h1><div class="card"><p class="muted">Nessuna scheda.</p><button class="big primary" data-a="newplan">+ Nuova scheda</button></div>';
   ui.pid=p.id;const ed=ui.editing,isAct=p.id===db.activePlanId;
-  let h='<h1>Scheda</h1><button class="plansel" data-a="plist"><span><b>'+esc(p.name)+'</b><small>'+(isAct?'scheda attiva · settimana '+weekNow(p):'non attiva')+'</small></span><i>▾</i></button>'+
+  let h='<h1>Schede</h1><button class="plansel" data-a="plist"><span><b>'+esc(p.name)+'</b><small>'+(isAct?'scheda attiva · settimana '+weekNow(p):'non attiva')+'</small></span><i>▾</i></button>'+
     (ed?'<label>Nome scheda</label><input data-ch="pname" value="'+esc(p.name)+'">':'');
   if(!ed&&p.days.length){
     const day=p.days.find(x=>x.id===ui.pday)||p.days[isAct?nextDayIdx(p):0],n=p.days.indexOf(day)+1;
@@ -2390,7 +2391,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.reorder=false;ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.reorder=false;ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'hday':{ui.hday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gotoex':{const s=curSession();s.cur=+t.i;save();render();window.scrollTo(0,0);break;}
