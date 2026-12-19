@@ -281,7 +281,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=73; // da aumentare insieme a CACHE in sw.js
+const VER=74; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1296,8 +1296,8 @@ function repChart(e,list){
   const Y=r=>+(B-r/top*(B-T)).toFixed(1);
   let axis=tx(8,13,'ripetizioni','#ff3b30',11,'start');
   for(let v=0;v<=top;v+=10)axis+='<line x1="'+L+'" x2="'+R+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#44444b"/>'+tx(L-6,Y(v)+4,v,'#c9c9cf',11,'end');
-  const last=pts.slice(-6),step=(R-L)/Math.max(last.length,3),bw=Math.min(42,step*0.7);
-  const bars=axis+last.map((q,i)=>{const cx=+(L+step*(i+0.5)).toFixed(1);return '<rect x="'+(cx-bw/2)+'" y="'+Y(q.r)+'" width="'+bw+'" height="'+(B-Y(q.r)).toFixed(1)+'" rx="6" fill="#ff3b30"/>'+tx(cx,Y(q.r)+15,fmtW(q.r),'#fff',13)+(q.w?tx(cx,B+14,fmtW(q.w)+' kg','#fff',11):'')+tx(cx,B+27,q.d,'#8d8d95',9);}).join('');
+  const step=(R-L)/Math.max(pts.length,3),bw=Math.min(42,step*0.7),fit=n=>Math.min(n,+(step*n/46).toFixed(1));
+  const bars=axis+pts.map((q,i)=>{const cx=+(L+step*(i+0.5)).toFixed(1);return '<rect x="'+(cx-bw/2)+'" y="'+Y(q.r)+'" width="'+bw+'" height="'+(B-Y(q.r)).toFixed(1)+'" rx="6" fill="#ff3b30"/>'+tx(cx,Y(q.r)+15,fmtW(q.r),'#fff',13)+(q.w?tx(cx,B+14,fmtW(q.w)+(pts.length>6?'':' kg'),'#fff',fit(11)):'')+tx(cx,B+27,q.d,'#8d8d95',fit(9));}).join('');
   const svg=(g,cls)=>'<svg class="chart trc'+cls+'" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
   const w=pts.filter(p=>p.w);
   if(!w.length)return head+svg(bars,'')+'</div>';
@@ -2053,7 +2053,8 @@ function platesHTML(w){
 // grafico di fine esercizio: colonne = peso di ogni tentativo, linea = forza stimata
 function trChart(e,l,val,prev,day){
   const rip=e.unit==='rip';
-  const bars=rip?[].concat(prev!=null?[{v:prev,lab:'Ultimo test',top:fmtW(prev)+' rip',ok:true,old:true}]:[],[{v:val,lab:day||'Oggi',top:fmtW(val)+' rip',ok:true}])
+  const bars=rip?testsSorted().filter(t=>t.v[e.id]!=null).map(t=>({v:t.v[e.id],date:t.date,lab:t.date.slice(8)+'/'+t.date.slice(5,7)+'/'+t.date.slice(2,4),top:fmtW(t.v[e.id]),ok:true,old:true}))
+      .concat({v:val,date:db.testRun?db.testRun.date:today(),lab:day||'Oggi',top:fmtW(val),ok:true}).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
     :l.slice().sort((a,b)=>a.w-b.w).map((a,k)=>({v:a.w,lab:fmtW(a.w)+(l.length>6?'':' kg'),top:repsInt(a.r)>=1?fmtW(a.r)+' rip':'✕',ok:repsInt(a.r)>=1,e1:oneRM(a.w,a.r)}));
   const W=360,H=240,B=H-24,T=30,hi=Math.max(...bars.map(b=>Math.max(b.v,b.e1||0)),rip?0:prev||0)*1.08||1;
   const Y=v=>+(B-v/hi*(B-T)).toFixed(1),step=W/Math.max(bars.length,2),bw=Math.min(52,step*0.62);
@@ -2062,7 +2063,7 @@ function trChart(e,l,val,prev,day){
   bars.forEach((b,i)=>{
     const cx=+(step*(i+0.5)).toFixed(1),y=Y(b.v);
     g+='<rect x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+(B-y)+'" rx="6" '+(b.ok?'fill="'+(b.old?'#55555d':'#ff3b30')+'"':'fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4 3"')+'/>'+
-      text(cx,B-8,b.top,'#fff',11)+text(cx,H-8,b.lab,'#c9c9cf',11);
+      text(cx,B-8,b.top,'#fff',11)+text(cx,H-8,b.lab,'#c9c9cf',rip?Math.min(11,+(step/4.8).toFixed(1)):11);
     if(b.e1){line.push(cx+','+Y(b.e1));dots+='<circle cx="'+cx+'" cy="'+Y(b.e1)+'" r="4" fill="#fbbf24"/>'+text(cx,Y(b.e1)-9,fmtW(Math.round(b.e1*2)/2),'#fbbf24',11);}
   });
   if(line.length>1)g+='<polyline points="'+line.join(' ')+'" fill="none" stroke="#fbbf24" stroke-width="2.5"/>';
