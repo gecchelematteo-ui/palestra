@@ -91,6 +91,8 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .lvchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.lvchips button{font-size:13px;padding:8px 12px}
 .lvtab{width:100%;border-collapse:collapse;margin-top:8px}.lvtab th,.lvtab td{padding:9px 1px;text-align:center;font-size:13px}.lvtab tr+tr{border-top:1px solid var(--bd)}.lvtab tr:first-child th{font-size:10px}.lvtab th i{display:block;height:5px;border-radius:3px;margin-bottom:4px}.lvtab tr.me{background:#3a3a40}.lvtab td.here{outline:2px solid var(--wa);outline-offset:-2px;font-weight:700}
 .trwrap .only,.trwrap.solo .chart:not(.only){display:none}.trwrap.solo .only{display:block}.trwrap.solo .calleg.only{display:flex}.trwrap.solo .bl{display:none}.trsw{width:100%;margin:6px 0;font-size:13px}.trsw span+span,.solo .trsw span{display:none}.solo .trsw span+span{display:inline}
+h1 .gear{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:9px;margin:0;border-radius:50%}h1 .gear svg{width:100%;height:100%;display:block}h1:has(.gear){position:relative}
+.sorting .gunit{max-height:84px;overflow:hidden;border-radius:22px}.sorting .gunit :not(h2):not(.card){visibility:hidden}.sorting .gunit.lift{position:relative;z-index:30;outline:2px solid var(--wa);box-shadow:0 14px 30px rgba(0,0,0,.6)}
 .gunit,.grow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 10px;margin:8px 0}.grow span{flex:1}.grow .grip{touch-action:none;cursor:grab;font-style:normal;font-size:26px;padding:4px 10px}.grow.drag{border-color:var(--wa)}.grow button{min-width:44px}
 .rvoti{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0}.rvoti div{text-align:center;width:36px}.rvoti i{display:block;background:var(--ac);border-radius:6px 6px 0 0}.rvoti b{font-size:12px}.rvoti small{display:block;font-size:10px;color:var(--mu)}
 .mrow svg{width:22px;height:22px;flex:0 0 22px;color:var(--wa)}
@@ -281,7 +283,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=76; // da aumentare insieme a CACHE in sw.js
+const VER=77; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -377,6 +379,11 @@ function ensure(d){
   if(!d.barEz&&(d.sessions||[]).length){
     d.plans.forEach(p=>p.days.forEach(day=>day.exercises.forEach(e=>{if(e.bar==null&&/french.*\bez\b|curl.*\bez\b|\bez\b.*curl/i.test(e.name))e.bar=10;})));
     d.barEz=1;
+  }
+  // una volta sola: gli esercizi dove si scrive il peso di un solo lato
+  if(!d.sideW&&(d.sessions||[]).length){
+    d.plans.forEach(p=>p.days.forEach(day=>day.exercises.forEach(e=>{if(e.type!=='c'&&e.bar==null&&/spinte.*panca|croci|alzate (laterali|frontali)|african curl|chest press|lento avanti|single rear delt|iliac/i.test(e.name))e.side=true;})));
+    d.sideW=1;
   }
   return d;
 }
@@ -492,9 +499,13 @@ function arrangeGraphs(){
   if(ui.reorder){
     const row=(k,on)=>'<div class="grow" data-k="'+esc(k)+'">'+(on?'<i class="grip">≡</i>':'')+'<span>'+esc(k)+'</span><button data-a="'+(on?'ghide':'gshow')+'" data-k="'+esc(k)+'" aria-label="'+(on?'Nascondi':'Mostra')+'">'+(on?'✕':'+ Mostra')+'</button></div>';
     const keys=units.map(gKey),off=keys.filter(k=>hid.includes(k));
-    box.innerHTML='<p class="muted">Trascina ≡ per spostare, ✕ per nascondere.</p><div id="glist">'+keys.filter(k=>!hid.includes(k)).map(k=>row(k,true)).join('')+'</div>'+
+    box.innerHTML='<p class="muted">✕ nasconde un grafico, ≡ lo sposta.</p><div id="glist">'+keys.filter(k=>!hid.includes(k)).map(k=>row(k,true)).join('')+'</div>'+
       (off.length?'<h3>Nascosti</h3>'+off.map(k=>row(k,false)).join(''):'')+'<button class="big primary" data-a="gdone">Fine</button>';
-  }else box.innerHTML='<p class="muted">Tieni premuto un grafico per spostarlo o nasconderlo.</p>';
+  }else{
+    box.innerHTML='<p class="muted">Tieni premuto un grafico e trascinalo per spostarlo.</p>';
+    const h1=app.querySelector('h1');
+    if(h1)h1.insertAdjacentHTML('beforeend','<button class="gear" data-a="gedit" aria-label="Scegli i grafici">'+I.gear+'</button>');
+  }
   app.insertBefore(box,nav);
 }
 function saveOrder(){
@@ -509,23 +520,56 @@ function setHidden(k,on){
   db.ghid[tab]=(db.ghid[tab]||[]).filter(x=>x!==k);if(on)db.ghid[tab].push(k);
   save();const y=window.scrollY;render();window.scrollTo(0,y);
 }
-let hold=null,drag=null,noClick=0;
+let hold=null,drag=null,noClick=0,lift=null;
+// il grafico si stacca: i riquadri si accorciano e quello preso segue il dito
+function liftStart(el,y){
+  lift={el,y};
+  $('#app').classList.add('sorting');el.classList.add('lift');
+  const r=el.getBoundingClientRect();window.scrollBy(0,r.top+r.height/2-y);
+  liftMove(y);
+}
+function liftMove(y){
+  const el=lift.el,units=()=>[...$('#app').querySelectorAll(':scope>.gunit')].filter(u=>u.style.display!=='none');
+  lift.y=y;el.style.transform='';
+  const others=units().filter(u=>u!==el),next=others.find(u=>{const b=u.getBoundingClientRect();return y<b.top+b.height/2;});
+  if(next){if(el.nextElementSibling!==next)$('#app').insertBefore(el,next);}
+  else if(others.length){const last=others[others.length-1];if(last.nextElementSibling!==el)last.after(el);}
+  const r=el.getBoundingClientRect();
+  el.style.transform='translateY('+(y-r.top-r.height/2)+'px) scale(1.03)';
+}
+function liftEnd(){
+  const el=lift.el,tab=gTab();lift=null;noClick=Date.now()+700;$('#app').classList.remove('sorting');
+  if(tab){
+    db.gord=db.gord||{};
+    const shown=[...$('#app').querySelectorAll(':scope>.gunit')].map(gKey);
+    db.gord[tab]=shown;save();
+  }
+  render();
+  const u=[...document.querySelectorAll('.gunit')].find(x=>gKey(x)===gKey(el));
+  if(u)u.scrollIntoView({block:'center'});
+}
+document.addEventListener('touchmove',e=>{if(lift)e.preventDefault();},{passive:false});
 const endHold=()=>{clearTimeout(hold&&hold.t);hold=null;};
 document.addEventListener('pointerdown',e=>{
   const grip=e.target.closest('.grip');
   if(grip){drag=grip.parentElement;drag.classList.add('drag');e.preventDefault();return;}
   if(ui.reorder||ui.modal||!e.target.closest('.gunit')||e.target.closest('button,input,select,textarea'))return;
   endHold();
-  hold={x:e.clientX,y:e.clientY,t:setTimeout(()=>{hold=null;ui.reorder=true;noClick=Date.now()+700;try{navigator.vibrate&&navigator.vibrate(30);}catch(q){}render();window.scrollTo(0,0);},550)};
+  const unit=e.target.closest('.gunit');
+  hold={x:e.clientX,y:e.clientY,t:setTimeout(()=>{const y=hold.y;hold=null;try{navigator.vibrate&&navigator.vibrate(30);}catch(q){}liftStart(unit,y);},450)};
 });
 document.addEventListener('pointermove',e=>{
   if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>10)endHold();
+  if(lift){
+    liftMove(e.clientY);
+    if(e.clientY<90)window.scrollBy(0,-12);else if(e.clientY>window.innerHeight-130)window.scrollBy(0,12);
+  }
   if(!drag)return;
   const others=[...drag.parentElement.children].filter(r=>r!==drag);
   const next=others.find(r=>{const b=r.getBoundingClientRect();return e.clientY<b.top+b.height/2;});
   if(next)drag.parentElement.insertBefore(drag,next);else drag.parentElement.appendChild(drag);
 });
-['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{endHold();if(drag){drag.classList.remove('drag');drag=null;saveOrder();}}));
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{endHold();if(lift)liftEnd();if(drag){drag.classList.remove('drag');drag=null;saveOrder();}}));
 document.addEventListener('scroll',endHold,{passive:true});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.gunit,.grow'))e.preventDefault();});
 // il tocco che chiude la pressione lunga non deve aprire niente
@@ -568,7 +612,7 @@ function renderHome(){
      (names.length?'<p class="daymus">'+names.join(' · ')+'</p>':'')+
      '<button class="big primary" data-a="start">Inizia</button>'+
      '<ol class="exl">'+sel.exercises.map(e=>'<li>'+esc(e.name)+' <span class="muted">'+summary(e)+' · '+fmtRest(e.rest)+'</span></li>').join('')+'</ol></div>'+
-   '<button class="big" data-a="tab" data-t="max" data-from="play">Massimali</button>'+
+   '<button class="prow" data-a="tab" data-t="max" data-from="play">'+I.bar+'<span><b>Massimali</b><small>test e tabella</small></span><i>›</i></button>'+
    (last?'<p class="muted">Ultimo allenamento: '+esc(fmtDate(last.start))+'</p>':'')+
    (f.length&&(never||old)?'<p class="muted">⚠ Backup '+(never?'mai fatto':'vecchio')+': vai in Profilo, poi «Backup e aggiornamento app» ed Esporta.</p>':'');
 }
@@ -716,7 +760,7 @@ function inputBlock(ex,dr){
       '<div class="step"><button data-a="rminus">−</button><div class="disp muted">ripetizioni fatte</div><button data-a="rplus">+</button></div>';
   }
   const v=String(dr.w||'');
-  return '<div class="wd" data-f="w"><span class="v'+(v?'':' ph')+'">'+(v||'peso')+'</span><span class="u">kg</span></div>'+
+  return '<div class="wd" data-f="w"><span class="v'+(v?'':' ph')+'">'+(v||'peso')+'</span><span class="u">'+(ex.side||ex.bar!=null?'kg per lato':'kg')+'</span></div>'+
     '<div class="qk">'+QK.slice().reverse().map(q=>'<button class="m" data-a="q" data-q="-'+q+'">−'+fmtW(q)+'</button>').join('')+QK.map(q=>'<button class="p" data-a="q" data-q="'+q+'">+'+fmtW(q)+'</button>').join('')+'</div>'+
     keypad('w')+
     '<div class="step"><button data-a="dminus">−</button><div class="disp">'+dispHTML(dr.d||0)+'</div><button data-a="dplus">+</button></div>';
@@ -1498,7 +1542,7 @@ function importHistory(f){
   if(!confirm('Aggiungere lo storico? '+newM+' date di misure e pesate, '+newT+' test massimali.'))return;
   f.meas.forEach(m=>{const q=db.meas.find(q=>q.date===m.date);if(q)q.v=Object.assign({},m.v,q.v);else db.meas.push({id:uid(),date:m.date,v:m.v});});
   f.tests.forEach(x=>{if(!db.tests.some(q=>q.date===x.date))db.tests.push({id:uid(),date:x.date,peso:x.peso,v:x.v});});
-  delete db.badges;delete db.wsync;delete db.barEz;ensure(db);
+  delete db.badges;delete db.wsync;delete db.barEz;delete db.sideW;ensure(db);
   if(f.person&&(!db.person.birth||!db.person.height))db.person=Object.assign({},f.person,db.person.goal?{goal:db.person.goal}:{});
   checkBadges();save();render();toast('Storico importato ✓');
 }
@@ -1520,17 +1564,20 @@ const STD={
 'seated-leg-curl':['kg','23 38 58 83 111;26 42 63 89 117;29 45 67 94 123;31 49 72 99 128;34 52 76 103 134;36 55 79 108 139;39 58 83 112 144;41 61 86 116 148;44 64 90 120 152;46 67 93 123 157;48 69 96 127 161;50 72 99 130 164;52 74 102 134 168;54 77 105 137 172;56 79 107 140 175;58 81 110 143 179;60 84 113 146 182;62 86 115 149 185;63 88 118 152 188','14 25 39 57 77;15 26 41 60 80;17 28 43 62 83;18 30 45 64 86;19 31 47 67 88;20 33 49 69 90;21 34 51 70 93;22 35 52 72 95;23 36 53 74 97;24 37 55 76 98;25 39 56 77 100;26 40 57 79 102;26 41 59 80 103;27 41 60 81 105;28 42 61 83 106;29 43 62 84 108;29 44 63 85 109'],
 'sled-leg-press':['kg','51 89 141 204 275;61 102 157 223 298;71 115 173 242 319;81 127 188 260 339;90 139 202 277 359;100 151 216 293 377;109 162 230 309 395;118 173 243 324 412;127 184 255 338 429;135 194 268 353 444;144 205 280 366 460;152 214 291 379 475;160 224 302 392 489;168 234 313 405 503;176 243 324 417 516;184 252 334 429 529;191 261 344 440 542;199 269 354 451 554;206 278 364 462 567','28 58 102 158 223;33 66 112 171 238;39 73 122 183 252;44 81 131 194 265;49 87 140 204 277;54 94 148 214 288;58 100 155 223 299;63 106 163 232 309;67 111 170 240 319;71 117 176 248 328;76 122 183 256 337;80 127 189 263 345;83 132 195 270 353;87 137 201 277 361;91 142 206 284 369;95 146 212 290 376;98 150 217 296 383'],
 'machine-calf-raise':['kg','22 50 92 146 210;26 57 101 158 223;31 63 110 168 236;35 70 118 179 249;40 76 126 189 260;44 82 134 198 271;49 88 141 207 282;53 94 148 216 292;57 99 155 224 302;61 104 162 232 311;65 110 169 240 320;69 115 175 247 329;73 120 181 255 337;77 125 187 262 345;81 129 193 269 353;84 134 198 275 360;88 138 204 282 368;91 143 209 288 375;95 147 214 294 382','11 32 64 107 159;14 36 70 114 168;16 40 75 121 176;19 43 80 128 183;21 47 84 133 190;23 50 89 139 197;25 53 93 144 203;27 56 97 149 209;30 59 101 154 215;31 62 104 158 220;33 65 108 163 225;35 67 111 167 230;37 70 115 171 234;39 72 118 174 239;41 74 121 178 243;42 77 124 182 247;44 79 126 185 251'],
+'dumbbell-curl':['kg','4 9 15 23 32;5 10 16 25 34;6 11 18 26 36;6 11 19 28 38;7 12 20 29 39;8 13 21 30 41;8 14 22 32 42;9 15 23 33 44;9 16 24 34 45;10 16 25 35 47;11 17 26 36 48;11 18 27 37 49;12 19 28 38 50;12 19 28 39 51;13 20 29 40 52;13 21 30 41 53;14 21 31 42 54;14 22 31 43 55;15 22 32 44 56','2 5 9 14 20;3 6 10 15 21;3 6 11 16 22;3 7 11 17 23;4 7 12 18 24;4 8 12 18 25;4 8 13 19 26;5 9 14 20 27;5 9 14 20 27;5 9 15 21 28;6 10 15 22 29;6 10 16 22 29;6 10 16 23 30;7 11 16 23 31;7 11 17 24 31;7 11 17 24 32;7 12 18 25 32'],
 'dumbbell-lateral-raise':['kg','2 6 11 18 26;3 6 12 19 28;3 7 13 20 29;4 8 14 22 31;4 9 15 23 32;5 9 16 24 33;5 10 16 25 34;6 10 17 26 35;6 11 18 27 37;6 12 19 28 38;7 12 19 28 39;7 13 20 29 40;8 13 21 30 40;8 14 22 31 41;8 14 22 32 42;9 15 23 32 43;9 15 23 33 44;10 16 24 34 45;10 16 25 34 46','2 4 7 11 15;2 5 8 12 16;3 5 8 12 16;3 5 8 12 17;3 6 9 13 17;3 6 9 13 18;3 6 9 14 18;4 6 10 14 19;4 6 10 14 19;4 7 10 14 19;4 7 10 15 20;4 7 11 15 20;4 7 11 15 20;5 7 11 16 20;5 8 11 16 21;5 8 11 16 21;5 8 12 16 21'],
 'hanging-leg-raise':['rip','0 6 16 29 43;0 7 17 29 43;0 7 17 29 42;0 8 17 29 41;0 8 17 29 40;0 8 17 28 39;1 9 17 28 39;1 9 17 27 38;1 9 17 27 37;2 9 17 26 36;2 9 16 25 35;2 9 16 25 34;2 8 16 24 33;2 8 15 24 32;2 8 15 23 31;2 8 14 22 31;2 8 14 22 30;2 8 14 21 29;1 7 13 21 28','0 3 12 23 35;0 4 13 24 35;0 6 13 24 35;0 6 14 24 34;0 7 14 24 33;0 7 14 23 33;0 7 14 23 32;0 7 14 22 31;1 7 14 22 30;1 7 13 21 29;1 7 13 20 28;1 7 13 20 27;1 7 12 19 26;1 7 12 19 26;1 6 11 18 25;0 6 11 17 24;0 6 11 17 23'],
 'crunches':['rip','0 22 57 101 152;0 22 56 97 145;0 22 54 94 139;1 22 53 91 133;2 22 52 88 128;2 22 50 85 123;3 22 49 82 119;3 22 48 79 114;3 21 46 77 111;3 21 45 74 107;3 20 44 72 103;3 20 43 70 100;3 19 42 68 97;3 19 41 66 94;3 18 40 64 92;3 18 39 63 89;3 18 38 61 87;3 17 37 59 84;3 17 36 58 82','0 16 52 97 149;0 16 49 91 139;0 16 47 86 131;0 16 45 81 123;0 15 43 77 116;0 14 41 73 110;0 14 39 70 105;0 13 37 67 100;0 13 36 64 95;0 12 34 61 91;0 11 33 58 87;0 11 31 56 83;0 10 30 54 80;0 10 29 52 77;0 9 28 50 74;0 9 26 48 72;0 9 25 46 69'],
 'sit-ups':['rip','5 32 69 115 167;6 30 65 108 157;6 29 62 103 148;6 28 59 97 140;5 27 56 93 133;5 25 54 88 126;5 24 52 84 121;5 23 49 81 115;4 22 47 77 110;4 21 45 74 106;4 20 44 71 102;3 19 42 68 98;3 19 40 66 94;2 18 39 64 91;2 17 37 61 88;2 16 36 59 85;1 15 35 57 82;1 15 33 55 79;0 14 32 53 77','0 19 55 100 153;0 18 51 94 142;0 17 49 88 133;0 16 46 82 124;0 16 43 78 117;0 15 41 73 110;0 14 39 70 104;0 13 37 66 99;0 12 35 63 94;0 11 33 60 90;0 11 32 57 86;0 10 30 55 82;0 10 29 52 78;0 9 27 50 75;0 9 26 48 72;0 8 25 46 70;0 8 24 44 67']
 };
 /* ---- Mappa dei muscoli: per ogni muscolo un esercizio principale e le riserve ---- */
-const STD_MUS={petto:['bench-press','chest-press'],dorso:['pull-ups','seated-cable-row'],spalle:['military-press','dumbbell-lateral-raise'],bicipiti:['ez-bar-curl','cable-bicep-curl'],tricipiti:['dips','lying-tricep-extension'],addome:['hanging-leg-raise','crunches','sit-ups'],quadricipiti:['squat','leg-extension'],femorali:['seated-leg-curl'],glutei:['squat','sled-leg-press'],polpacci:['machine-calf-raise']};
-const STD_NAMES=[[/french/,'lying-tricep-extension'],[/leg curl/,'seated-leg-curl'],[/leg ext/,'leg-extension'],[/curl.*\bez\b|\bez\b.*curl/,'ez-bar-curl'],[/curl.*cavo|cavo.*curl/,'cable-bicep-curl'],[/gambe.*parall|parall.*gambe|alzat\w* (di |delle )?gambe|leg raise/,'hanging-leg-raise'],[/^(?!.*hack).*(pressa|leg press)/,'sled-leg-press'],[/^squat( (con )?bilanciere)?$/,'squat'],[/^panca( piana)?( (con )?bilanciere)?$/,'bench-press'],[/chest press/,'chest-press'],[/trazion/,'pull-ups'],[/\bdips?\b/,'dips'],[/military/,'military-press'],[/alzate laterali/,'dumbbell-lateral-raise'],[/pulley|low row/,'seated-cable-row'],[/polpacc|calf/,'machine-calf-raise'],[/crunch/,'crunches'],[/sit ?up/,'sit-ups']];
+const STD_MUS={petto:['bench-press','chest-press'],dorso:['pull-ups','seated-cable-row'],spalle:['military-press','dumbbell-lateral-raise'],bicipiti:['dumbbell-curl','ez-bar-curl','cable-bicep-curl'],tricipiti:['lying-tricep-extension','dips'],addome:['hanging-leg-raise','crunches','sit-ups'],quadricipiti:['leg-extension','squat'],femorali:['seated-leg-curl'],glutei:['squat','sled-leg-press'],polpacci:['machine-calf-raise']};
+const STD_NAMES=[[/african curl/,'dumbbell-curl'],[/french/,'lying-tricep-extension'],[/leg curl/,'seated-leg-curl'],[/leg ext/,'leg-extension'],[/curl.*\bez\b|\bez\b.*curl/,'ez-bar-curl'],[/curl.*cavo|cavo.*curl/,'cable-bicep-curl'],[/gambe.*parall|parall.*gambe|alzat\w* (di |delle )?gambe|leg raise/,'hanging-leg-raise'],[/^(?!.*hack).*(pressa|leg press)/,'sled-leg-press'],[/^squat( (con )?bilanciere)?$/,'squat'],[/^panca( piana)?( (con )?bilanciere)?$/,'bench-press'],[/chest press/,'chest-press'],[/trazion/,'pull-ups'],[/\bdips?\b/,'dips'],[/military/,'military-press'],[/alzate laterali/,'dumbbell-lateral-raise'],[/pulley|low row/,'seated-cable-row'],[/polpacc|calf/,'machine-calf-raise'],[/crunch/,'crunches'],[/sit ?up/,'sit-ups']];
 const STD_LV=['Sotto principiante','Principiante','Novizio','Intermedio','Avanzato','Élite'];
 // un colore per livello (il primo è «sotto principiante»)
 const STD_COL=['#fbe3e1','#f5b0ac','#ee706a','#e22b25','#ab0d12','#66040e'];
+// tabelle dove il numero è il peso di un solo manubrio
+const PER_DB=['dumbbell-curl','dumbbell-lateral-raise'];
 const sexNow=()=>db.person.sex==='f'?'f':'m';
 // riga della tabella per il peso, a metà strada se il peso sta fra due righe
 function stdRow(key,bw){
@@ -1547,7 +1594,7 @@ function stdScore(val,row){
 }
 function muscleData(){
   const bw=weightAt(today()),best={},out={};
-  const add=(name,load,reps,bodyweight,when,bar)=>{
+  const add=(name,load,reps,bodyweight,when,bar,side)=>{
     const n=name.toLowerCase().trim(),m=STD_NAMES.find(l=>l[0].test(n));if(!m)return;
     const key=m[1],rip=STD[key][0]==='rip';
     if(rip&&!load)bodyweight=true; // a corpo libero anche se l'esercizio è di tipo normale
@@ -1558,8 +1605,8 @@ function muscleData(){
       if(!load)return;
       // chi segna i dischi di un lato: il carico vero è il doppio più la sbarra
       if(bar!=null)load=load*2+bar;
-      else if(/singol|unilat/.test(n))load*=2; // la tabella è per due gambe o due braccia
-      val=load*(1+(reps>1?reps:0)/30);txt=fmtW(load)+' kg'+(reps?' × '+reps:'');
+      else if(!PER_DB.includes(key)&&(side||/singol|unilat/.test(n)))load*=2; // la tabella è per due gambe o due braccia
+      val=load*(1+(reps>1?reps:0)/30);txt=fmtW(load)+' kg'+(PER_DB.includes(key)?' per manubrio':'')+(reps?' × '+reps:'');
     }
     if(!best[key]||val>best[key].val)best[key]={val,name,txt,when,reps:bodyweight?0:reps};
   };
@@ -1569,7 +1616,7 @@ function muscleData(){
     d.exercises.forEach(ex=>Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex))).forEach((c,i)=>{
       if(!c||c.sk)return;
       if(ex.type==='c')add(ex.name,0,c.r,true,s.start);
-      else add(ex.name,c.w,Math.max(1,(parseInt(target(ex,i),10)||1)+(c.d||0)),false,s.start,ex.bar);
+      else add(ex.name,c.w,Math.max(1,(parseInt(target(ex,i),10)||1)+(c.d||0)),false,s.start,ex.bar,ex.side);
     }));
   });
   // dei massimali conta l'ultimo test di ogni esercizio
@@ -1645,7 +1692,7 @@ function renderMuscleTable(){
   let h='<h2 class="trh">Analisi muscoli</h2>';
   if(ex.length){
     h+='<div class="row">'+[['a','Barre'],['b','Tabella']].map(v=>'<button class="'+(view===v[0]?'primary':'')+'" data-a="lvview" data-v="'+v[0]+'">'+v[1]+'</button>').join('')+'</div>';
-    const head=x=>'<div class="lvhead"><b>'+esc(x.name)+'</b><small>'+x.mus.join(', ')+' · '+x.txt+'</small></div>';
+    const head=x=>'<div class="lvhead"><b>'+x.mus.join(', ')+'</b><small>'+esc(x.name)+' · '+x.txt+'</small></div>';
     const next=x=>'<div class="lvnext">'+(x.next||'Livello massimo')+'</div>';
     if(view==='a')h+=ex.map(x=>{
       const rip=STD[x.key][0]==='rip',pos=Math.min(100,x.score*20),max=rip?x.val+' rip':fmtW(Math.round(x.val*2)/2)+' kg';
@@ -1657,7 +1704,7 @@ function renderMuscleTable(){
       // due righe sotto e due sopra, con gli stessi pesi e numeri della tabella
       const c=clamp(Math.round(bw/5)*5,lo,hi),rows=[c-10,c-5,c,c+5,c+10].filter(w=>w>=lo&&w<=hi);
       const mine=Math.floor(stdScore(x.val,stdRow(x.key,c)));
-      h+='<div class="lvchips">'+ex.map(e=>'<button class="'+(e===x?'primary':'')+'" data-a="lvex" data-k="'+e.key+'">'+esc(e.name)+'</button>').join('')+'</div>'+
+      h+='<div class="lvchips">'+ex.map(e=>'<button class="'+(e===x?'primary':'')+'" data-a="lvex" data-k="'+e.key+'">'+e.mus.join(', ')+'</button>').join('')+'</div>'+
         '<div class="card">'+head(x)+'<table class="lvtab"><tr><th>Peso</th>'+LV_SHORT.map((n,i)=>'<th><i style="background:'+STD_COL[i+1]+'"></i>'+n+'</th>').join('')+'</tr>'+
         rows.map(w=>'<tr'+(w===c?' class="me"':'')+'><th>'+w+' kg</th>'+stdRow(x.key,w).map((v,i)=>'<td'+(w===c&&mine===i+1?' class="here"':'')+'>'+Math.round(v)+'</td>').join('')+'</tr>').join('')+'</table>'+next(x)+'</div>'+
         '<p class="muted">La riga evidenziata è quella della tabella più vicina al tuo peso. Il contorno dorato segna il livello che hai già raggiunto: il tuo massimale è almeno quel numero, ma non ancora quello dopo.'+(STD[x.key][0]==='rip'?' I numeri sono ripetizioni.':' I numeri sono kg.')+'</p>';
@@ -2281,7 +2328,7 @@ function renderDayView(){
   return h;
 }
 function renderPlanList(){
-  let h='<h1>Schede</h1><button data-a="pback">‹ Torna alla scheda</button>';
+  let h='<h1>Schede</h1>';
   db.plans.forEach(p=>{
     const n=finishedOf(p.id).filter(x=>!x.skipped).length;
     h+='<div class="card"><b>'+esc(p.name)+'</b>'+(p.id===db.activePlanId?'<span class="badge">attiva</span>':'')+'<div class="muted">'+p.days.length+' giorni · '+n+' allenamenti fatti</div><div class="row"><button data-a="popen" data-p="'+p.id+'">Apri</button>'+(p.id===db.activePlanId?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Attiva</button>')+'</div></div>';
@@ -2334,6 +2381,7 @@ function renderModal(){
       '<label>Tipo</label><select data-ch="xtype"><option value="n"'+(x.type==='n'?' selected':'')+'>Normale (peso, serie × rip)</option><option value="c"'+(x.type==='c'?' selected':'')+'>Corpo libero (massimo possibile)</option><option value="v"'+(x.type==='v'?' selected':'')+'>Ripetizioni diverse per serie</option></select>'+
       (x.type==='v'?'<label>Ripetizioni per serie (es. 10-8-8-6)</label><input data-in="x:list" value="'+esc(x.list)+'">':'<label>Numero di serie</label><input data-in="x:sets" inputmode="numeric" value="'+esc(x.sets)+'">')+
       (x.type==='n'?'<label>Ripetizioni</label><input data-in="x:reps" inputmode="numeric" value="'+esc(x.reps)+'">':'')+
+      (x.type!=='c'?'<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ch="xside" style="width:auto"'+(x.side?' checked':'')+'> Scrivo il peso di un solo lato</label>':'')+
       (x.type==='n'?'<label>Peso della sbarra (kg): solo se segni i dischi di un lato</label><input data-in="x:bar" inputmode="decimal" value="'+esc(x.bar||'')+'">':'')+
       '<label>Recupero (minuti:secondi, es. 1:30 — un numero solo = minuti)</label><input data-in="x:rest" value="'+esc(x.auto?fmtRest(suggestRest(x)):x.rest)+'"><button class="big" data-a="userest">Usa il consigliato: <span id="resttip">'+fmtRest(suggestRest(x))+'</span></button>'+
       '<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="savex">Salva</button></div>';
@@ -2391,7 +2439,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.reorder=false;ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='plan';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.reorder=false;ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='list';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'hday':{ui.hday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gotoex':{const s=curSession();s.cur=+t.i;save();render();window.scrollTo(0,0);break;}
@@ -2475,6 +2523,7 @@ function act(a,t){
   case 'gtab':ui.gtab=t.t;ui.reorder=false;ui.anim=true;render();break;
   case 'ghide':setHidden(t.k,true);break;
   case 'gshow':setHidden(t.k,false);break;
+  case 'gedit':ui.reorder=true;render();window.scrollTo(0,0);break;
   case 'gdone':ui.reorder=false;ui.anim=true;render();window.scrollTo(0,0);break;
   case 'calyear':ui.cy=(ui.cy||+today().slice(0,4))+ +t.d;ui.cd=null;ui.calStill=false;renderApp();break;
   case 'calday':ui.cd=ui.cd===t.d?null:t.d;ui.calStill=true;renderApp();break;
@@ -2515,7 +2564,7 @@ function act(a,t){
   case 'exdel':{const d=findDay(plan(ui.pid),t.d);const e=d.exercises.find(x=>x.id===t.e);if(!confirm('Eliminare «'+e.name+'»?'))break;d.exercises=d.exercises.filter(x=>x!==e);save();render();break;}
   case 'exadd':ui.xd={name:'',type:'n',sets:'3',reps:'10',list:'',rest:'1:30',auto:true};ui.modal={t:'ex',dayId:t.d,exId:null};render();break;
   case 'exedit':{const e=findDay(plan(ui.pid),t.d).exercises.find(x=>x.id===t.e);
-    ui.xd={name:e.name,type:e.type,sets:String(e.sets),reps:String(e.reps||''),list:(e.list||[]).join('-'),rest:fmtRest(e.rest),bar:e.bar!=null?fmtW(e.bar):''};ui.modal={t:'ex',dayId:t.d,exId:e.id};render();break;}
+    ui.xd={name:e.name,type:e.type,sets:String(e.sets),reps:String(e.reps||''),list:(e.list||[]).join('-'),rest:fmtRest(e.rest),bar:e.bar!=null?fmtW(e.bar):'',side:!!e.side};ui.modal={t:'ex',dayId:t.d,exId:e.id};render();break;}
   case 'savex':{
     const x=ui.xd;if(x.auto)x.rest=fmtRest(suggestRest(x));
     const name=x.name.trim(),rest=parseRest(x.rest);
@@ -2525,6 +2574,7 @@ function act(a,t){
     else{const n=parseInt(x.sets,10);if(isNaN(n)||n<1||n>20){toast('Numero di serie non valido');break;}e.sets=n;}
     if(x.type==='n'){const r=parseInt(x.reps,10);if(isNaN(r)||r<1){toast('Ripetizioni non valide');break;}e.reps=r;}
     if(String(x.bar||'').trim()){const b=parseW(x.bar);if(b==null||b<0){toast('Peso della sbarra non valido');break;}e.bar=b;}
+    if(x.type!=='c'&&x.side)e.side=true;
     const d=findDay(plan(ui.pid),ui.modal.dayId);
     if(ui.modal.exId){const old=d.exercises.findIndex(q=>q.id===ui.modal.exId);e.id=ui.modal.exId;d.exercises[old]=e;}else{e.id=uid();d.exercises.push(e);}
     ui.modal=null;save();render();break;}
@@ -2625,6 +2675,7 @@ document.addEventListener('change',e=>{
   else if(k==='teunit')ui.te.unit=v;
   else if(k==='mjump')mdGo(+v);
   else if(k==='xtype'){ui.xd.type=v;renderModal();}
+  else if(k==='xside')ui.xd.side=e.target.checked;
   else if(k==='mskip'){ui.mdraft.sk=e.target.checked;renderModal();}
 });
 // i tasti + e − non tolgono il fuoco dal campo del peso: la tastiera non si chiude
