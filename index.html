@@ -300,6 +300,9 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .tophead{display:flex;align-items:center;justify-content:space-between;gap:8px}.tophead h1{margin:6px 0 12px;text-align:left}.tophead button{flex:0 0 auto}
 .pcard .tap{cursor:pointer}.pcard.inuse{border:2px solid var(--ac)}
 .legdots{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mu);margin:-2px 0 6px}.legdots i{font-style:normal;color:var(--ac);font-weight:700}.legdots i.ast{color:var(--wa)}
+#fx .rays{width:auto;height:auto;inset:0;left:0;top:0;background:radial-gradient(circle at 50% 42%,var(--mc) 0,var(--md,#000) 38%,#000 82%);opacity:.6;-webkit-mask:none;mask:none;animation:none}
+.medalwin{position:relative;isolation:isolate;background:none}.medalwin::before{content:'';position:absolute;inset:-16px -16px 0;z-index:-1;border-radius:24px;background:radial-gradient(circle at 50% 30%,var(--mc,#ffd24a) 0,var(--md,#a87400) 36%,transparent 78%);opacity:.55}.medalwin h2{color:var(--mc,var(--wa))}
+.goalbox u em{background:var(--mc)!important}
 h2.gcat{font-size:24px;margin:18px 0 4px}.medalwin .mwhat{color:#fff;margin:2px 0}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none;-webkit-touch-callout:none}
 </style>
@@ -313,7 +316,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=84; // da aumentare insieme a CACHE in sw.js
+const VER=85; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -884,7 +887,7 @@ function celebrate(name,g,up){
   const old=$('#fx');if(old)old.remove();
   const f=document.createElement('div');f.id='fx';
   const std=g&&g.std,i=std?Math.max(0,g.tier-1):0;
-  f.style.setProperty('--mc',std&&g.tier?MED[i][1]:'#ffd75e');
+  f.style.setProperty('--mc',std&&g.tier?MED[i][1]:'#ffd75e');f.style.setProperty('--md',std&&g.tier?MED[i][2]:'#a87400');
   f.innerHTML='<div class="rays"></div><h2>'+(up?'Nuova medaglia':'Nuovo record')+'</h2><div class="spin">'+(std?medalArt(MEDAL_STYLE,i,240,!g.tier):I.trophy)+'</div>'+
     (std&&g.tier?'<h1>'+MED[i][0]+'</h1>':'')+'<p>'+esc(name)+'</p>'+(g&&g.next!=null?'<p class="muted">'+esc(g.miss)+'<br>'+esc(g.sub)+'</p>':'')+'<small>Tocca per continuare</small>';
   const t0=Date.now();
@@ -1837,7 +1840,7 @@ const MED=[['Bronzo','#e09a5a','#7a4513'],['Argento','#e4e9ef','#7d858f'],['Oro'
 const MEDNAMES=['Nastro','Esagono','Scudo','Alloro','Gemma','Coppa','Corona','Raggi','Disco ghisa','Kettlebell','Fiamma','Fulmine','Ali','Numeri romani','Gradi','Montagna','Anello','Cristalli','Orbita','Pixel'];
 // medaglie 3D: immagini pre-renderizzate (cartella medaglie/), la grande ondeggia e cade dall'alto
 function medalArt(st,i,s,off){
-  return '<img class="medal'+(s>=100&&!off?' mbig':'')+'" src="medaglie/m'+i+'.webp" width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'">';
+  return '<img class="medal'+(s>=100&&!off?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+'.webp" width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'">';
 }
 /* ---- Obiettivi: medaglie ---- */
 // lo stile scelto fra i venti disegni di medalArt
@@ -1902,7 +1905,8 @@ function bestLift(name,unit){
   });
   return best;
 }
-const gMedal=(g,size)=>medalArt(MEDAL_STYLE,Math.max(0,g.tier-1),size,!g.tier);
+const artOf=g=>g&&g.g==='forza'?'c':MEDAL_STYLE;
+const gMedal=(g,size)=>medalArt(artOf(g),Math.max(0,g.tier-1),size,!g.tier);
 const gLevel=g=>g.tier?MED[g.tier-1][0]:'Nessuna medaglia';
 // la prossima medaglia: nome, soglia, quanto manca e a che punto è la barra
 function gNext(g){
@@ -1944,7 +1948,7 @@ function renderBadges(){
 function renderGoal(g){
   const single=g.th.length===1,u=g.unit;
   let h='<button data-a="glist">‹ Obiettivi</button><h1>'+esc(g.name)+'</h1><div class="gbig">'+gMedal(g,130)+'<b>'+gLevel(g)+'</b><small>'+(g.val==null?'nessun dato':gNum(g.val,u))+(g.sub?' · '+esc(g.sub):'')+'</small></div>';
-  const row=(tier,off,text)=>'<div class="card grow2">'+medalArt(MEDAL_STYLE,tier,46,off)+'<span><b>'+MED[tier][0]+'</b><small>'+text+'</small></span></div>';
+  const row=(tier,off,text)=>'<div class="card grow2">'+medalArt(artOf(g),tier,46,off)+'<span><b>'+MED[tier][0]+'</b><small>'+text+'</small></span></div>';
   if(single)h+=row(2,!g.tier,g.tier?'Raggiunto: '+gNum(g.th[0],u):'Da fare: '+gNum(g.th[0],u)+', mancano '+gNum(g.th[0]-g.val,u));
   else{
     if(g.tier)h+='<h3>Come ci sei arrivato</h3>';
@@ -2012,10 +2016,11 @@ function checkBadges(records,kinds){
 function medalModal(m){
   const x=m.news[0],rest=m.news.slice(1);
   const kind=y=>y.g==='forza'?'Coppa':'Medaglia',why=y=>({forza:'massimale ',mus:'livello del muscolo: ',corpo:'',cost:'',mine:'obiettivo: '}[y.g]||'')+y.val+(y.th&&y.g!=='mine'?' · superata la soglia di '+y.th:'');
-  return '<div class="medalwin"><h2>'+(x?'NUOV'+(x.g==='forza'?'A COPPA':'A MEDAGLIA'):'NUOVO RECORD!')+'</h2>'+
-    (x?'<div class="spin">'+medalArt(MEDAL_STYLE,x.tier-1,200)+'</div><h1>'+(kind(x)+' '+MED[x.tier-1][0]).toUpperCase()+'</h1><h2 class="mwhat">'+esc(x.name)+'</h2><p>'+esc(why(x))+'</p>':'<div class="spin">'+I.trophy+'</div>')+
+  const tc=x?MED[x.tier-1]:MED[2];
+  return '<div class="medalwin" style="--mc:'+tc[1]+';--md:'+tc[2]+'"><h2>'+(x?'NUOV'+(x.g==='forza'?'A COPPA':'A MEDAGLIA'):'NUOVO RECORD!')+'</h2>'+
+    (x?'<div class="spin">'+medalArt(artOf(x),x.tier-1,200)+'</div><h1>'+(kind(x)+' '+MED[x.tier-1][0]).toUpperCase()+'</h1><h2 class="mwhat">'+esc(x.name)+'</h2><p>'+esc(why(x))+'</p>':'<div class="spin">'+I.trophy+'</div>')+
     m.records.map(r=>'<p class="ok">Record: '+esc(r)+'</p>').join('')+
-    rest.map(y=>'<div class="mline">'+medalArt(MEDAL_STYLE,y.tier-1,34)+'<span><b>'+esc(y.name)+'</b> · '+kind(y)+' '+MED[y.tier-1][0]+'<br><small>'+esc(why(y))+'</small></span></div>').join('')+
+    rest.map(y=>'<div class="mline">'+medalArt(artOf(y),y.tier-1,34)+'<span><b>'+esc(y.name)+'</b> · '+kind(y)+' '+MED[y.tier-1][0]+'<br><small>'+esc(why(y))+'</small></span></div>').join('')+
     '<button class="big primary" data-a="closemodal">Grande!</button></div>';
 }
 // obiettivo di un esercizio della scheda: le medaglie se è riconosciuto, altrimenti il proprio record
@@ -2070,7 +2075,7 @@ function homeGoal(day){
 }
 // la medaglia più vicina fra gli esercizi del giorno, per la schermata Allenati
 const GMUS={'bench-press':['petto'],'squat':['quadricipiti','glutei'],'military-press':['spalle'],'pull-ups':['dorso']};
-const gLine=(g,n,size)=>'<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+medalArt(MEDAL_STYLE,n.tier,size,true)+'<span><b>'+esc(g.name)+': ti mancano '+gNum(n.miss,g.unit)+'</b><small>per la medaglia '+MED[n.tier][0]+'</small></span><i>›</i></button>';
+const gLine=(g,n,size)=>'<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+medalArt(artOf(g),n.tier,size,true)+'<span><b>'+esc(g.name)+': ti mancano '+gNum(n.miss,g.unit)+'</b><small>per la medaglia '+MED[n.tier][0]+'</small></span><i>›</i></button>';
 function gNear(list){return list.filter(g=>g.val!=null).map(g=>({g,n:gNext(g)})).filter(x=>x.n).sort((a,b)=>b.n.pct-a.n.pct);}
 function medalAfter(day){
   const work={};day.exercises.forEach(e=>exMus(e).forEach(m=>work[m]=true));
@@ -2082,8 +2087,8 @@ function medalReport(st){
   const list=goalList(),got=[];
   list.forEach(g=>(g.dates||[]).forEach((d,i)=>{if(d&&(!st.from||d.d>st.from)&&d.d<=st.to)got.push({g,i,d:d.d});}));
   const near=gNear(list).slice(0,3);
-  return '<h3>Medaglie del periodo</h3>'+(got.length?got.map(x=>'<div class="mline">'+medalArt(MEDAL_STYLE,x.i,34)+'<span>'+esc(x.g.name)+' · '+MED[x.i][0]+' · '+dmy(x.d)+'</span></div>').join(''):'<p class="muted">Nessuna medaglia nuova.</p>')+
-    (near.length?'<h3>Ancora da prendere</h3>'+near.map(x=>'<div class="mline">'+medalArt(MEDAL_STYLE,x.n.tier,34,true)+'<span>'+esc(x.g.name)+': mancano '+gNum(x.n.miss,x.g.unit)+' per '+MED[x.n.tier][0]+'</span></div>').join(''):'');
+  return '<h3>Medaglie del periodo</h3>'+(got.length?got.map(x=>'<div class="mline">'+medalArt(artOf(x.g),x.i,34)+'<span>'+esc(x.g.name)+' · '+MED[x.i][0]+' · '+dmy(x.d)+'</span></div>').join(''):'<p class="muted">Nessuna medaglia nuova.</p>')+
+    (near.length?'<h3>Ancora da prendere</h3>'+near.map(x=>'<div class="mline">'+medalArt(artOf(x.g),x.n.tier,34,true)+'<span>'+esc(x.g.name)+': mancano '+gNum(x.n.miss,x.g.unit)+' per '+MED[x.n.tier][0]+'</span></div>').join(''):'');
 }
 // massimali del test appena salvato che superano tutti quelli di prima
 function testRecords(t){
