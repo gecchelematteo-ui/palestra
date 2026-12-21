@@ -317,7 +317,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=90; // da aumentare insieme a CACHE in sw.js
+const VER=91; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1841,9 +1841,10 @@ const MED=[['Bronzo','#e09a5a','#7a4513'],['Argento','#e4e9ef','#7d858f'],['Oro'
 const MEDNAMES=['Nastro','Esagono','Scudo','Alloro','Gemma','Coppa','Corona','Raggi','Disco ghisa','Kettlebell','Fiamma','Fulmine','Ali','Numeri romani','Gradi','Montagna','Anello','Cristalli','Orbita','Pixel'];
 // medaglie 3D: immagini pre-renderizzate (cartella medaglie/), la grande ondeggia e cade dall'alto
 function medalArt(st,i,s,off){
-  // in grande: animazione 3D già disegnata (entra girando su se stessa), poi resta ferma sull'ultimo fotogramma
+  // in grande: animazione 3D già disegnata (entra girando su se stessa), poi resta ferma sull'ultimo fotogramma;
+  // platino e antimateria poi continuano in giro (orbite, pulsazione e lampi)
   const big=s>=100&&!off;
-  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+(big?'b':'')+'.webp"'+(big?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'">';
+  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+(big?'b':'')+'.webp"'+(big?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(big&&st==='c'&&i>=4?' onload="if(!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/c'+i+'l.webp\'},2400)}"':'')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'">';
 }
 /* ---- Obiettivi: medaglie ---- */
 // lo stile scelto fra i venti disegni di medalArt
