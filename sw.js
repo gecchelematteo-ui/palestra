@@ -1,4 +1,4 @@
-const CACHE = 'palestra-v85';
+const CACHE = 'palestra-v86';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './medaglie/m0.webp', './medaglie/m1.webp', './medaglie/m2.webp', './medaglie/m3.webp', './medaglie/m4.webp', './medaglie/m5.webp', './medaglie/c0.webp', './medaglie/c1.webp', './medaglie/c2.webp', './medaglie/c3.webp', './medaglie/c4.webp', './medaglie/c5.webp'];
 
 self.addEventListener('install', e => {

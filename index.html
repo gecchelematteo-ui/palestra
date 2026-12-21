@@ -91,7 +91,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .lvchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.lvchips button{font-size:13px;padding:8px 12px}
 .lvtab{width:100%;border-collapse:collapse;margin-top:8px}.lvtab th,.lvtab td{padding:9px 1px;text-align:center;font-size:13px}.lvtab tr+tr{border-top:1px solid var(--bd)}.lvtab tr:first-child th{font-size:10px}.lvtab th i{display:block;height:5px;border-radius:3px;margin-bottom:4px}.lvtab tr.me{background:#3a3a40}.lvtab td.here{outline:2px solid var(--wa);outline-offset:-2px;font-weight:700}
 .trwrap .only,.trwrap.solo .chart:not(.only){display:none}.trwrap.solo .only{display:block}.trwrap.solo .calleg.only{display:flex}.trwrap.solo .bl{display:none}.trsw{width:100%;margin:6px 0;font-size:13px}.trsw span+span,.solo .trsw span{display:none}.solo .trsw span+span{display:inline}
-.medal{display:block;object-fit:contain}.mbig{animation:mdrop .9s cubic-bezier(.3,.7,.4,1) both,mfloat 4s ease-in-out .9s infinite}@keyframes mdrop{0%{transform:translateY(-140%) rotate(-6deg);opacity:0}60%{opacity:1}75%{transform:translateY(4%)}100%{transform:none}}@keyframes mfloat{50%{transform:translateY(-3%) rotate(1.5deg)}}
+.medal{display:block;object-fit:contain}.mbig{animation:mfloat 4s ease-in-out 2.4s infinite}@keyframes mdrop{0%{transform:translateY(-140%) rotate(-6deg);opacity:0}60%{opacity:1}75%{transform:translateY(4%)}100%{transform:none}}@keyframes mfloat{50%{transform:translateY(-3%) rotate(1.5deg)}}
 .glrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;padding:12px;margin:8px 0}.glrow>span{flex:1;min-width:0}.glrow b{font-size:15px}.glrow small{font-size:12px;color:var(--mu)}.glrow span>small:last-child{display:block}.glrow u{display:block;height:9px;border-radius:5px;background:var(--bg);overflow:hidden;margin:5px 0}.glrow u em{display:block;height:100%}.glrow i{font-style:normal;color:var(--mu);font-size:22px}.medal{flex:0 0 auto}
 .ghard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0}.ghard span{flex:1}.ghard b{display:block}.ghard small{font-size:12px;color:var(--mu)}.ghard i{flex:0 0 46px;height:26px;border-radius:13px;background:#55555d;position:relative}.ghard i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}.ghard.on i{background:var(--ac)}.ghard.on i:after{left:23px}
 .grow2{display:flex;align-items:center;gap:12px}.grow2 span{flex:1}.grow2 b{display:block}.grow2 small{color:var(--mu);font-size:12px}
@@ -300,6 +300,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .tophead{display:flex;align-items:center;justify-content:space-between;gap:8px}.tophead h1{margin:6px 0 12px;text-align:left}.tophead button{flex:0 0 auto}
 .pcard .tap{cursor:pointer}.pcard.inuse{border:2px solid var(--ac)}
 .legdots{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mu);margin:-2px 0 6px}.legdots i{font-style:normal;color:var(--ac);font-weight:700}.legdots i.ast{color:var(--wa)}
+#fx .spin,.medalwin .spin{animation:none}
 #fx .rays{width:auto;height:auto;inset:0;left:0;top:0;background:radial-gradient(circle at 50% 42%,var(--mc) 0,var(--md,#000) 38%,#000 82%);opacity:.6;-webkit-mask:none;mask:none;animation:none}
 .medalwin{position:relative;isolation:isolate;background:none}.medalwin::before{content:'';position:absolute;inset:-16px -16px 0;z-index:-1;border-radius:24px;background:radial-gradient(circle at 50% 30%,var(--mc,#ffd24a) 0,var(--md,#a87400) 36%,transparent 78%);opacity:.55}.medalwin h2{color:var(--mc,var(--wa))}
 .goalbox u em{background:var(--mc)!important}
@@ -316,7 +317,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=85; // da aumentare insieme a CACHE in sw.js
+const VER=86; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1840,7 +1841,9 @@ const MED=[['Bronzo','#e09a5a','#7a4513'],['Argento','#e4e9ef','#7d858f'],['Oro'
 const MEDNAMES=['Nastro','Esagono','Scudo','Alloro','Gemma','Coppa','Corona','Raggi','Disco ghisa','Kettlebell','Fiamma','Fulmine','Ali','Numeri romani','Gradi','Montagna','Anello','Cristalli','Orbita','Pixel'];
 // medaglie 3D: immagini pre-renderizzate (cartella medaglie/), la grande ondeggia e cade dall'alto
 function medalArt(st,i,s,off){
-  return '<img class="medal'+(s>=100&&!off?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+'.webp" width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'">';
+  // in grande: animazione 3D già disegnata (entra girando su se stessa), poi resta ferma sull'ultimo fotogramma
+  const big=s>=100&&!off;
+  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+(big?'b':'')+'.webp"'+(big?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'">';
 }
 /* ---- Obiettivi: medaglie ---- */
 // lo stile scelto fra i venti disegni di medalArt
