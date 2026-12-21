@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova animazioni 120 fps</title>
+<style>body{margin:0;background:#16161a;color:#eee;font:16px -apple-system,system-ui,sans-serif;text-align:center}
+canvas{width:320px;height:320px;margin:16px auto;display:block;background:radial-gradient(#2a2a33,#16161a 70%)}
+button{font:inherit;padding:10px 14px;margin:4px;border-radius:10px;border:0;background:#33333d;color:#fff}p{margin:8px 16px;color:#aaa}</style></head>
+<body><h3>Prova animazioni a 120 fps</h3>
+<canvas id="c" width="320" height="320"></canvas>
+<div><button data-a="c2b">Coppa oro: entrata</button><button data-a="c2b,c4l">Entrata + giro platino</button><button data-a="c4l">Solo giro platino</button></div>
+<p id="info">Tocca un bottone.</p>
+<script>
+// Lettore dei file .anm: 'ANM1', fps, numero, larghezza, altezza (uint16), lunghezze (uint32), poi i fotogrammi webp
+const ANM={};
+async function loadAnm(url){if(ANM[url])return ANM[url];const buf=await (await fetch(url)).arrayBuffer(),v=new DataView(buf);
+  if(String.fromCharCode(...new Uint8Array(buf,0,4))!=='ANM1')throw new Error('file non valido');
+  const fps=v.getUint16(4,true),n=v.getUint16(6,true);let off=12+4*n;const fr=[];
+  for(let i=0;i<n;i++){const l=v.getUint32(12+4*i,true);fr.push(new Blob([new Uint8Array(buf,off,l)],{type:'image/webp'}));off+=l;}
+  return ANM[url]={fps,fr};}
+// suona un'entrata (una volta) e poi un giro (ripetuto); decodifica pochi fotogrammi in anticipo per non riempire la memoria
+function playAnm(cv,intro,loop,onStat){const g=cv.getContext('2d'),AHEAD=20,cache=new Map();let t0=0,raf=0,stop=false,drawn=0,skipped=0,last=-1;
+  const NI=intro?intro.fr.length:0,frame=i=>i<NI?intro.fr[i]:loop?loop.fr[(i-NI)%loop.fr.length]:intro.fr[NI-1];
+  const want=i=>{if(!cache.has(i))cache.set(i,createImageBitmap(frame(i)).then(b=>{cache.set(i,b);return b;}));};
+  const tick=now=>{if(stop)return;if(!t0)t0=now;let i=Math.floor((now-t0)*120/1000);if(!loop&&i>=NI)i=NI-1;
+    for(let j=i;j<i+AHEAD;j++)want(j);
+    for(const [k,b] of cache)if(k<i){if(b.close)b.close();cache.delete(k);}
+    const b=cache.get(i);if(b&&!(b instanceof Promise)){if(i!==last){g.clearRect(0,0,cv.width,cv.height);g.drawImage(b,0,0);drawn++;if(last>=0&&i>last+1)skipped+=i-last-1;last=i;}}
+    if(onStat)onStat(drawn,skipped);if(loop||i<NI-1)raf=requestAnimationFrame(tick);};
+  raf=requestAnimationFrame(tick);return()=>{stop=true;cancelAnimationFrame(raf);};}
+let stopIt=null;const info=document.getElementById('info'),cv=document.getElementById('c');
+document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(stopIt)stopIt();info.textContent='Carico…';
+  const [a,l]=b.dataset.a.split(',');try{const intro=a.endsWith('l')?null:await loadAnm('anim/'+a+'.anm'),loop=(l||a).endsWith('l')?await loadAnm('anim/'+(l||a)+'.anm'):null;
+  const s0=performance.now();stopIt=playAnm(cv,intro,loop,(d,s)=>{const sec=(performance.now()-s0)/1000;info.textContent='Fotogrammi mostrati: '+d+' · saltati: '+s+' · '+Math.round(d/Math.max(sec,.01))+' al secondo';});}
+  catch(e){info.textContent='Errore: '+e.message;}});
+</script></body></html>
