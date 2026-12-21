@@ -317,7 +317,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=92; // da aumentare insieme a CACHE in sw.js
+const VER=93; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1844,7 +1844,79 @@ function medalArt(st,i,s,off){
   // in grande: animazione 3D già disegnata (entra girando su se stessa), poi resta ferma sull'ultimo fotogramma;
   // platino e antimateria poi continuano in giro (orbite, pulsazione e lampi)
   const big=s>=100&&!off;
-  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+(big?'b':'')+'.webp"'+(big?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(big&&i>=4?' onload="if(!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+(st==='c'?'c':'m')+i+'l.webp\'},2400)}"':'')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'">';
+  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+(big?'b':'')+'.webp"'+(big?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(big&&i>=4?' onload="if(!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+(st==='c'?'c':'m')+i+'l.webp\'},2400)}"':'')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'"'+(big?' data-anm="'+(st==='c'?'c':'m')+i+'"':'')+'>';
+}
+/* ---- animazioni 3D a 120 fps (cartella anim/) ----
+   Stanno in una cache a parte, che gli aggiornamenti non cancellano. anim/elenco.json dà l'impronta di ogni file:
+   se un'animazione cambia, si riscarica una volta e la copia vecchia si cancella. */
+const ACACHE='palestra-anim',ANM={};let AELENCO=null;
+async function animList(){
+  if(AELENCO)return AELENCO;if(!('caches' in window))return null;
+  const c=await caches.open(ACACHE);
+  try{const r=await fetch('anim/elenco.json',{cache:'no-cache'});if(!r.ok)throw 0;await c.put('anim/elenco.json',r.clone());AELENCO=await r.json();}
+  catch(e){const r=await c.match('anim/elenco.json');AELENCO=r?await r.json():null;}  // senza rete: l'elenco salvato
+  return AELENCO;
+}
+// la risposta salvata dell'animazione n (es. 'c2b'); con load la scarica se manca. Nulla se non c'è o manca la rete
+async function animGet(n,load){
+  const L=await animList();if(!L||!L[n])return null;
+  const c=await caches.open(ACACHE),url='anim/'+n+'.anm?h='+L[n];
+  let r=await c.match(url);if(r||!load)return r||null;
+  try{r=await fetch(url);if(!r.ok)return null;await c.put(url,r.clone());return r;}catch(e){return null;}
+}
+async function animParse(n,r){
+  if(ANM[n])return ANM[n];
+  const buf=await r.arrayBuffer(),v=new DataView(buf);
+  if(buf.byteLength<12||String.fromCharCode(...new Uint8Array(buf,0,4))!=='ANM1')return null;
+  const fps=v.getUint16(4,true),n2=v.getUint16(6,true);let off=12+4*n2;const fr=[];
+  for(let i=0;i<n2;i++){const l=v.getUint32(12+4*i,true);if(off+l>buf.byteLength)return null;fr.push(new Blob([new Uint8Array(buf,off,l)],{type:'image/webp'}));off+=l;}
+  return ANM[n]={fps,fr};
+}
+// suona l'entrata una volta, poi il giro ripetuto (se c'è), altrimenti resta sull'ultimo fotogramma.
+// Decodifica pochi fotogrammi in anticipo e libera quelli passati; si ferma da sola quando la tela esce dalla pagina
+function animPlay(cv,intro,loop){
+  const g=cv.getContext('2d'),AHEAD=20,buf=new Map(),NI=intro.fr.length;let t0=0,last=-1;
+  const frame=i=>i<NI?intro.fr[i]:loop?loop.fr[(i-NI)%loop.fr.length]:intro.fr[NI-1];
+  const want=i=>{if(!buf.has(i))buf.set(i,createImageBitmap(frame(i)).then(b=>{buf.set(i,b);return b;}).catch(()=>{}));};
+  const done=()=>{for(const b of buf.values())if(b&&b.close)b.close();buf.clear();};
+  const tick=now=>{
+    if(!cv.isConnected)return done();
+    if(!t0)t0=now;let i=Math.floor((now-t0)*intro.fps/1000);if(!loop&&i>=NI)i=NI-1;
+    for(let j=i;j<i+AHEAD;j++)want(j);
+    for(const [k,b] of buf)if(k<i){if(b&&b.close)b.close();buf.delete(k);}
+    const b=buf.get(i);if(b&&!(b instanceof Promise)&&i!==last){g.clearRect(0,0,cv.width,cv.height);g.drawImage(b,0,0,cv.width,cv.height);last=i;}
+    if(loop||i<NI-1||last!==i)requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+// le medaglie grandi appena mostrate: se l'animazione è già sul telefono la suona, altrimenti resta quella leggera e la scarica per la prossima volta
+async function animUp(im){
+  const n=im.dataset.anm,k=+n.slice(1);im.removeAttribute('data-anm');
+  try{
+    const rb=await animGet(n+'b'),rl=k>=4?await animGet(n+'l'):null;
+    if(!rb){animGet(n+'b',true).then(()=>k>=4&&animGet(n+'l',true));return;}
+    const intro=await animParse(n+'b',rb),loop=rl?await animParse(n+'l',rl):null;
+    if(!intro||!im.isConnected)return;
+    const cv=document.createElement('canvas');cv.width=cv.height=320;cv.className=im.className;cv.style.cssText='width:'+im.width+'px;height:'+im.height+'px';
+    cv.setAttribute('role','img');cv.setAttribute('aria-label',im.alt);im.replaceWith(cv);animPlay(cv,intro,loop);
+    if(k>=4&&!rl)animGet(n+'l',true);
+  }catch(e){}
+}
+new MutationObserver(()=>document.querySelectorAll('img[data-anm]').forEach(animUp)).observe(document.body,{childList:true,subtree:true});
+// in sottofondo: le animazioni degli oggetti già vinti e di quelli oltre l'80% della prossima soglia; toglie le copie vecchie
+async function animPre(){
+  try{
+    const L=await animList();if(!L)return;
+    const c=await caches.open(ACACHE);
+    for(const q of await c.keys()){const m=q.url.match(/anim\/(\w+)\.anm\?h=(\w+)/);if(m&&L[m[1]]!==m[2])await c.delete(q);}
+    const want=new Set(),add=(p,i)=>{want.add(p+i+'b');if(i>=4)want.add(p+i+'l');};
+    goalList().forEach(g=>{
+      const p=artOf(g)==='c'?'c':'m';
+      if(g.tier)add(p,g.tier-1);
+      const nx=gNext(g);if(nx&&g.val!=null&&nx.pct>=80)add(p,nx.tier);
+    });
+    for(const n of want)await animGet(n,true);
+  }catch(e){}
 }
 /* ---- Obiettivi: medaglie ---- */
 // lo stile scelto fra i venti disegni di medalArt
@@ -3120,6 +3192,7 @@ else if(!db.person.goal)ui.modal={t:'goal'};
 checkBadges();
 render();
 protect();
+setTimeout(animPre,4000);
 {const sp=$('#splash'),off=()=>sp.remove();sp.addEventListener('click',e=>{e.stopPropagation();off();});setTimeout(off,2350);}
 try{if(sessionStorage.getItem('updated')){sessionStorage.removeItem('updated');toast('App aggiornata · versione '+VER);}}catch(e){}
 </script>
