@@ -292,7 +292,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=80; // da aumentare insieme a CACHE in sw.js
+const VER=81; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1136,7 +1136,7 @@ function renderMisure(){
 
 function renderMassimali(){
   const list=testsSorted(),ex=db.testEx;
-  let h='<h1>Massimali</h1>'+'<div class="card"><b>'+(db.testRun?'Hai un test a metà':'Scopri quanto sollevi al massimo')+'</b><div class="muted">L’app ti guida serie dopo serie, dal riscaldamento al massimale.</div><button class="big primary" data-a="tnew">'+(db.testRun?'Riprendi il test massimali':'Inizia il test massimali')+'</button></div>';
+  let h='<h1>Massimali</h1>'+'<div class="card"><b>'+(db.testRun?'Hai un test a metà':'Scopri quanto sollevi al massimo')+'</b><div class="muted">L’app ti guida serie dopo serie, dal riscaldamento al massimale.</div><button class="big primary" data-a="tnew">'+(db.testRun?'Riprendi il test massimali':'Inizia il test massimali')+'</button>'+(db.testRun?'<button class="big danger" data-a="trkill">Annulla test</button>':'')+'</div>';
   if(list.length){
     h+='<div class="maxes">'+ex.map(e=>{const l=list.filter(t=>t.v[e.id]!=null),t=l[l.length-1];
       return '<div><span>'+esc(e.name)+'</span><b>'+(t?f2(t.v[e.id])+' <i>'+e.unit+'</i>':'–')+'</b><small>'+(t?dmy(t.date):'mai provato')+'</small></div>';}).join('')+'</div>';
@@ -2374,7 +2374,7 @@ function trunModal(){
   const left=x.restEnd?Math.ceil((x.restEnd-Date.now())/1000):0;
   let h='<div class="muted">Esercizio '+(x.i+1)+' di '+list.length+'</div><h2>'+esc(e.name)+'</h2>';
   if(left>0)h+='<div class="rest trrest"><div class="muted">Recupero</div><div id="ttimer" class="timer">'+fmtRest(left)+'</div><button data-a="trrest">Salta recupero</button></div>';
-  const foot='<div class="row"><button data-a="trgo" data-i="'+(x.i-1)+'"'+(x.i?'':' disabled')+'>‹ Esercizio prima</button><button data-a="trgo" data-i="'+(x.i+1)+'">Salta ›</button></div><div class="row"><button data-a="trclose">Chiudi (resta in sospeso)</button></div>';
+  const foot='<div class="row"><button data-a="trgo" data-i="'+(x.i-1)+'"'+(x.i?'':' disabled')+'>‹ Esercizio prima</button><button data-a="trgo" data-i="'+(x.i+1)+'">Salta ›</button></div><div class="row"><button data-a="trclose">Chiudi (resta in sospeso)</button><button class="danger" data-a="trkill">Annulla test</button></div>';
   const heights='Appoggi: <b>'+esc(u.rack||'—')+'</b><br>Sicurezze: <b>'+(u.noSafety?'senza sbarre':esc(u.safety||'—'))+'</b>';
   if(x.ph==='set'){
     const su=x.su||(trSetupDraft(e),x.su);
@@ -2395,7 +2395,7 @@ function trunModal(){
   }
   if(x.ph==='end'){
     return h+'<p class="muted">Massimale di oggi: <b>'+(x.v[e.id]!=null?fmtW(x.v[e.id])+' '+e.unit:'—')+'</b></p>'+trChart(e,x.tries[e.id]||[],x.v[e.id],lastMax(e.id))+
-      '<button class="big primary" data-a="trnext">'+(x.i+1<list.length?'Prossimo esercizio ›':'Vai al riepilogo ›')+'</button><button class="big" data-a="trback">‹ Torna ai tentativi</button>';
+      '<button class="big primary" data-a="trnext">'+(x.i+1<list.length?'Prossimo esercizio ›':'Vai al riepilogo ›')+'</button><button class="big" data-a="trback">‹ Torna ai tentativi</button><button class="big danger" data-a="trkill">Annulla test</button>';
   }
   const asking=!rip&&x.ph==='r';
   const triesH=l.length?'<div class="tries">'+l.map((a,k)=>{const ok=repsInt(a.r)>=1;return '<div class="'+(ok?'okk':'ko')+'"><span>Tentativo '+(k+1)+': '+fmtW(a.w)+' kg</span><b>'+(ok?'✓ '+fmtW(a.r)+' rip':'✕ non riuscito'+(a.r>0?' ('+fmtW(a.r)+')':''))+'</b></div>';}).join('')+'</div><button class="ic" data-a="trundo">Cancella ultimo tentativo</button>':'';
