@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova fluidità</title>
+<style>
+body{margin:0;background:#1b1b1b;color:#f2f2f2;font:16px/1.4 -apple-system,sans-serif;text-align:center;padding:16px}
+.box{background:linear-gradient(#a87400,#000);border-radius:20px;height:300px;display:flex;align-items:center;justify-content:center;margin:12px 0}
+canvas,img{width:256px;height:256px}
+button{font:inherit;color:#f2f2f2;background:#3b3b3b;border:1px solid #4d4d4d;border-radius:12px;padding:10px 12px;margin:4px;min-width:70px}
+button.on{background:#ff3b30;border-color:#ff3b30}
+#info{color:#a9a9a9;font-size:14px}
+</style></head><body>
+<h3>Prova fluidità animazione</h3>
+<div id="info">Carico i fotogrammi…</div>
+<div class="box" id="stage"></div>
+<div>
+<button data-f="0">Attuale</button><button data-f="20">20 fps</button><button data-f="30">30 fps</button><button data-f="60">60 fps</button><button data-f="120">120 fps</button>
+</div>
+<p id="hz" style="color:#a9a9a9;font-size:14px"></p>
+<script>
+// 288 fotogrammi a 120 al secondo (2,4 s). Il bottone sceglie ogni quanti fotogrammi saltare.
+const N=288,frames=[];let loaded=0,fps=60,start=0,raf=0;
+const st=document.getElementById('stage'),info=document.getElementById('info'),cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+for(let i=0;i<N;i++){const im=new Image();im.onload=()=>{if(++loaded===N){info.textContent='Pronto: tocca un bottone per far ripartire l’animazione.';play(60);}};im.onerror=()=>{info.textContent='Errore nel caricare i fotogrammi.';};im.src='prova/f'+String(i).padStart(3,'0')+'.webp';frames.push(im);}
+function tick(now){if(!start)start=now;const t=(now-start)/1000,step=Math.round(120/fps);let i=Math.min(N-1,Math.floor(t*120/step)*step);g.clearRect(0,0,256,256);g.drawImage(frames[i],0,0);if(i<N-1)raf=requestAnimationFrame(tick);}
+function play(f){cancelAnimationFrame(raf);fps=f;start=0;document.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===f));
+  st.innerHTML='';if(f===0){const im=new Image();im.src='medaglie/m2b.webp?'+Date.now();st.appendChild(im);return;}st.appendChild(cv);raf=requestAnimationFrame(tick);}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(loaded===N||+b.dataset.f===0)play(+b.dataset.f);});
+// quante volte al secondo lo schermo si aggiorna davvero in questa pagina
+let n=0,t0=0;function m(now){if(!t0)t0=now;n++;if(now-t0>=2000){document.getElementById('hz').textContent='Il tuo schermo qui si aggiorna '+Math.round(n*1000/(now-t0))+' volte al secondo: oltre questo numero di fps non si vede differenza.';n=0;t0=now;}requestAnimationFrame(m);}requestAnimationFrame(m);
+</script></body></html>
