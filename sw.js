@@ -1,5 +1,5 @@
-const CACHE = 'palestra-v78';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'palestra-v79';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './medaglie/m0.webp', './medaglie/m1.webp', './medaglie/m2.webp', './medaglie/m3.webp', './medaglie/m4.webp', './medaglie/m5.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
