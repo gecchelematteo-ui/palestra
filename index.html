@@ -317,7 +317,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=94; // da aumentare insieme a CACHE in sw.js
+const VER=95; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1432,12 +1432,17 @@ function renderCorpoMax(){
   if(!list.length)return '<p class="muted">Nessun test ancora.</p>';
   const data=(e,ratio)=>list.map(t=>{const v=t.v[e.id],w=t.peso||weightAt(t.date);return {date:t.date,v:v==null?null:ratio?(w?Math.round(v/w*100):null):v};}).filter(p=>p.v!=null);
   const defs=(f,ratio)=>db.testEx.filter(f).map(e=>({name:e.name,data:data(e,ratio),unit:ratio?'%':e.unit}));
-  const both=defs(e=>e.unit==='kg').concat(defs(e=>e.unit==='rip').map(d=>Object.assign(d,{name:d.name+' (rep)'})));
-  const lastT=db.testEx.filter(e=>e.unit==='kg').map(e=>{const l=list.filter(t=>t.v[e.id]!=null),t=l[l.length-1];return t&&{name:e.name,rm:estRM(e,t),tries:t.tries&&t.tries[e.id],color:GC[db.testEx.indexOf(e)%GC.length]};}).filter(Boolean);
+  const lastT=db.testEx.filter(e=>e.unit==='kg').map(e=>{const l=list.filter(t=>t.v[e.id]!=null),t=l[l.length-1];return t&&{name:e.name,rm:estRM(e,t),color:GC[db.testEx.indexOf(e)%GC.length]};}).filter(Boolean);
   const cv=curvesSVG(lastT);
-  return (cv?'<div class="card"><h2>Forza stimata</h2><div class="muted">Dall’ultimo test di ogni esercizio.</div>'+cv+'</div>':'')+timeChart('mkg','Risultati test massimali',both,'kg',{flat:true,note:both.some(d=>d.unit==='rip')?'<p class="muted">Linee piene: kg, scala a sinistra. Linea tratteggiata: ripetizioni a corpo libero, scala a destra.</p>':''})+
-    timeChart('mratio','Rapporto forza/peso massimali',defs(e=>e.unit==='kg',true),'%',{flat:true})+
-    db.testEx.filter(e=>e.unit==='rip').map(e=>repChart(e,list)).join('');
+  // corpo libero: massimale stimato ÷ peso (senza zavorra = 1 + rep/30) e peso × rep
+  const free=get=>db.testEx.filter(e=>e.unit==='rip').map(e=>({name:e.name,data:list.map(t=>{const r=t.v[e.id];return {date:t.date,v:r==null?null:get(r,t.peso||weightAt(t.date))};}).filter(p=>p.v!=null)}));
+  return timeChart('mkg','Massimali a carico',defs(e=>e.unit==='kg'),'kg',{flat:true})+
+    timeChart('mrep','Massimali a corpo libero',free(r=>r),'rep',{flat:true})+
+    timeChart('mratio','Forza relativa massimali a carico',defs(e=>e.unit==='kg',true),'%',{flat:true})+
+    timeChart('mrrep','Forza relativa massimali a corpo libero',free(r=>Math.round((1+r/30)*100)/100),'×',{flat:true,note:'<p class="muted">Massimale stimato ÷ il tuo peso.</p>'})+
+    timeChart('mvol','Volume massimali a corpo libero',free((r,w)=>w?Math.round(r*w):null),'kg',{flat:true,note:'<p class="muted">Il tuo peso × le rep fatte nel test.</p>'})+
+    zoneCard('kg','Zone di forza test a carico',list)+zoneCard('rip','Zone di forza test a corpo libero',list)+
+    (cv?'<div class="card"><h2>Forza stimata</h2><div class="muted">Dall’ultimo test di ogni esercizio.</div>'+cv+'</div>':'');
 }
 // forza applicata = ripetizioni × peso corporeo: a parità di trazioni, chi pesa di più sale
 function powerLine(pts,B,T,size){
@@ -1448,50 +1453,41 @@ function powerLine(pts,B,T,size){
     xy.map(([x,y,f])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#fbbf24"/><text x="'+x+'" y="'+(y-8)+'" fill="#fbbf24" stroke="#151518" stroke-width="3" paint-order="stroke" font-size="'+size+'" font-weight="700" text-anchor="middle">'+f+'</text>').join('');
 }
 const powerLegend=cls=>'<div class="trleg'+cls+'"><span><i style="background:#ff3b30"></i>ripetizioni</span><span><i style="background:#fbbf24"></i>forza applicata (ripetizioni × tuo peso)</span></div>';
-// esercizi a ripetizioni: barre nel tempo, oppure ripetizioni rispetto al peso corporeo sulle zone di forza
-function repChart(e,list){
-  const l=list.filter(t=>t.v[e.id]!=null);
-  const head='<div class="card" data-k="'+esc(e.name)+' massimali"><h2>'+esc(e.name)+' massimali</h2>';
-  if(!l.length)return head+'<p class="muted">Nessun dato.</p></div>';
-  const pts=l.map(t=>({r:t.v[e.id],w:t.peso||weightAt(t.date),d:t.date.slice(8)+'/'+t.date.slice(5,7)+'/'+t.date.slice(2,4)}));
+// zone di forza: risultato dei test (kg o rep) rispetto al peso corporeo, un esercizio alla volta
+function zoneCard(unit,title,list){
+  const head='<div class="card"><h2>'+title+'</h2>';
+  const keyOf=e=>{const m=STD_NAMES.find(a=>a[0].test(e.name.toLowerCase().trim()));return m&&(STD[m[1]][0]==='rip')===(unit==='rip')?m[1]:null;};
+  const exs=db.testEx.filter(e=>e.unit===unit&&keyOf(e)&&list.some(t=>t.v[e.id]!=null&&(t.peso||weightAt(t.date))));
+  if(!exs.length)return head+'<p class="muted">Nessun dato.</p></div>';
+  ui.zona=ui.zona||{};
+  const e=exs.find(x=>x.id===ui.zona[unit])||exs[0],key=keyOf(e),um1=unit==='rip'?' rep':' kg';
+  const w=list.filter(t=>t.v[e.id]!=null).map(t=>({r:t.v[e.id],w:t.peso||weightAt(t.date)})).filter(p=>p.w);
   const W=360,H=250,L=34,B=H-38,T=22,R=W-14;
-  const top=Math.max(40,Math.ceil(Math.max(...pts.map(p=>p.r))*1.1/10)*10);
   const tx=(x,y,t,c,z,a)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" font-weight="700" text-anchor="'+(a||'middle')+'">'+t+'</text>';
-  const Y=r=>+(B-r/top*(B-T)).toFixed(1);
-  let axis=tx(8,13,'ripetizioni','#ff3b30',11,'start');
-  for(let v=0;v<=top;v+=10)axis+='<line x1="'+L+'" x2="'+R+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#44444b"/>'+tx(L-6,Y(v)+4,v,'#c9c9cf',11,'end');
-  const step=(R-L)/Math.max(pts.length,3),bw=Math.min(42,step*0.7),fit=n=>Math.min(n,+(step*n/46).toFixed(1));
-  const bars=axis+pts.map((q,i)=>{const cx=+(L+step*(i+0.5)).toFixed(1);return '<rect x="'+(cx-bw/2)+'" y="'+Y(q.r)+'" width="'+bw+'" height="'+(B-Y(q.r)).toFixed(1)+'" rx="6" fill="#ff3b30"/>'+tx(cx,Y(q.r)+15,fmtW(q.r),'#fff',13)+(q.w?tx(cx,B+14,fmtW(q.w)+(pts.length>6?'':' kg'),'#fff',fit(11)):'')+tx(cx,B+27,q.d,'#8d8d95',fit(9));}).join('');
-  const line=powerLine(pts.map((q,i)=>({cx:+(L+step*(i+0.5)).toFixed(1),f:q.w?q.r*q.w:0})),B,T,fit(11));
-  const svg=(g,cls)=>'<svg class="chart trc'+cls+'" viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
-  const w=pts.filter(p=>p.w);
-  if(!w.length)return head+svg(bars,'')+'</div>';
   // l'asse del peso si stringe intorno ai pesi dei test, almeno 10 kg
   let x0=Math.floor(Math.min(...w.map(p=>p.w))/2)*2-2,x1=Math.ceil(Math.max(...w.map(p=>p.w))/2)*2+2;
   if(x1-x0<10){x0=Math.floor((x0+x1)/4)*2-4;x1=x0+10;}
-  const X=v=>+(L+(v-x0)/(x1-x0)*(R-L)).toFixed(1);
-  const m=STD_NAMES.find(a=>a[0].test(e.name.toLowerCase().trim())),key=m&&STD[m[1]][0]==='rip'?m[1]:null;
-  let zones='',leg='';
-  if(key){
-    const ws=[];for(let v=x0;v<x1;v+=1)ws.push(v);ws.push(x1);
-    const rows=ws.map(v=>stdRow(key,v));
-    zones=[0,1,2,3,4,5].map(i=>{
-      const up=ws.map((v,k)=>X(v)+','+Y(Math.min(top,i<5?rows[k][i]:top))),down=ws.map((v,k)=>X(v)+','+Y(Math.min(top,i?rows[k][i-1]:0))).reverse();
-      return '<polygon points="'+up.concat(down).join(' ')+'" fill="'+STD_COL[i]+'" opacity=".55"/>';
-    }).join('');
-    leg='<div class="calleg only">'+STD_LV.map((n,i)=>'<span><i style="background:'+STD_COL[i]+';opacity:.8"></i>'+n+'</span>').join('')+'</div>';
-  }
-  let grid='';const gs=Math.ceil((x1-x0)/6/2)*2;
+  const ws=[];for(let v=x0;v<x1;v+=1)ws.push(v);ws.push(x1);
+  const rows=ws.map(v=>stdRow(key,v));
+  const need=Math.max(...w.map(p=>p.r*1.15),rows[rows.length-1][3]),st=[5,10,20,25,50,100].find(q=>q*6>=need)||100,top=Math.ceil(need/st)*st;
+  const X=v=>+(L+(v-x0)/(x1-x0)*(R-L)).toFixed(1),Y=r=>+(B-r/top*(B-T)).toFixed(1);
+  const zones=[0,1,2,3,4,5].map(i=>{
+    const up=ws.map((v,k)=>X(v)+','+Y(Math.min(top,i<5?rows[k][i]:top))),down=ws.map((v,k)=>X(v)+','+Y(Math.min(top,i?rows[k][i-1]:0))).reverse();
+    return '<polygon points="'+up.concat(down).join(' ')+'" fill="'+STD_COL[i]+'" opacity=".55"/>';
+  }).join('');
+  let grid=tx(8,13,unit==='rip'?'rep':'kg','#ff3b30',11,'start');
+  for(let v=0;v<=top;v+=st)grid+='<line x1="'+L+'" x2="'+R+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#44444b"/>'+tx(L-6,Y(v)+4,v,'#c9c9cf',11,'end');
+  const gs=Math.ceil((x1-x0)/6/2)*2;
   for(let v=x0;v<=x1;v+=gs)grid+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+T+'" y2="'+B+'" stroke="#33333a"/>'+tx(X(v),B+15,v,'#c9c9cf',11);
   grid+=tx(R,H-6,'peso corporeo (kg)','#c9c9cf',11,'end');
   const path=w.length>1?'<polyline points="'+w.map(q=>X(q.w)+','+Y(q.r)).join(' ')+'" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>':'';
   // punti numerati dal più vecchio al più nuovo; la scritta va dal lato libero
   const dots=w.map((q,i)=>{
     const x=X(q.w),y=Y(q.r),left=q.w<(x0+x1)/2;
-    return '<circle cx="'+x+'" cy="'+y+'" r="'+(i===w.length-1?12:10)+'" fill="#111114" stroke="#fff" stroke-width="2.5"/>'+tx(x,y+4,i+1,'#fff',11)+tx(x+(left?-15:15),y+4,fmtW(q.r)+' rep','#fff',11,left?'end':'start');
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+(i===w.length-1?12:10)+'" fill="#111114" stroke="#fff" stroke-width="2.5"/>'+tx(x,y+4,i+1,'#fff',11)+tx(x+(left?-15:15),y+4,fmtW(q.r)+um1,'#fff',11,left?'end':'start');
   }).join('');
-  return head+'<div class="trwrap">'+svg(bars+line,'')+powerLegend(' bl')+svg(zones+axis+grid+path+dots,' only')+leg+
-    '<button class="trsw" data-trline><span>'+(key?'Vedi le zone di forza':'Vedi ripetizioni e peso')+'</span><span>Vedi le barre</span></button></div></div>';
+  return head+(exs.length>1?'<div class="lvchips">'+exs.map(x=>'<button class="'+(x===e?'primary':'')+'" data-a="zex" data-k="'+x.id+'" data-u="'+unit+'">'+esc(x.name)+'</button>').join('')+'</div>':'<div class="muted">'+esc(e.name)+'</div>')+
+    '<svg class="chart trc" viewBox="0 0 '+W+' '+H+'">'+zones+grid+path+dots+'</svg><div class="calleg">'+STD_LV.map((n,i)=>'<span><i style="background:'+STD_COL[i]+';opacity:.8"></i>'+n+'</span>').join('')+'</div></div>';
 }
 // un tocco sul grafico legge il punto più vicino, senza ridisegnare
 function tapChart(svg,ev){
@@ -3046,6 +3042,7 @@ function act(a,t){
   case 'ghard':case 'gopen':case 'glist':case 'gacc':case 'grej':case 'gadd':case 'gsave':case 'goedit':case 'gthsave':case 'gthreset':case 'goff':case 'gon':goalAct(a,t);break;
   case 'badges':ui.gdet=null;ui.set='badge';render();window.scrollTo(0,0);break;
   case 'lvview':ui.lvview=t.v;render();break;
+  case 'zex':{ui.zona[t.u]=t.k;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'lvex':ui.lvex=t.k;render();break;
   case 'setback':ui.set=false;render();window.scrollTo(0,0);break;
   case 'pback':ui.sview='plan';render();break;
