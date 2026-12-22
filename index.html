@@ -365,7 +365,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=108; // da aumentare insieme a CACHE in sw.js
+const VER=109; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -2698,141 +2698,14 @@ function afterCheck(){if(ui.flow)ui.modal={t:'progend',step:pending()?2:3};}
 function progModal(m){
   if(m.step===1)return '<h2>Programmazione completata 🎉</h2><p>Hai finito le 6 settimane. È il momento dei test massimali e di tutte le misurazioni.</p><button class="big primary" data-a="pdo">Fai ora</button><button class="big" data-a="pcont">Continuo ad allenarmi</button>';
   const b=pending();
-  if(!b)return '<h2>Tutto fatto ✓</h2><p>Test e misurazioni sono salvati. Ora puoi chiedere il resoconto a Claude.</p><button class="big primary" data-a="pres">Vai al resoconto</button><button class="big" data-a="closemodal">Chiudi</button>';
+  if(!b)return '<h2>Tutto fatto ✓</h2><p>Test e misurazioni sono salvati. Ora puoi creare il riepilogo.</p><button class="big primary" data-a="pres">Vai al riepilogo</button><button class="big" data-a="closemodal">Chiudi</button>';
   return '<h2>Test e misurazioni</h2>'+
     '<button class="big'+(b.test?'':' primary')+'" data-a="tnew">'+(b.test?'✓ Test massimali fatti':'Test massimali')+'</button>'+
     '<button class="big'+(b.meas?'':' primary')+'" data-a="mnew">'+(b.meas?'✓ Misurazioni fatte':'Misurazioni')+'</button>'+
     '<button class="big" data-a="closemodal">Più tardi</button>';
 }
 
-/* ---- Resoconto di Claude (copia e incolla) ---- */
-function repState(){
-  const lr=db.reports[db.reports.length-1],full=measSorted().filter(isComplete),tests=testsSorted();
-  const m=full[full.length-1],t=tests[tests.length-1],since=lr?lr.date:'';
-  const miss=[],b=pending();
-  if(!m||m.date<=since||(b&&!b.meas))miss.push('una misurazione completa');
-  if(!t||t.date<=since||(b&&!b.test))miss.push('un test massimali');
-  return {m,t,miss,prevM:m&&full.filter(q=>q.date<m.date).pop(),prevT:t&&tests.filter(q=>q.date<t.date).pop(),full,tests};
-}
-function measText(m){
-  const c=calc(m),o=['peso '+f2(m.v.peso)+' kg'];
-  if(c.bf!=null)o.push('massa grassa '+f1(c.bf)+'%'+(c.lean?', magra '+f1(c.lean)+' kg, grassa '+f1(c.fat)+' kg':''));
-  if(c.imc)o.push('IMC '+f1(c.imc));
-  const g=(l,u)=>l.filter(p=>m.v[p[0]]!=null).map(p=>p[1]+' '+f2(m.v[p[0]])).join(', ')+' '+u;
-  if(PLICHE.some(p=>m.v[p[0]]!=null))o.push('pliche: '+g(PLICHE,'mm'));
-  if(CIRC.some(p=>m.v[p[0]]!=null))o.push('circonferenze: '+g(CIRC,'cm'));
-  return dmy(m.date)+': '+o.join('; ');
-}
-function testText(t){
-  const w=t.peso||weightAt(t.date);
-  return dmy(t.date)+' (peso '+(f2(w)||'?')+' kg): '+db.testEx.filter(e=>t.v[e.id]!=null).map(e=>e.name+' '+f2(t.v[e.id])+' '+um(e.unit)+(w&&e.unit==='kg'?' ('+f2(t.v[e.id]/w)+'×peso)':'')).join(', ');
-}
-// serie fatte nel periodo, esercizio per esercizio: prima e ultima volta
-function trainingText(from,to){
-  const ss=db.sessions.filter(s=>{const d=isoDay(s.start);return !s.skipped&&(!from||d>from)&&d<=to;}).sort((a,b)=>a.start<b.start?-1:1);
-  const by=new Map();
-  ss.forEach(s=>{
-    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
-    d.exercises.forEach(ex=>{
-      const c=Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex)));
-      if(!c.some(x=>x&&!x.sk))return;
-      const k=d.title+' | '+ex.name;
-      if(!by.has(k))by.set(k,{ex,day:d.title,name:ex.name,list:[]});
-      by.get(k).list.push(shortDate(s.start)+' → '+c.map(x=>cellText(ex,x)).join(' / '));
-    });
-  });
-  let o='Allenamenti registrati nel periodo: '+ss.length+'\n';
-  by.forEach(e=>{
-    o+='- ['+e.day+'] '+e.name+' ('+summary(e.ex)+(e.ex.type==='c'?', corpo libero, il numero è le ripetizioni':', il numero è il peso in kg')+'), fatto '+e.list.length+' volte. Prima: '+e.list[0]+(e.list.length>1?'. Ultima: '+e.list[e.list.length-1]:'')+'\n';
-  });
-  return o;
-}
-// il periodo di un resoconto: dall'ultimo salvato (o dalla misurazione prima) a oggi
-function repPeriod(){
-  const lr=db.reports[db.reports.length-1],r=repState();
-  return {from:lr?lr.date:r.prevM?r.prevM.date:'',to:today()};
-}
-// i numeri del periodo, calcolati dall'app: i grafici del resoconto nascono da qui
-function repStats(){
-  const {from,to}=repPeriod(),r=repState();
-  const ss=db.sessions.filter(s=>{const d=isoDay(s.start);return (!from||d>from)&&d<=to;}).sort((a,b)=>a.start<b.start?-1:1);
-  const by=new Map(),mus={};let done=0,skipSets=0,days=0,skipDays=0;
-  ss.forEach(s=>{
-    if(s.skipped){skipDays++;return;}
-    days++;
-    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
-    d.exercises.forEach(ex=>{
-      const c=Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex))),ok=c.filter(x=>x&&!x.sk);
-      skipSets+=c.filter(x=>x&&x.sk).length;done+=ok.length;
-      if(!ok.length)return;
-      exMus(ex).forEach(m=>mus[m]=(mus[m]||0)+ok.length);
-      const best=Math.max(...ok.map(x=>(ex.type==='c'?x.r:x.w)||0));
-      if(!best)return;
-      const e=by.get(ex.name);
-      if(e){e.b=best;e.n++;}else by.set(ex.name,{name:ex.name,a:best,b:best,n:1,u:ex.type==='c'?'rip':'kg'});
-    });
-  });
-  const diff=[];
-  const add=(name,a,b,u)=>{if(a!=null&&b!=null)diff.push({name,a:Math.round(a*10)/10,b:Math.round(b*10)/10,u});};
-  if(r.m&&r.prevM){
-    const a=calc(r.prevM),b=calc(r.m);
-    add('Peso',r.prevM.v.peso,r.m.v.peso,'kg');add('Massa grassa',a.bf,b.bf,'%');add('Massa magra',a.lean,b.lean,'kg');
-    CIRC.forEach(c=>add(c[1],r.prevM.v[c[0]],r.m.v[c[0]],'cm'));
-  }
-  const max=[];
-  if(r.t&&r.prevT)db.testEx.forEach(e=>{const a=r.prevT.v[e.id],b=r.t.v[e.id];if(a!=null&&b!=null)max.push({name:e.name,a,b,u:e.unit});});
-  return {from,to,records:repRecords(from,to),forecast:repForecast(),days,skipDays,done,skipSets,ex:[...by.values()].filter(e=>e.n>1),mus,body:diff,max};
-}
-// pesi o ripetizioni mai fatti prima del periodo
-function repRecords(from,to){
-  const before={},now={},inP=d=>(!from||d>from)&&d<=to;
-  const put=(name,v,d,u)=>{if(!v)return;const k=name+'|'+u,m=inP(d)?now:d<=from?before:null;if(m&&!(m[k]>=v))m[k]=v;};
-  db.sessions.forEach(s=>{
-    const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d||s.skipped)return;
-    d.exercises.forEach(ex=>(s.data[ex.id]||[]).forEach(c=>{if(c&&!c.sk)put(ex.name,ex.type==='c'?c.r:c.w,isoDay(s.start),ex.type==='c'?'rip':'kg');}));
-  });
-  db.tests.forEach(t=>db.testEx.forEach(e=>put('Massimale '+e.name,t.v[e.id],t.date,e.unit)));
-  return Object.keys(now).filter(k=>k in before&&now[k]>before[k]).map(k=>({name:k.split('|')[0],v:now[k],old:before[k],u:k.split('|')[1]}));
-}
-// di questo passo, quando si arriva al livello successivo: andamento dei test dell'ultimo anno
-function repForecast(){
-  const bw=weightAt(today()),out=[];if(!bw)return out;
-  const from=isoDay(new Date(Date.now()-365*864e5).toISOString());
-  db.testEx.forEach(e=>{
-    const m=STD_NAMES.find(l=>l[0].test(e.name.toLowerCase().trim()));if(!m)return;
-    const all=testsSorted().filter(t=>t.v[e.id]!=null);if(all.length<2)return;
-    let l=all.filter(t=>t.date>=from);if(l.length<2)l=all.slice(-2); // pochi test nell'ultimo anno: gli ultimi due
-    const a=l[0],b=l[l.length-1],days=(stamp(b.date)-stamp(a.date))/864e5;if(days<30)return;
-    const row=stdRow(m[1],bw),val=b.v[e.id],i=row.findIndex(v=>v>val);if(i<0)return;
-    const rate=(val-a.v[e.id])/days,months=rate>0?Math.ceil((row[i]-val)/rate/30.4):null;
-    out.push({name:e.name,u:e.unit,now:val,target:Math.ceil(row[i]),level:STD_LV[i+1],months:months&&months<=36?months:null,up:rate>0});
-  });
-  return out;
-}
-const lastGoals=()=>{const q=db.reports.slice().reverse().find(x=>x.json&&Array.isArray(x.json.obiettivi));return q?q.json.obiettivi.map(String):[];};
-function reportPrompt(){
-  const r=repState(),{m,t,prevM,prevT}=r,{from,to}=repPeriod(),age=ageAt(m.date);
-  let o='Sei il mio preparatore. Analizza i dati qui sotto, presi dalla mia app di palestra. L’app disegnerà da sola i grafici: tu scrivi giudizi e spiegazioni in italiano.\n'+
-   'Rispondi SOLO con un blocco JSON, senza altro testo, con questa forma:\n'+
-   '{"voto":7,"motivo":"perché questo voto al periodo","bene":[{"titolo":"","testo":""}],"male":[{"titolo":"","testo":""}],"consigli":[{"titolo":"","testo":""}],"spiegaEsercizi":"cosa leggere nei progressi degli esercizi","spiegaMuscoli":"cosa leggere nelle serie per muscolo","spiegaCorpo":"cosa leggere nei cambiamenti di misure e massimali","obiettivi":["3 traguardi concreti e misurabili per il prossimo periodo"],"esitoObiettivi":[{"obiettivo":"","centrato":true,"nota":""}]}\n'+
-   'Regole: voto da 1 a 10 sul periodo indicato; 2-4 punti in bene, male e consigli; frasi brevi, leggibili sul telefono; usa solo i dati forniti, non inventare; se un dato non basta, dillo.\n\n';
-  o+='DATI PERSONALI: '+(age!=null?'età '+age+' anni':'età non indicata')+(db.person.sex?', '+(sexNow()==='f'?'femmina':'maschio'):'')+(db.person.height?', altezza '+f2(db.person.height)+' m':'')+(goalName()?', obiettivo: '+goalName():'')+'\n';
-  o+='PERIODO DA VALUTARE: '+(from?'dal '+dmy(from):'dall’inizio')+' al '+dmy(to)+'\n\n';
-  o+='MISURAZIONI\nPrecedente: '+(prevM?measText(prevM):'nessuna')+'\nAttuale: '+measText(m)+'\n\n';
-  o+='TEST MASSIMALI\nPrecedente: '+(prevT?testText(prevT):'nessuno')+'\nAttuale: '+testText(t)+'\n\n';
-  const skip=db.sessions.filter(s=>s.skipped&&(!from||isoDay(s.start)>from)).length;
-  o+='ALLENAMENTO\nNotazione: serie separate da "/", • = una ripetizione in più del previsto, * = una in meno, ✕ = serie saltata, – = non fatta.\nGiorni di scheda saltati: '+skip+'\n'+trainingText(from,to)+'\n';
-  const g=lastGoals();
-  o+='\nOBIETTIVI DEL RESOCONTO PRECEDENTE (in esitoObiettivi di’ se sono stati centrati): '+(g.length?g.map((x,i)=>(i+1)+') '+x).join(' '):'nessuno, lascia esitoObiettivi vuoto')+'\n';
-  return o;
-}
-// la risposta di Claude in JSON; se non lo è resta il testo com'è
-function parseReport(tx){
-  try{
-    const j=JSON.parse(tx.slice(tx.indexOf('{'),tx.lastIndexOf('}')+1));
-    return j&&typeof j==='object'&&isFinite(+j.voto)&&Array.isArray(j.bene)?j:null;
-  }catch(e){return null;}
-}
+/* ---- Resoconti salvati in passato: si possono solo leggere, correggere o eliminare ---- */
 function reportHTML(x){
   const j=x.json,st=x.st,v=clamp(+j.voto,0,10);
   const col=v>=7?'#4ade80':v>=5?'#fbbf24':'#ff3b30';
@@ -3065,13 +2938,7 @@ function riAct(a){
   else{const old=document.title;document.title='Riepilogo '+dmy(riMeas().b.date).replace(/\//g,'-');window.print();setTimeout(()=>document.title=old,1000);}
 }
 function renderResoconto(){
-  const r=repState(),can=r.m&&r.t,ready=can&&!r.miss.length;
-  const send='<div class="row"><button class="'+(ready?'primary':'')+'" data-a="rshare">Invia a Claude</button><button data-a="rcopy">Copia il testo</button></div>';
-  let h=riEditor()+'<div class="card"><h2>1 · Chiedi a Claude</h2>';
-  if(ready)h+='<p>Misurazione del '+dmy(r.m.date)+' e test del '+dmy(r.t.date)+' pronti.</p><p class="muted">«Invia a Claude» apre la condivisione: scegli l’app Claude. Il testo contiene età, altezza, misure, test e allenamenti; non il nome né i commenti.</p>'+send;
-  else h+='<p class="muted">Per un nuovo resoconto manca '+r.miss.join(' e ')+'.</p>'+(can?(ui.rforce?send:'<button class="big primary" data-a="rforce">Prepara comunque con i dati che ci sono</button>'):'');
-  h+='</div>';
-  if(can)h+='<div class="card"><h2>2 · Incolla la risposta</h2><textarea data-in="rp" placeholder="Copia la risposta di Claude e incollala qui">'+esc(ui.rp||'')+'</textarea><button class="big primary" data-a="rsave">Salva il resoconto</button></div>';
+  let h=riEditor();
   db.reports.slice().reverse().forEach((x,i)=>{
     const ed=ui.redit&&ui.redit.id===x.id;
     h+='<div class="card"><details'+(i&&!ed?'':' open')+'><summary>Resoconto del '+dmy(x.date)+'</summary>'+
@@ -3092,18 +2959,6 @@ function progAct(a,t){
     const p=activePlan();if(p&&weekNow(p)>6)p.cont=true;
     ui.modal=null;ui.flow=false;save();render();break;}
   case 'pres':ui.modal=null;ui.flow=false;ui.tab='graf';ui.gtab='rs';render();window.scrollTo(0,0);break;
-  case 'rshare':{
-    const tx=reportPrompt();
-    if(navigator.share)navigator.share({text:tx}).catch(e=>{if(!e||e.name!=='AbortError')copyText(tx);});else copyText(tx);
-    break;}
-  case 'rcopy':copyText(reportPrompt());break;
-  case 'rsave':{
-    const tx=(ui.rp||'').trim();if(!tx){toast('Incolla prima la risposta');break;}
-    const q={id:uid(),date:today(),text:tx},j=parseReport(tx);
-    if(j){q.json=j;q.st=repStats();}
-    else if(!ask('La risposta non ha la forma giusta per i grafici. Salvarla come semplice testo?'))break;
-    db.reports.push(q);ui.rp='';save();render();toast('Resoconto salvato ✓');break;}
-  case 'rforce':ui.rforce=true;renderApp();break;
   case 'redit':ui.redit={id:t.id,text:db.reports.find(x=>x.id===t.id).text};renderApp();break;
   case 'rcancel':ui.redit=null;renderApp();break;
   case 'rupd':{const q=db.reports.find(x=>x.id===ui.redit.id);if(!ui.redit.text.trim()){toast('Il testo è vuoto');break;}q.text=ui.redit.text;ui.redit=null;save();renderApp();toast('Resoconto salvato ✓');break;}
@@ -3713,7 +3568,7 @@ function act(a,t){
   case 'goal':db.person.goal=t.g;save();ui.modal=null;render();toast('Obiettivo salvato ✓');break;
   case 'trmore':case 'trgo':case 'trpesook':case 'trw':case 'trpeso':case 'trtry':case 'trfail':case 'trundo':case 'trok':case 'trrip':case 'trsave':case 'trclose':case 'trkill':case 'trman':case 'trnosafe':case 'trsetedit':case 'trheights':case 'trsetok':case 'trwarm':case 'trwarmskip':case 'trrest':case 'trnext':case 'trback':case 'trretry':case 'trripok':trAct(a,t);break;
   case 'riprint':case 'riclose':case 'rido':riAct(a);break;
-  case 'pdo':case 'pcont':case 'pres':case 'rshare':case 'rcopy':case 'rsave':case 'rdel':case 'rforce':case 'redit':case 'rcancel':case 'rupd':progAct(a,t);break;
+  case 'pdo':case 'pcont':case 'pres':case 'rdel':case 'redit':case 'rcancel':case 'rupd':progAct(a,t);break;
   case 'ovclose':break;
   case 'finish':finishSession();break;
   case 'acsave':case 'acskip':{
@@ -3932,7 +3787,6 @@ function inp(k,v){
   else if(k.startsWith('s:'))ui.sd[k.slice(2)]=v;
   else if(k.startsWith('m:')){const f=k.slice(2);if(f==='date'){ui.md.date=v;const c=$('#mchart');if(c&&ui.md.i<MS.length)c.innerHTML=miniChart(false);}else ui.md.f[f]=v;}
   else if(k.startsWith('t:')){const f=k.slice(2);if(f==='date')ui.tdr.date=v;else ui.tdr.f[f]=v;}
-  else if(k==='rp')ui.rp=v;
   else if(k==='re'&&ui.redit)ui.redit.text=v;
   else if(k==='ac'&&ui.modal){const q=db.sessions.find(x=>x.id===ui.modal.sid);if(q){q.comment=v;save();}}
   else if(k.startsWith('tr:')){db.testRun[k.slice(3)]=v;save();}
