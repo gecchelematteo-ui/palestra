@@ -320,7 +320,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=99; // da aumentare insieme a CACHE in sw.js
+const VER=100; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -2020,9 +2020,9 @@ const gNum=(v,u)=>fmtW(Math.round(v*10)/10)+(u?(u==='%'?'':' ')+um(u):'');
 const gV=(g,v)=>gNum(g.neg?-v:v,g.unit); // le soglie «a scendere» sono salvate col meno
 // quante soglie sono raggiunte: 0 = nessuna medaglia, 6 = antimateria
 const gTier=(val,th)=>val==null?0:th.filter(t=>val>=t-1e-9).length;
-// dalla riga della tabella le sei soglie: Bronzo = Novizio ... Diamante = Élite, poi +10% e +20%; in difficile un livello in più
+// dalla riga della tabella le sei soglie: Bronzo = Novizio ... Diamante = Élite, poi +5% e +10%; in difficile un livello in più
 function stdSteps(key,bw,hard){
-  const r=stdRow(key,bw),all=r.concat([r[4]*1.1,r[4]*1.2,r[4]*1.3]);let last=0;
+  const r=stdRow(key,bw),all=r.concat([r[4]*1.05,r[4]*1.1,r[4]*1.2]);let last=0;
   return all.slice(hard?2:1,(hard?2:1)+6).map(v=>last=Math.max(last+1,Math.round(v)));
 }
 // le date in cui ogni soglia è stata raggiunta la prima volta
@@ -2322,8 +2322,8 @@ function goalAct(a,t){
 const newProps=()=>{gCfg().props=gProposals(goalList());};
 function checkBadges(records,kinds){
   const c=gCfg();
-  // v97: livelli di forza alzati e obiettivi del corpo rifatti, si riparte in silenzio
-  if(c.gv!==2){c.gv=2;delete c.got;delete c.th.c_musc;delete c.th.c_grasso;}
+  // quando cambiano le soglie (v97, v100) si riparte in silenzio
+  if(c.gv!==3){if(c.gv!==2){delete c.th.c_musc;delete c.th.c_grasso;}c.mine.forEach(q=>{if(q.type!=='mis')delete q.lv;});c.gv=3;delete c.got;}
   const list=goalList(),first=!c.got,cr=gCrown(list);if(cr)list.push(cr);
   if(!first&&ui.modal)return; // c'è già una finestra: le mostrerà la prossima volta
   c.got=c.got||{};
