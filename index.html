@@ -303,9 +303,10 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 #fx .spin,.medalwin .spin{animation:none}
 #fx .rays{width:auto;height:auto;inset:0;left:0;top:0;background:radial-gradient(circle at 50% 42%,var(--mc) 0,var(--md,#000) 38%,#000 82%);opacity:.6;-webkit-mask:none;mask:none;animation:none}
 .medalwin{position:relative;isolation:isolate;background:none}.medalwin::before{content:'';position:absolute;inset:-16px -16px 0;z-index:-1;border-radius:24px;background:radial-gradient(circle at 50% 30%,var(--mc,#ffd24a) 0,var(--md,#a87400) 36%,transparent 78%);opacity:.55}.medalwin h2{color:var(--mc,var(--wa))}
-.goalbox u em{background:var(--mc)!important}
+.goalbox u em{background:var(--mc)}
 .grow2 button[data-a=gmem]{flex:0 0 auto;font-size:13px;padding:8px 10px}.gmem textarea{min-height:64px;margin-top:8px}.mview{border-radius:14px;overflow:hidden;background:var(--bg);color:var(--mu);text-align:center;font-size:13px;margin:8px 0}.mview img,.mview video{display:block;width:100%;max-height:56vh;object-fit:contain}.gmem .big{margin:8px 0 0}
-h2.gcat small{font-size:14px;color:var(--mu);font-weight:400}.mlock{display:flex;align-items:center;justify-content:center;flex:0 0 auto!important;border:2px dashed #6a6a72;border-radius:50%;color:#8d8d95;font-weight:800;box-sizing:border-box}.gtop{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.gtop>b{font-size:18px}.gtop small{color:var(--mu)}.gtop>u{display:block;width:100%;height:9px;border-radius:5px;background:var(--bg);overflow:hidden}.gtop>u em{display:block;height:100%}.gcnt{display:flex;justify-content:space-around;width:100%;margin-top:6px;font-size:12px;color:var(--mu)}.gcnt b{display:block;font-size:18px;color:var(--tx)}
+.gcbtn{border:1px solid var(--bd);margin-top:22px}.gcbtn b{font-size:18px!important}.gchk{display:flex;align-items:center;gap:10px;color:var(--tx);margin:0 0 8px}.gchk input{width:auto}
+h2.gcat small{font-size:14px;color:var(--mu);font-weight:400}.mlock{display:flex;align-items:center;justify-content:center;flex:0 0 auto!important;border:2px dashed #6a6a72;border-radius:50%;color:#8d8d95;font-weight:800;box-sizing:border-box}.gtop{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.gtop>b{font-size:18px}.gtop small{color:var(--mu)}.gtop>u{display:block;width:100%;height:9px;border-radius:5px;background:var(--bg);overflow:hidden}.gtop>u em{display:block;height:100%}.gcnt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center;width:100%;margin-top:6px;font-size:12px;color:var(--mu)}.gcnt b{display:block;font-size:18px;color:var(--tx)}
 h2.gcat{font-size:24px;margin:18px 0 4px}.medalwin .mwhat{color:#fff;margin:2px 0}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none;-webkit-touch-callout:none}
 </style>
@@ -319,7 +320,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=98; // da aumentare insieme a CACHE in sw.js
+const VER=99; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -642,9 +643,8 @@ function tabBar(){
 }
 // Profilo: obiettivi, massimali, misure e gestione dell'app
 function renderProfilo(){
-  const gl=goalList(),n=gl.filter(g=>g.tier).length,max=gl.length;
   const row=(attrs,icon,title,sub)=>'<button class="prow" '+attrs+'>'+icon+'<span><b>'+title+'</b><small>'+sub+'</small></span><i>›</i></button>';
-  return '<h1>Profilo</h1><button class="prow goals" data-a="badges">'+I.trophy+'<span><b>I miei obiettivi</b><small>'+n+' vinti su '+max+'</small></span><u><em style="width:'+(max?Math.round(n/max*100):0)+'%"></em></u></button>'+
+  return '<h1>Profilo</h1>'+
     row('data-a="askgoal"',I.target,'Obiettivo finale',esc(goalName()||'non scelto'))+
     row('data-a="tab" data-t="mis"',I.tape,'Misurazioni','peso, pliche, circonferenze')+
     row('data-a="person"',I.user,'Dati personali',(db.person.sex?'Sesso':'sesso non scelto')+', nascita, altezza')+
@@ -1660,7 +1660,7 @@ function bodyAct(a,t){
     }else if(cur){cur.date=x.date;cur.v=v;}
     else db.meas.push({id:uid(),date:x.date,v});
     const solo=!isFull(same||cur||{v})&&v.peso;
-    ui.modal=null;save();afterCheck();checkBadges(null,['corpo']);render();toast(solo?'Peso salvato in «Solo peso» ✓':'Misurazione salvata ✓');break;}
+    ui.modal=null;save();afterCheck();checkBadges(null,['corpo','mine']);render();toast(solo?'Peso salvato in «Solo peso» ✓':'Misurazione salvata ✓');break;}
   case 'mdel':if(ask('Eliminare questa misurazione?')){db.meas=db.meas.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
   case 'allw':ui.allW=!ui.allW;renderApp();break;
   case 'allm':ui.allM=!ui.allM;renderApp();break;
@@ -1922,7 +1922,7 @@ function medalArt(st,i,s,off){
   // in grande: animazione 3D già disegnata (entra girando su se stessa), poi resta ferma sull'ultimo fotogramma;
   // platino e antimateria poi continuano in giro (orbite, pulsazione e lampi)
   const big=s>=100&&!off,l=artL(st),lite=big&&/[cm]/.test(l); // solo coppe e medaglie hanno anche l'animazione leggera
-  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+l+i+(lite?'b':'')+'.webp"'+(lite?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(lite&&i>=4?' onload="if(!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+l+i+'l.webp\'},2400)}"':'')+(big?'':' loading="lazy" decoding="async"')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'"'+(big?' data-anm="'+l+i+'"':'')+'>';
+  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+l+i+(lite?'b':'')+'.webp"'+(lite?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(lite&&i>=4?' onload="if(!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+l+i+'l.webp\'},2400)}"':'')+(big?'':' loading="lazy" decoding="async"')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.55':'')+'"'+(big?' data-anm="'+l+i+'"':'')+'>';
 }
 // sotto il Bronzo l'oggetto resta una sorpresa
 const lockArt=s=>'<span class="mlock" role="img" aria-label="Da scoprire" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.42)+'px">?</span>';
@@ -2000,6 +2000,7 @@ async function animPre(){
     for(const q of await c.keys()){const m=q.url.match(/anim\/(\w+)\.anm\?h=(\w+)/);if(m&&L[m[1]]!==m[2])await c.delete(q);}
     const want=new Set(),add=(p,i)=>{want.add(p+i+'b');if(animLoop(p+i))want.add(p+i+'l');};
     const gl=goalList(),cr=gCrown(gl);if(cr)gl.push(cr);
+    GCATS.forEach(([k,t])=>{const l=gl.filter(g=>g.g===k);if(l.length)gl.push(gGroup(k,l,t));});
     gl.forEach(g=>{
       const p=artL(artOf(g));
       if(g.tier)add(p,g.tier-1);
@@ -2011,8 +2012,9 @@ async function animPre(){
 /* ---- Obiettivi: medaglie ---- */
 // lo stile scelto fra i venti disegni di medalArt
 const MEDAL_STYLE=1;
-const gCfg=()=>{const g=db.goals=db.goals||{};g.off=g.off||{};g.th=g.th||{};g.mine=g.mine||[];g.rej=g.rej||{};g.notes=g.notes||{};g.media=g.media||{};return g;};
-const GCATS=[['forza','Coppe dei massimali'],['mus','Medaglie dei muscoli'],['corpo','Corpo'],['cost','Costanza'],['mine','Stendardi']];
+const gCfg=()=>{const g=db.goals=db.goals||{};g.off=g.off||{};g.th=g.th||{};g.mine=g.mine||[];g.rej=g.rej||{};g.notes=g.notes||{};g.media=g.media||{};g.view=g.view||{hide:{},n:{}};return g;};
+const gShown=(c,k)=>c.view.n[k]==null?3:c.view.n[k]; // quanti obiettivi per categoria nella schermata principale
+const GCATS=[['forza','Coppe massimali','coppe'],['mus','Medaglie esercizi','medaglie'],['corpo','Statue corporee','statue'],['cost','Braciere della costanza','braciere'],['mine','Stendardi','stendardi']];
 const um=u=>u==='rip'?'rep':u; // nei dati l'unità resta 'rip', a schermo si scrive 'rep'
 const gNum=(v,u)=>fmtW(Math.round(v*10)/10)+(u?(u==='%'?'':' ')+um(u):'');
 const gV=(g,v)=>gNum(g.neg?-v:v,g.unit); // le soglie «a scendere» sono salvate col meno
@@ -2069,7 +2071,20 @@ function goalList(all){
   body('c_braccio','Braccio in più','cm',m=>m.v.c_bic_dx!=null?m.v.c_bic_dx:m.v.c_bic_sx,a=>steps(a*(f?.12:.15),road));
   const wr=weekRuns(db.sessions.filter(s=>s.finished&&!s.skipped).sort((a,b)=>a.start<b.start?-1:1));
   add({id:'k_sett',g:'cost',name:'Settimane di fila',sub:'almeno 2 allenamenti a settimana',unit:'sett.',val:wr.now,now:wr.now,best:wr.best,series:wr.series,th:hard?[8,12,26,52,104,156]:[4,8,12,26,52,104]});
-  c.mine.forEach(q=>{const series=liftSeries(q.name,q.unit);if(!q.lv&&bw)q.lv=bannerLv(q,bw,hard);add({id:q.id,g:'mine',name:q.name,unit:q.unit,lv:q.lv||3,val:recent(series),series,th:[q.target]});});
+  c.mine.forEach(q=>{
+    const o={id:q.id,g:'mine',name:q.name,unit:q.unit,th:[q.target]};
+    if(q.type==='mis'){
+      const neg=q.target<q.from,k=neg?-1:1,l=ms.map(m=>({d:m.date,a:misVal(m,q.key)})).filter(p=>p.a!=null).map(p=>({d:p.d,v:k*r1(p.a)}));
+      Object.assign(o,{series:l,val:now(l),th:[k*q.target],base:k*q.from,neg,mu:q.unit==='%'?'punti':undefined});q.lv=q.lv||3;
+    }else if(q.type==='cost'){
+      Object.assign(o,{series:wr.series,val:wr.now,now:wr.now});q.lv=q.lv||Math.max(1,gTier(q.target,[4,8,12,26,52,104]));
+    }else{
+      if(q.type==='test'){const ids=db.testEx.filter(e=>e.name===q.name).map(e=>e.id);o.series=testsSorted().flatMap(t=>ids.filter(i=>t.v[i]!=null).map(i=>({d:t.date,v:+t.v[i]})));o.val=now(o.series)||0;}
+      else{o.series=liftSeries(q.name,q.unit);o.val=recent(o.series);}
+      if(!q.lv&&bw)q.lv=bannerLv(q,bw,hard);
+    }
+    o.lv=q.lv||3;add(o);
+  });
   return out;
 }
 // il valore dello stendardo: quanto vale il numero scelto nelle tabelle di forza; Oro se l'esercizio non c'è
@@ -2098,15 +2113,18 @@ function liftSeries(name,unit){
   });
   return Object.keys(day).sort().map(d=>({d,v:day[d]}));
 }
+// il valore di una misura, comprese massa grassa e magra calcolate
+const misVal=(m,k)=>{const v=k==='bf'||k==='lean'?calc(m)[k]:m.v[k];return v==null||isNaN(v)?null:v;};
 const bestLift=(name,unit)=>Math.max(0,...liftSeries(name,unit).map(p=>p.v));
 // il migliore degli ultimi 90 giorni, come per i muscoli; se non ce ne sono, l'ultimo valore
 function recent(l){const from=isoDay(new Date(Date.now()-90*864e5).toISOString()),q=l.filter(p=>p.d>=from);return q.length?Math.max(...q.map(p=>p.v)):l.length?l[l.length-1].v:0;}
-// la corona: la media dei livelli di coppe e medaglie
-function gCrown(list){
-  const l=list.filter(g=>g.g==='forza'||g.g==='mus');if(!l.length)return null;
-  const val=Math.round(l.reduce((s,g)=>s+g.tier,0)/l.length*100)/100;
-  return {id:'crown',g:'crown',name:'Livello generale',unit:'',val,th:[1,2,3,4,5,6],tier:Math.floor(val+1e-9)};
+// il livello generale di un gruppo: la media dei livelli dei suoi obiettivi
+function gGroup(k,list,name){
+  const val=list.length?Math.round(list.reduce((s,g)=>s+g.tier,0)/list.length*100)/100:0;
+  return {id:k,g:k,name,unit:'',val,th:[1,2,3,4,5,6],tier:Math.floor(val+1e-9)};
 }
+// la corona: la media di coppe e medaglie
+function gCrown(list){const l=list.filter(g=>g.g==='forza'||g.g==='mus');return l.length?Object.assign(gGroup('crown',l,'Livello generale'),{id:'crown'}):null;}
 const artOf=g=>({forza:'c',corpo:'p',cost:'f',mine:'s',crown:'r'}[g&&g.g]||MEDAL_STYLE);
 const gMedal=(g,size)=>g.tier?medalArt(artOf(g),g.tier-1,size):lockArt(size);
 // il prossimo oggetto da prendere: grigio, ma nascosto finché non c'è il Bronzo
@@ -2118,15 +2136,18 @@ function gNext(g){
   const single=g.th.length===1;
   if(single?g.tier:g.tier>=6)return null;
   // Costanza conta la serie in corso; «a scendere» si parte dal primo valore
-  const i=single?0:g.tier,t=g.th[i],v=(g.now!=null?g.now:g.val)||0,prev=g.now!=null?0:i?g.th[i-1]:g.neg?Math.min(g.series[0].v,t-.1):0;
-  return {tier:single?g.lv-1:i,t,miss:Math.max(0,t-v),pct:Math.round(clamp((v-prev)/((t-prev)||1),0,1)*100)};
+  const i=single?0:g.tier,t=g.th[i],v=(g.now!=null?g.now:g.val)||0,prev=g.base!=null?Math.min(g.base,t-.1):g.now!=null?0:i?g.th[i-1]:g.neg?Math.min(g.series[0].v,t-.1):0;
+  return {tier:single?g.lv-1:i,t,miss:Math.max(0,t-v),pct:g.val==null&&g.now==null?0:Math.round(clamp((v-prev)/((t-prev)||1),0,1)*100)};
 }
 // il livello più alto mai raggiunto, se lo si conosce
 const gTop=g=>!g.series||!g.series.length?0:g.th.length===1?(g.series.some(p=>p.v>=g.th[0])?g.lv:0):gTier(Math.max(...g.series.map(p=>p.v)),g.th);
+const gBar=(pct,tier,next)=>'<em style="width:'+pct+'%;background:linear-gradient(90deg,'+(tier?MED[tier-1][1]:'#8d8d95')+','+MED[next][1]+');background-size:'+Math.round(1e4/Math.max(pct,1))+'% 100%"></em>';
+// l'icona è l'oggetto da sbloccare; a tutto completato quello vinto
+const gNextIcon=(g,n,size)=>n?nextArt(g,n.tier,size).replace(/filter:[^"]*opacity:\.55/,'filter:saturate(.75) brightness(.85);opacity:.85'):gMedal(g,size);
 function gRow(g){
   const n=gNext(g),u=g.unit;
-  return '<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+gMedal(g,56)+'<span><b>'+esc(g.name)+(g.g==='mine'?' '+gNum(g.th[0],u):'')+'</b> <small>· '+gLevel(g)+(gTop(g)>g.tier?', prima '+MED[gTop(g)-1][0]:'')+'</small>'+
-    (n?'<u><em style="width:'+n.pct+'%;background:'+MED[n.tier][1]+'"></em></u><small>'+(g.val==null?'nessun dato recente':missT(g,n.miss))+' per '+MED[n.tier][0]+' · '+gV(g,n.t)+'</small>':'<small class="ok">Completato ✓</small>')+'</span><i>›</i></button>';
+  return '<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+gNextIcon(g,n,56)+'<span><b>'+esc(g.name)+(g.g==='mine'?' '+gV(g,g.th[0]):'')+'</b> <small>· '+gLevel(g)+(gTop(g)>g.tier?', prima '+MED[gTop(g)-1][0]:'')+'</small>'+
+    (n?'<u>'+gBar(n.pct,g.tier,n.tier)+'</u><small>'+(g.val==null?'nessun dato recente':missT(g,n.miss))+' per '+MED[n.tier][0]+' · '+gV(g,n.t)+'</small>':'<small class="ok">Completato ✓</small>')+'</span><i>›</i></button>';
 }
 // l'app propone il passo successivo sotto la prossima medaglia
 function gProposals(list){
@@ -2137,33 +2158,55 @@ function gProposals(list){
     return {name:g.name,unit:g.unit,target,now:g.val};
   }).filter(Boolean).slice(0,3);
 }
+// il riquadro in cima: oggetto del livello generale, barra verso il prossimo e conteggi
+function gHead(o,title,note,extra){
+  const n=gNext(o);
+  return '<div class="card gtop">'+gMedal(o,170)+'<b>'+title+': '+gLevel(o)+'</b>'+(n?'<u>'+gBar(n.pct,o.tier,n.tier)+'</u><small>'+(n.pct?'Sei al '+n.pct+'% della strada verso '+MED[n.tier][0]:note)+'</small>':'<small class="ok">Livello più alto ✓</small>')+extra+'</div>';
+}
+// i primi max obiettivi: se non ci stanno tutti, i più vicini a sbloccarsi
+function gPick(l,max){
+  if(l.length<=max)return l;
+  const w=g=>{const n=gNext(g);return !n?-2:g.val==null?-1:n.pct;};
+  return l.slice().sort((a,b)=>w(b)-w(a)).slice(0,max);
+}
+// le righe di una categoria, con quello che serve per aggiungerne
+function gBody(k,l,max){
+  const c=gCfg();let h=gPick(l,max).map(gRow).join('');
+  if(k==='corpo'&&max){
+    if(!db.person.wgoal)h+='<button class="glrow" data-a="pedit">'+lockArt(56)+'<span><b>Peso obiettivo</b><small>Scrivi il peso da raggiungere nei Dati personali</small></span><i>›</i></button>';
+    if(!db.person.height)h+='<div class="hint">Per muscolo e vita serve la tua altezza: scrivila nei Dati personali.</div>';
+    else if(['c_musc','c_grasso','c_vita','c_braccio'].some(id=>!c.off[id]&&!l.some(g=>g.id===id)))h+='<div class="hint">Gli altri obiettivi del corpo compaiono dopo una misurazione completa (peso, pliche, vita e bicipite).</div>';
+  }
+  if(k==='mine'){
+    const props=max?(c.props||[]).filter(p=>!c.rej[p.name+':'+p.target]&&!c.mine.some(q=>q.name===p.name&&q.target>=p.target)):[];
+    if(props.length)h+='<h3>Proposte per te</h3>'+props.map(p=>'<div class="card"><b>'+esc(p.name)+' '+gNum(p.target,p.unit)+'</b><div class="muted">Adesso sei a '+gNum(p.now,p.unit)+'</div><div class="row"><button data-a="grej" data-n="'+esc(p.name)+'" data-v="'+p.target+'">No grazie</button><button class="primary" data-a="gacc" data-n="'+esc(p.name)+'" data-v="'+p.target+'" data-u="'+p.unit+'">Accetta</button></div></div>').join('');
+    h+='<button class="big" data-a="gadd">+ Aggiungi un obiettivo tuo</button>';
+  }
+  return h;
+}
+const gCount=l=>l.filter(g=>g.tier).length+'/'+l.length;
 function renderBadges(){
   const c=gCfg(),list=goalList();
   if(ui.gdet){const g=list.find(x=>x.id===ui.gdet);if(g)return renderGoal(g);ui.gdet=null;}
-  const props=(c.props||[]).filter(p=>!c.rej[p.name+':'+p.target]&&!c.mine.some(q=>q.name===p.name&&q.target>=p.target));
-  const cr=gCrown(list),cn=cr&&gNext(cr),near=gNear(list)[0],cnt=(l,t)=>l.length?'<div><b>'+l.filter(g=>g.tier).length+'/'+l.length+'</b>'+t+'</div>':'',of=(...k)=>list.filter(g=>k.includes(g.g));
+  const of=k=>list.filter(g=>g.g===k),cat=GCATS.find(a=>a[0]===ui.gcat);
+  if(cat){
+    const l=of(cat[0]);
+    return '<button data-a="glist">‹ Obiettivi</button><h1>'+cat[1]+'</h1>'+gHead(gGroup(cat[0],l,cat[1]),'Livello del gruppo','È la media dei livelli qui sotto','<small>'+gCount(l)+' sbloccati</small>')+gBody(cat[0],l,999);
+  }
+  const vis=GCATS.filter(([k])=>!c.view.hide[k]&&(of(k).length||k==='corpo'||k==='mine'));
+  const cr=gCrown(list),near=gNear(list.filter(g=>!c.view.hide[g.g]))[0];
   let h='<h1>Obiettivi</h1>';
-  if(cr)h+='<div class="card gtop">'+gMedal(cr,170)+'<b>Livello generale: '+gLevel(cr)+'</b>'+(cn?'<u><em style="width:'+cn.pct+'%;background:'+MED[cn.tier][1]+'"></em></u><small>'+(cn.pct?'Sei al '+cn.pct+'% della strada verso '+MED[cn.tier][0]:'La corona è la media di coppe e medaglie')+'</small>':'<small class="ok">Livello più alto ✓</small>')+
-    '<div class="gcnt">'+cnt(of('forza'),'coppe')+cnt(of('mus'),'medaglie')+cnt(of('corpo','cost'),'corpo e costanza')+cnt(of('mine'),'stendardi')+'</div></div>';
+  if(cr)h+=gHead(cr,'Livello generale','La corona è la media di coppe e medaglie','<div class="gcnt">'+vis.filter(a=>of(a[0]).length).map(([k,t,short])=>'<div><b>'+gCount(of(k))+'</b>'+short+'</div>').join('')+'</div>');
   if(near)h+='<h2 class="gcat">Il più vicino</h2>'+gRow(near.g);
   if(!weightAt(today()))h+='<div class="hint">Per coppe e medaglie serve il tuo peso corporeo: segnalo in Misurazioni.</div>';
-  GCATS.forEach(([k,title])=>{
-    const l=of(k);if(!l.length&&k!=='corpo'&&k!=='mine')return;
-    h+='<h2 class="gcat">'+title+(l.length?' <small>'+l.filter(g=>g.tier).length+'/'+l.length+'</small>':'')+'</h2>'+l.map(gRow).join('');
-    if(k==='corpo'){
-      if(!db.person.wgoal)h+='<button class="glrow" data-a="pedit">'+lockArt(56)+'<span><b>Peso obiettivo</b><small>Scrivi il peso da raggiungere nei Dati personali</small></span><i>›</i></button>';
-      if(!db.person.height)h+='<div class="hint">Per muscolo e vita serve la tua altezza: scrivila nei Dati personali.</div>';
-      else if(['c_musc','c_grasso','c_vita','c_braccio'].some(id=>!c.off[id]&&!l.some(g=>g.id===id)))h+='<div class="hint">Gli altri obiettivi del corpo compaiono dopo una misurazione completa (peso, pliche, vita e bicipite).</div>';
-    }
-    if(k==='mine'){
-      if(props.length)h+='<h3>Proposte per te</h3>'+props.map(p=>'<div class="card"><b>'+esc(p.name)+' '+gNum(p.target,p.unit)+'</b><div class="muted">Adesso sei a '+gNum(p.now,p.unit)+'</div><div class="row"><button data-a="grej" data-n="'+esc(p.name)+'" data-v="'+p.target+'">No grazie</button><button class="primary" data-a="gacc" data-n="'+esc(p.name)+'" data-v="'+p.target+'" data-u="'+p.unit+'">Accetta</button></div></div>').join('');
-      h+='<button class="big" data-a="gadd">+ Aggiungi un obiettivo tuo</button>';
-    }
+  vis.forEach(([k,title])=>{
+    const l=of(k),o=gGroup(k,l,title),n=gNext(o);
+    h+='<button class="glrow gcbtn" data-a="gcat" data-k="'+k+'">'+gMedal(o,64)+'<span><b>'+title+'</b><small> · '+gCount(l)+'</small>'+(n?'<u>'+gBar(n.pct,o.tier,n.tier)+'</u>':'')+'<small>'+gLevel(o)+' · vedi tutti</small></span><i>›</i></button>'+gBody(k,l,gShown(c,k));
   });
   h+='<button class="card ghard'+(c.hard?' on':'')+'" data-a="ghard" role="switch" aria-checked="'+!!c.hard+'"><span><b>Modalità difficile</b><small>'+(c.hard?'Accesa: ogni oggetto chiede di più':'Spenta: se la accendi, ogni oggetto chiede di più')+'</small></span><i></i></button>';
   const off=goalList(true).filter(g=>c.off[g.id]);
   if(off.length)h+='<h3>Tolti</h3>'+off.map(g=>'<div class="card grow2"><span>'+esc(g.name)+'</span><button data-a="gon" data-id="'+g.id+'">Rimetti</button></div>').join('');
-  return h;
+  return h+'<button class="big" data-a="gview">Modifica schermata</button>';
 }
 // quanto manca alla prossima soglia andando avanti come negli ultimi mesi
 function gPace(g,series,n){
@@ -2184,8 +2227,8 @@ function renderGoal(g){
   let series=g.series||[],dates=g.dates;
   if(g.g==='mus'){const day={};(muscleData(false,true).pts[g.key]||[]).forEach(p=>day[p.d]=Math.max(day[p.d]||0,p.v));series=Object.keys(day).sort().map(d=>({d,v:day[d]}));dates=gDates(g.th,series);}
   const rec=series.length?Math.max(...series.map(p=>p.v)):null;
-  let h='<button data-a="glist">‹ Obiettivi</button><h1>'+esc(g.name)+(single?' '+gNum(g.th[0],u):'')+'</h1><div class="gbig">'+gMedal(g,190)+'<b>'+gLevel(g)+'</b><small>'+(g.val==null?'nessun dato recente':'adesso '+gV(g,g.val))+(rec!=null&&rec>(g.val==null?-1e9:g.val)?' · record '+gV(g,rec):'')+(g.sub?' · '+esc(g.sub):'')+'</small></div>';
-  if(n)h+='<div class="card gtop"><b>'+(g.val==null?'Per '+MED[n.tier][0]+' serve '+gV(g,n.t):missT(g,n.miss,true).replace(/^t/,'T')+' per '+MED[n.tier][0])+'</b><u><em style="width:'+n.pct+'%;background:'+MED[n.tier][1]+'"></em></u>'+(g.val==null?'':'<small>'+gPace(g,series,n)+'</small>')+'</div>';
+  let h='<button data-a="glist">‹ Indietro</button><h1>'+esc(g.name)+(single?' '+gV(g,g.th[0]):'')+'</h1><div class="gbig">'+gMedal(g,190)+'<b>'+gLevel(g)+'</b><small>'+(g.val==null?'nessun dato recente':'adesso '+gV(g,g.val))+(rec!=null&&rec>(g.val==null?-1e9:g.val)?' · record '+gV(g,rec):'')+(g.sub?' · '+esc(g.sub):'')+'</small></div>';
+  if(n)h+='<div class="card gtop"><b>'+(g.val==null?'Per '+MED[n.tier][0]+' serve '+gV(g,n.t):missT(g,n.miss,true).replace(/^t/,'T')+' per '+MED[n.tier][0])+'</b><u>'+gBar(n.pct,g.tier,n.tier)+'</u>'+(g.val==null?'':'<small>'+gPace(g,series,n)+'</small>')+'</div>';
   if(g.id==='c_grasso')h+='<p class="muted">Gli ultimi livelli sono da gara: si tengono solo per poco tempo e non sono un peso di tutti i giorni.</p>';
   if(series.length){
     // le fasce colorate sono i livelli; «a scendere» si girano
@@ -2203,16 +2246,35 @@ function renderGoal(g){
   if(!single)h+='<button class="big" data-a="goedit">Modifica traguardi</button>';
   return h+(g.g==='mine'?'<button class="big danger" data-a="goff">Elimina obiettivo</button>':'');
 }
-// nomi fra cui scegliere per un obiettivo proprio
-function gExercises(){
-  const l=db.testEx.map(e=>({name:e.name,unit:e.unit}));
-  db.plans.forEach(p=>p.days.forEach(d=>d.exercises.forEach(e=>{if(!l.some(x=>x.name.toLowerCase()===e.name.toLowerCase()))l.push({name:e.name,unit:e.type==='c'?'rip':'kg'});})));
+const GTYPES=[['mis','Misura corporea'],['test','Peso in un test massimale'],['ex','Peso in un esercizio'],['cost','Costanza']];
+const GMIS=[['bf','Massa grassa','%'],['lean','Massa magra','kg']].concat(MS.map(m=>[m[0],(m[3]==='Plica'?'Plica ':'')+m[1],m[2]]));
+// cosa si può scegliere per il tipo selezionato
+function gChoices(){
+  if(ui.gf.t==='test')return db.testEx.map(e=>({name:e.name,unit:e.unit}));
+  const l=[];db.plans.forEach(p=>p.days.forEach(d=>d.exercises.forEach(e=>{if(!l.some(x=>x.name.toLowerCase()===e.name.toLowerCase()))l.push({name:e.name,unit:e.type==='c'?'rip':'kg'});})));
   return l;
 }
+const misNow=k=>{const l=measSorted().map(m=>misVal(m,k)).filter(v=>v!=null);return l.length?Math.round(l[l.length-1]*10)/10:null;};
 function goalModal(m){
+  if(m.t==='gview'){
+    const c=gCfg();
+    return '<h2>Modifica schermata</h2><p class="muted">Scegli quali categorie vedere e quanti obiettivi mostrare per ciascuna.</p>'+GCATS.map(([k,title])=>'<div class="card"><label class="gchk"><input type="checkbox" data-ch="gvh:'+k+'"'+(c.view.hide[k]?'':' checked')+'> <b>'+title+'</b></label>'+
+      (c.view.hide[k]?'':selB('gvn:'+k,[[0,'Solo il tasto'],[1,'1 obiettivo'],[2,'2 obiettivi'],[3,'3 obiettivi'],[5,'5 obiettivi'],[999,'Tutti']],gShown(c,k),'Quanti mostrarne'))+'</div>').join('')+'<button class="big primary" data-a="closemodal">Fatto</button>';
+  }
   if(m.t==='gadd'){
-    const l=gExercises(),x=l[ui.gf.i]||l[0];
-    return '<h2>Nuovo obiettivo</h2><label>Esercizio</label>'+selB('gex',l.map((e,i)=>[i,e.name]),ui.gf.i,'Scegli l’esercizio')+'<label>Da raggiungere ('+(x.unit==='rip'?'ripetizioni':'kg')+')</label><input data-in="gf:v" inputmode="decimal" value="'+esc(ui.gf.v)+'"><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="gsave">Salva</button></div>';
+    const t=ui.gf.t;
+    let h='<h2>Nuovo obiettivo</h2><label>Tipo di obiettivo</label>'+selB('gft',GTYPES,t,'Tipo di obiettivo'),unit='settimane di fila',ok=true;
+    if(t==='mis'){
+      const k=GMIS.find(x=>x[0]===ui.gf.k),now=misNow(k[0]);unit=k[2];
+      h+='<label>Misura</label>'+selB('gmk',GMIS.map(x=>[x[0],x[1]+' ('+x[2]+')']),k[0],'Scegli la misura')+'<p class="muted">'+(now==null?'Nessun valore salvato: fai prima una misurazione.':'Adesso: '+gNum(now,k[2])+'. Scrivi il valore da raggiungere, anche più basso.')+'</p>';
+      ok=now!=null;
+    }else if(t!=='cost'){
+      const l=gChoices(),x=l[ui.gf.i]||l[0];
+      if(x){unit=x.unit==='rip'?'ripetizioni':'kg';h+='<label>Esercizio</label>'+selB('gex',l.map((e,i)=>[i,e.name]),ui.gf.i,'Scegli l’esercizio');}
+      else{h+='<p class="muted">Nessun esercizio: '+(t==='test'?'aggiungilo nei test massimali.':'crea prima una scheda.')+'</p>';ok=false;}
+    }else h+='<p class="muted">Contano le settimane con almeno 2 allenamenti.</p>';
+    if(ok)h+='<label>Da raggiungere ('+unit+')</label><input data-in="gf:v" inputmode="decimal" value="'+esc(ui.gf.v)+'">';
+    return h+'<div class="row"><button data-a="closemodal">Annulla</button>'+(ok?'<button class="primary" data-a="gsave">Salva</button>':'')+'</div>';
   }
   return '<h2>Modifica traguardi</h2>'+MED.map((x,i)=>'<label>'+x[0]+'</label><input data-in="gt:'+i+'" inputmode="decimal" value="'+esc(ui.gt[i])+'">').join('')+'<button class="big" data-a="gthreset">Rimetti quelli standard</button><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="gthsave">Salva</button></div>';
 }
@@ -2222,15 +2284,25 @@ function goalAct(a,t){
   const top=()=>{render();window.scrollTo(0,0);};
   switch(a){
   case 'ghard':c.hard=!c.hard;changed();break;
-  case 'gopen':ui.set=false;ui.after=null;ui.tab='ob';ui.gdet=t.id;top();break;
-  case 'glist':ui.gdet=null;top();break;
+  case 'gopen':if(ui.tab!=='ob')ui.gcat=null;ui.set=false;ui.after=null;ui.tab='ob';ui.gdet=t.id;top();break;
+  case 'glist':if(ui.gdet)ui.gdet=null;else ui.gcat=null;top();break;
+  case 'gcat':ui.gcat=t.k;ui.gdet=null;top();break;
+  case 'gview':ui.modal={t:'gview'};render();break;
   case 'gacc':c.mine.push({id:'u'+uid(),name:t.n,unit:t.u,target:+t.v});changed();toast('Aggiunto ai tuoi obiettivi ✓');break;
   case 'grej':c.rej[t.n+':'+t.v]=true;redraw();break;
-  case 'gadd':ui.gf={i:0,v:''};ui.modal={t:'gadd'};render();break;
+  case 'gadd':ui.gf={t:'mis',k:'peso',i:0,v:''};ui.modal={t:'gadd'};render();break;
   case 'gsave':{
-    const l=gExercises(),x=l[ui.gf.i]||l[0],v=parseW(ui.gf.v);
-    if(!v){toast('Scrivi il numero da raggiungere');break;}
-    c.mine.push({id:'u'+uid(),name:x.name,unit:x.unit,target:v});ui.modal=null;changed();break;}
+    const f=ui.gf,v=parseW(f.v),q={id:'u'+uid(),type:f.t,target:v};
+    if(!v||v<0){toast('Scrivi il numero da raggiungere');break;}
+    if(f.t==='mis'){
+      const k=GMIS.find(x=>x[0]===f.k),now=misNow(f.k);if(now==null)break;
+      if(Math.abs(now-v)<.05){toast('Sei già a questo valore');break;}
+      Object.assign(q,{key:f.k,name:k[1],unit:k[2],from:now});
+    }else if(f.t==='cost'){
+      if(v!==Math.round(v)||v>520){toast('Scrivi un numero intero di settimane');break;}
+      Object.assign(q,{name:'Settimane di fila',unit:'sett.'});
+    }else{const l=gChoices(),x=l[f.i]||l[0];if(!x)break;Object.assign(q,{name:x.name,unit:x.unit});}
+    c.mine.push(q);ui.modal=null;changed();break;}
   case 'goedit':{const g=goalList().find(x=>x.id===ui.gdet);ui.gt=g.th.map(v=>fmtW(g.neg?-v:v));ui.modal={t:'gth'};render();break;}
   case 'gthsave':{
     const down=ui.gdet==='c_grasso',v=ui.gt.map(x=>down?-parseW(x):parseW(x));
@@ -2429,7 +2501,7 @@ async function importZip(file){
   }catch(e){toast(e.message==='zip'?'Zip non valido: serve quello creato dall’app':'File non valido');}
 }
 // ogni oggetto vinto: nome e se è maschile
-const GKIND={forza:['Coppa'],mus:['Medaglia'],corpo:['Statuetta'],cost:['Braciere',1],mine:['Stendardo',1],crown:['Corona']};
+const GKIND={forza:['Coppa'],mus:['Medaglia'],corpo:['Statua'],cost:['Braciere',1],mine:['Stendardo',1],crown:['Corona']};
 // uno alla volta; sull'ultimo anche i record
 function medalModal(m){
   const x=m.news[m.i||0],n=m.news.length,end=(m.i||0)>=n-1,tc=x?MED[x.tier-1]:MED[2],k=x&&GKIND[x.g];
@@ -2484,7 +2556,7 @@ function exGoal(ex,skipSid){
 function goalBox(g,title){
   const i=g.next==null?5:g.next,col=g.std?MED[i][1]:'var(--ac)';
   return '<div class="goalbox" style="--mc:'+col+'">'+(g.std?g.tier?medalArt(MEDAL_STYLE,i,68,g.next!=null):lockArt(68):'<span class="gcup">'+I.trophy+'</span>')+
-    '<div><small>'+esc(title)+'</small><b>'+esc(g.miss)+'</b><small>'+esc(g.sub)+'</small><u><em style="width:'+g.pct+'%"></em></u><small class="pct">'+g.pct+'%</small></div></div>';
+    '<div><small>'+esc(title)+'</small><b>'+esc(g.miss)+'</b><small>'+esc(g.sub)+'</small><u>'+(g.std?gBar(g.pct,g.tier,i):'<em style="width:'+g.pct+'%"></em>')+'</u><small class="pct">'+g.pct+'%</small></div></div>';
 }
 // il più vicino fra gli esercizi del giorno: prima le medaglie, poi i record
 function homeGoal(day){
@@ -3227,7 +3299,7 @@ function renderModal(){
   }else if(m.t==='gwon'||m.t==='gmem'||m.t==='gvid'){b=memModal(m);
   }else if(m.t==='bkready'){
     b='<h2>Backup completo pronto</h2><p class="muted">'+(m.blob.size/1e6).toFixed(m.blob.size<1e7?1:0).replace('.',',')+' MB · dati e '+m.n+(m.n===1?' foto o video':' foto e video')+(m.lost?'. '+m.lost+' non sono su questo telefono e restano fuori':'')+'.</p><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="bkgo">Salva il file</button></div>';
-  }else if(m.t==='gadd'||m.t==='gth'){b=goalModal(m);
+  }else if(m.t==='gadd'||m.t==='gth'||m.t==='gview'){b=goalModal(m);
   }else if(m.t==='sex'){
     b='<h2>Sei maschio o femmina?</h2><p class="muted">Serve per le tabelle di forza e per la figura. Lo puoi cambiare in Profilo, «Dati personali».</p><button class="big" data-a="sex" data-s="m">Maschio</button><button class="big" data-a="sex" data-s="f">Femmina</button>';
   }else if(m.t==='goal'){
@@ -3305,7 +3377,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mcat':case 'mskipcat':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'pedit':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.reorder=false;ui.set=false;ui.gdet=null;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='list';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.reorder=false;ui.set=false;ui.gdet=null;ui.gcat=null;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='list';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'hday':{ui.hday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gotoex':{const s=curSession();s.cur=+t.i;save();render();window.scrollTo(0,0);break;}
@@ -3429,8 +3501,8 @@ function act(a,t){
   case 'pmove':{const i=db.plans.indexOf(plan(t.p)),j=i+(+t.dir);if(i<0||j<0||j>=db.plans.length)break;db.plans.splice(j,0,db.plans.splice(i,1)[0]);save();render();break;}
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
   case 'settings':ui.set=true;render();window.scrollTo(0,0);break;
-  case 'ghard':case 'gopen':case 'glist':case 'gacc':case 'grej':case 'gadd':case 'gsave':case 'goedit':case 'gthsave':case 'gthreset':case 'goff':case 'gon':goalAct(a,t);break;
-  case 'badges':ui.gdet=null;ui.set=false;ui.tab='ob';render();window.scrollTo(0,0);break;
+  case 'ghard':case 'gopen':case 'glist':case 'gacc':case 'grej':case 'gadd':case 'gsave':case 'goedit':case 'gthsave':case 'gthreset':case 'goff':case 'gon':case 'gcat':case 'gview':goalAct(a,t);break;
+  case 'badges':ui.gdet=null;ui.gcat=null;ui.set=false;ui.tab='ob';render();window.scrollTo(0,0);break;
   case 'lvview':ui.lvview=t.v;render();break;
   case 'zex':{ui.zona[t.u]=t.k;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'lvex':ui.lvex=t.k;render();break;
@@ -3600,6 +3672,10 @@ function chg(k,v,el){
   else if(k==='dtitle'){findDay(plan(ui.pid),e.target.dataset.d).title=v.trim()||'Giorno';save();}
   else if(k==='teunit'){ui.te.unit=v;renderModal();}
   else if(k==='gex'){ui.gf.i=+v;renderModal();}
+  else if(k==='gft'){ui.gf={t:v,k:'peso',i:0,v:''};renderModal();}
+  else if(k==='gmk'){ui.gf.k=v;ui.gf.v='';renderModal();}
+  else if(k.startsWith('gvh:')){gCfg().view.hide[k.slice(4)]=!el.checked;save();render();}
+  else if(k.startsWith('gvn:')){gCfg().view.n[k.slice(4)]=+v;save();render();}
   else if(k==='mjump')mdGo(+v);
   else if(k==='xtype'){ui.xd.type=v;renderModal();}
   else if(k==='xside')ui.xd.side=el.checked;
