@@ -53,7 +53,6 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .grid td{background:#ffffff12}
 .grid th.dt.ed{color:#fff;background:#ff3b3040;border-radius:10px;cursor:pointer}
 .grid th.dt{min-width:46px;font-size:12px;padding:6px 2px;font-weight:400}
-.grid th.wk{min-width:30px;padding:6px 2px}
 .grid th small{display:block;font-size:11px;font-weight:400}
 .grid td b{display:block;font-weight:600}
 .grid td i{display:block;font-style:normal;font-size:12px;color:var(--ac);letter-spacing:1px;line-height:1}
@@ -269,7 +268,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .month{cursor:pointer}.mdays.bigm{gap:6px;margin-top:8px}.mdays.bigm em{font-size:12px}.mdays.bigm i{display:flex;align-items:center;justify-content:center;border-radius:10px;font-style:normal;font-size:14px;color:#fff}
 #xmus svg{display:block;max-height:250px;margin:6px auto}#xmus path[data-a]{cursor:pointer}
 .trfull{position:fixed;inset:0;z-index:58;background:#0b0b0d;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(20px + var(--st)) 12px calc(14px + var(--sa));text-align:center;overflow:auto}
-.trfull>:first-child{margin-top:auto;font-size:22px}.trfull .timer{font-size:min(38vw,190px);font-weight:800;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}.trfull h2{margin:0}.trfull .next{font-size:30px;line-height:1.25;font-weight:800}.trfull .plates{width:100%;max-width:420px}.trfull button{width:100%;max-width:536px;flex:0 0 auto;margin:0}.trfull button[data-a=skiprest],.trfull button[data-a=trrest]{margin-top:auto;min-height:92px;font-size:28px}
+.trfull>:first-child{margin-top:auto;font-size:18px}.trfull .timer{font-size:min(30vw,130px);font-weight:800;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}.trfull h2{margin:0}.trfull .next{font-size:23px;line-height:1.25;font-weight:800}.trfull .plates{width:100%;max-width:420px}.trfull button{width:100%;max-width:536px;flex:0 0 auto;margin:0}.trfull button[data-a=skiprest],.trfull button[data-a=trrest]{margin-top:auto;min-height:76px;font-size:22px}
 .cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;text-align:center;margin:8px 0 14px}.cups b{display:block;font-size:13px;margin-top:2px}.cups small{display:block;color:var(--mu);font-size:11px}
 .trileg div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0}.trileg div b{width:100%;font-size:13px}.trileg div span{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600}
 .cvleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:4px 0}.cvleg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
@@ -312,11 +311,16 @@ input.sw{-webkit-appearance:none;appearance:none;width:48px;height:28px;flex:0 0
 body.lock{overflow:hidden;height:100dvh;min-height:0}
 body.lock #app{height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(78px + var(--sa))}
 body.lock #app>*{flex:0 0 auto}body.lock #app h2{margin:4px 0;font-size:20px}body.lock #app>.big{margin:6px 0}
-body.lock #app>.gridw,body.lock #app>.fill{flex:1 1 0;min-height:62px;overflow:auto;margin:6px 0}body.lock .gridw thead th{position:sticky;top:0;z-index:1;background:var(--card)}
+body.lock #app>.gridw{flex:0 1 auto;min-height:62px;overflow:auto;margin:6px 0}body.lock #app>.fill{flex:1 1 0;min-height:62px;overflow:hidden auto;touch-action:pan-y;margin:6px 0}body.lock .fill .gridw{overflow:hidden}body.lock .fill .grid th,body.lock .fill .grid td{min-width:0}body.lock #app>button[data-a=startex]{margin:auto 0 0;min-height:88px;font-size:28px}body.lock #fatto{margin:0}body.lock .gridw thead th{position:sticky;top:0;z-index:1;background:var(--card)}
 body.lock #app:has(#serie)>.legbest,body.lock #app:has(#serie)>.legdots,body.lock #app:has(#serie)>h2+.muted{display:none}
 body.lock #app:has(#serie) .gridw thead small{display:none}body.lock #app:has(#serie) .grid td,body.lock #app:has(#serie) .grid th{padding-top:2px;padding-bottom:2px;height:auto}
-body.lock .serie .now{font-size:19px;align-items:center}body.lock .serie .now em{font-size:34px}body.lock .serie .wd,body.lock .serie .step,body.lock .serie .qk,body.lock .serie .kp{margin:3px 0}body.lock .serie .kp{gap:4px}
-body.lock .card.serie{margin:4px 0;padding:8px}body.lock .serie .wd{min-height:40px;padding:2px 10px}body.lock .serie .wd .v{font-size:28px}body.lock .serie .step button,body.lock .serie .step .disp{min-height:38px}body.lock .serie .step .disp{font-size:24px}body.lock .serie .kp button{min-height:clamp(30px,4.2dvh,44px);font-size:20px}body.lock .serie .qk button{min-height:34px}body.lock .serie .row button{min-height:38px}body.lock .serie .row{margin:3px 0 0}body.lock .serie .hint{margin:2px 0;font-size:12px}
+body.lock .serie .now{font-size:19px;align-items:center}body.lock .serie .now em{font-size:34px}body.lock .serie .wd,body.lock .serie .step,body.lock .serie .qk{margin:3px 0}
+body.lock .card.serie{margin:4px 0;padding:8px}
+body.lock #app:has(.serie .kp){padding-bottom:calc(8px + var(--sa))}body.lock #app:has(.serie .kp)>nav.tabs{display:none}
+body.lock #app:has(.serie .kp)>.gridw{flex:0 0 auto;max-height:96px;min-height:0}
+body.lock #app>.card.serie:has(.kp){flex:1 1 0;min-height:0;display:flex;flex-direction:column}body.lock .serie>*{flex:0 0 auto}
+body.lock .serie>.kp{flex:1 1 0;grid-auto-rows:1fr;gap:7px;margin:5px 0}
+body.lock .serie>.kp button{min-height:30px;max-height:76px;height:100%;font-size:30px;font-weight:700;background:#3b3c46;border:1px solid #646674;border-radius:14px}body.lock .serie .wd{min-height:40px;padding:2px 10px}body.lock .serie .wd .v{font-size:28px}body.lock .serie .step button,body.lock .serie .step .disp{min-height:38px}body.lock .serie .step .disp{font-size:24px}body.lock .serie .qk button{min-height:34px}body.lock .serie .row button{min-height:38px}body.lock .serie .row{margin:3px 0 0}body.lock .serie .hint{margin:2px 0;font-size:12px}
 h2.gcat small{font-size:14px;color:var(--mu);font-weight:400}.mlock{display:flex;align-items:center;justify-content:center;flex:0 0 auto!important;border:2px dashed #6a6a72;border-radius:50%;color:#8d8d95;font-weight:800;box-sizing:border-box}.gtop{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.gtop>b{font-size:18px}.gtop small{color:var(--mu)}.gtop>u{display:block;width:100%;height:9px;border-radius:5px;background:var(--bg);overflow:hidden}.gtop>u em{display:block;height:100%}.gcnt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center;width:100%;margin-top:6px;font-size:12px;color:var(--mu)}.gcnt b{display:block;font-size:18px;color:var(--tx)}
 h2.gcat{font-size:24px;margin:18px 0 4px}.medalwin .mwhat{color:#fff;margin:2px 0}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none;-webkit-touch-callout:none}
@@ -331,7 +335,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=101; // da aumentare insieme a CACHE in sw.js
+const VER=102; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -805,9 +809,9 @@ function renderSession(){
     h+='<div class="trfull"><div class="muted">'+esc(ex.name)+' · recupero</div><div id="timer" class="timer">'+fmtRest(left)+'</div><div class="next">'+esc(nx)+'</div><button class="big primary" data-a="skiprest">Salta recupero</button></div>';
   }
   if(idx<0){
-    h+='<div class="card" id="fatto"><b class="ok">✓ Esercizio completato</b><button class="big primary" data-a="nextex">'+(s.cur+1>=exs.length?'Vai al riepilogo':'Prossimo esercizio')+'</button></div>';
     const sel=ui.gsel;ui.gsel=s.id; // il filo di oggi in evidenza
     h+='<div class="fill">'+exCards({id:d.id,title:d.title,exercises:[ex]},daySessions(d).slice(-8))+grid+'</div>';
+    h+='<div class="card" id="fatto"><b class="ok">✓ Esercizio completato</b><button class="big primary" data-a="nextex">'+(s.cur+1>=exs.length?'Vai al riepilogo':'Prossimo esercizio')+'</button></div>';
     ui.gsel=sel;
   }else if(!started){
     h+='<button class="big primary" data-a="startex">Inizia esercizio</button>';
@@ -945,7 +949,7 @@ function celebrate(name,g,up){
 }
 function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   const n=setsOf(ex);
-  let h='<div class="gridw"><table class="grid"><thead><tr><th class="dt">Data</th><th class="wk"></th>';
+  let h='<div class="gridw"><table class="grid"><thead><tr><th class="dt">Data</th>';
   for(let i=0;i<n;i++)h+='<th>S'+(i+1)+'<small>'+target(ex,i)+'</small></th>';
   h+=(editable==='all'?'<th></th>':'')+'</tr></thead><tbody>';
   const maxW=Math.max(6,curWeek||0,...db.sessions.filter(s=>s.planId===p.id&&s.dayId===dayId).map(s=>s.week));
@@ -953,7 +957,7 @@ function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   for(let w=1;w<=maxW;w++){
     const cells=cellsFor(p,dayId,ex.id,w),cur=w===curWeek,top=best&&best.w===w;
     const ss=sessionFor(p,dayId,w);
-    h+='<tr class="'+(cur?'cur ':'')+(top?'best':'')+'"><th class="dt'+(dtAtt(editable,ss)?' ed':'')+'"'+dtAtt(editable,ss,p,dayId,w)+'>'+(ss?(top?'★ ':'')+shortDate(ss.start):(editable==='all'?'+':''))+'</th><th class="wk">'+w+'</th>';
+    h+='<tr class="'+(cur?'cur ':'')+(top?'best':'')+'"><th class="dt'+(dtAtt(editable,ss)?' ed':'')+'"'+dtAtt(editable,ss,p,dayId,w)+'>'+(ss?(top?'★ ':'')+shortDate(ss.start):(editable==='all'?'+<small>sett. '+w+'</small>':''))+'</th>';
     for(let i=0;i<n;i++)h+='<td class="'+(cur&&i===activeI?'act':'')+'"'+cellAtt(editable,cur,ex,w,i)+'>'+cellHTML(ex,cells[i])+'</td>';
     if(editable==='all')h+=ss?'<td class="rd" data-a="rowdel" data-ex="'+ex.id+'" data-w="'+w+'" aria-label="Cancella la riga">✕</td>':'<td class="rd"></td>';
     h+='</tr>';
@@ -2271,6 +2275,7 @@ function gChoices(){
 }
 const misNow=k=>{const l=measSorted().map(m=>misVal(m,k)).filter(v=>v!=null);return l.length?Math.round(l[l.length-1]*10)/10:null;};
 function goalModal(m){
+  if(m.t==='emenu')return '<h2>Modifica</h2>'+((plan(ui.pid)||activePlan()).days.length?'<button class="big" data-a="edata">Modifica dati</button>':'')+'<button class="big" data-a="toggleedit">Edita scheda</button><button class="big" data-a="closemodal">Annulla</button>';
   if(m.t==='gview'){
     const c=gCfg();
     const cats=gCats(c),move=(k,d,i,t)=>'<button data-a="gvmove" data-k="'+k+'" data-d="'+d+'" aria-label="'+t+'"'+((d<0?i===0:i===cats.length-1)?' disabled':'')+'>'+(d<0?'▲':'▼')+'</button>';
@@ -3176,7 +3181,7 @@ function renderPlanTab(){
     }
     h+='</div>';
   });
-  const eb='<button class="editbox'+(ed?' on':' slim')+'" data-a="toggleedit"><span class="ico">'+I.edit+'</span><span class="lb">'+(ed?'Fine':'Modifica scheda')+'</span></button>';
+  const eb='<button class="editbox'+(ed?' on':' slim')+'" data-a="'+(ed?'toggleedit':'emenu')+'"><span class="ico">'+I.edit+'</span><span class="lb">'+(ed?'Fine':'Modifica')+'</span></button>';
   if(ed){
     h+='<button class="big" data-a="dadd">+ Giorno</button><div class="row">'+(isAct?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Usa questa</button>')+'<button data-a="dupplan">Duplica scheda</button><button class="danger" data-a="delplan">Elimina scheda</button></div>'+eb;
   }else{
@@ -3190,11 +3195,11 @@ function renderDayView(){
   if(!d){ui.dview=null;return renderPlanTab();}
   const w=p.id===db.activePlanId?weekNow(p):0;
   let h='<div class="tophead"><h1>'+esc(d.title)+'</h1><button data-a="dayback">‹ Scheda</button></div>';
-  h+='<div class="row"><button class="'+(ui.dedit?'primary':'')+'" data-a="dedit">'+(ui.dedit?'Fine modifica dati':'Modifica dati')+'</button></div>';
   if(!d.exercises.length)h+='<p class="muted">Nessun esercizio.</p>';
   d.exercises.forEach(ex=>{
     h+='<div class="card"><h3>'+esc(ex.name)+' <span class="sxr">'+summary(ex)+'</span></h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × massimo possibile':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,w,ex,-1,ui.dedit?'all':false)+'</div>';
   });
+  h+=ui.dedit?'<button class="big primary" data-a="dedit">Fine modifica dati</button>':'<button class="editbox slim" data-a="emenu"><span class="ico">'+I.edit+'</span><span class="lb">Modifica</span></button>';
   return h;
 }
 function renderPlanList(){
@@ -3321,7 +3326,7 @@ function renderModal(){
   }else if(m.t==='gwon'||m.t==='gmem'||m.t==='gvid'){b=memModal(m);
   }else if(m.t==='bkready'){
     b='<h2>Backup completo pronto</h2><p class="muted">'+(m.blob.size/1e6).toFixed(m.blob.size<1e7?1:0).replace('.',',')+' MB · dati e '+m.n+(m.n===1?' foto o video':' foto e video')+(m.lost?'. '+m.lost+' non sono su questo telefono e restano fuori':'')+'.</p><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="bkgo">Salva il file</button></div>';
-  }else if(m.t==='gadd'||m.t==='gth'||m.t==='gview'){b=goalModal(m);
+  }else if(m.t==='gadd'||m.t==='gth'||m.t==='gview'||m.t==='emenu'){b=goalModal(m);
   }else if(m.t==='sex'){
     b='<h2>Sei maschio o femmina?</h2><p class="muted">Serve per le tabelle di forza e per la figura. Lo puoi cambiare in Profilo, «Dati personali».</p><button class="big" data-a="sex" data-s="m">Maschio</button><button class="big" data-a="sex" data-s="f">Femmina</button>';
   }else if(m.t==='goal'){
@@ -3515,7 +3520,9 @@ function act(a,t){
   case 'calyear':ui.cy=(ui.cy||+today().slice(0,4))+ +t.d;ui.cd=null;ui.cm=null;ui.calStill=false;renderApp();break;
   case 'calday':ui.cd=ui.cd===t.d?null:t.d;ui.calStill=true;renderApp();break;
   /* scheda */
-  case 'toggleedit':ui.editing=!ui.editing;ui.dview=null;render();break;
+  case 'toggleedit':ui.editing=!ui.editing;ui.dview=null;ui.modal=null;render();break;
+  case 'emenu':ui.modal={t:'emenu'};render();break;
+  case 'edata':{const p=plan(ui.pid)||activePlan();ui.dview=ui.dview||(p.days.find(x=>x.id===ui.pday)||p.days[p.id===db.activePlanId?nextDayIdx(p):0]).id;ui.dedit=true;ui.modal=null;render();window.scrollTo(0,0);break;}
   case 'pday':{ui.pday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'dayopen':ui.dview=t.d;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'dayback':ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
