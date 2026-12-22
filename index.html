@@ -304,6 +304,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 #fx .rays{width:auto;height:auto;inset:0;left:0;top:0;background:radial-gradient(circle at 50% 42%,var(--mc) 0,var(--md,#000) 38%,#000 82%);opacity:.6;-webkit-mask:none;mask:none;animation:none}
 .medalwin{position:relative;isolation:isolate;background:none}.medalwin::before{content:'';position:absolute;inset:-16px -16px 0;z-index:-1;border-radius:24px;background:radial-gradient(circle at 50% 30%,var(--mc,#ffd24a) 0,var(--md,#a87400) 36%,transparent 78%);opacity:.55}.medalwin h2{color:var(--mc,var(--wa))}
 .goalbox u em{background:var(--mc)!important}
+.grow2 button[data-a=gmem]{flex:0 0 auto;font-size:13px;padding:8px 10px}.gmem textarea{min-height:64px;margin-top:8px}.mview{border-radius:14px;overflow:hidden;background:var(--bg);color:var(--mu);text-align:center;font-size:13px;margin:8px 0}.mview img,.mview video{display:block;width:100%;max-height:56vh;object-fit:contain}.gmem .big{margin:8px 0 0}
 h2.gcat small{font-size:14px;color:var(--mu);font-weight:400}.mlock{display:flex;align-items:center;justify-content:center;flex:0 0 auto!important;border:2px dashed #6a6a72;border-radius:50%;color:#8d8d95;font-weight:800;box-sizing:border-box}.gtop{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.gtop>b{font-size:18px}.gtop small{color:var(--mu)}.gtop>u{display:block;width:100%;height:9px;border-radius:5px;background:var(--bg);overflow:hidden}.gtop>u em{display:block;height:100%}.gcnt{display:flex;justify-content:space-around;width:100%;margin-top:6px;font-size:12px;color:var(--mu)}.gcnt b{display:block;font-size:18px;color:var(--tx)}
 h2.gcat{font-size:24px;margin:18px 0 4px}.medalwin .mwhat{color:#fff;margin:2px 0}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none;-webkit-touch-callout:none}
@@ -318,7 +319,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=97; // da aumentare insieme a CACHE in sw.js
+const VER=98; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -2010,7 +2011,7 @@ async function animPre(){
 /* ---- Obiettivi: medaglie ---- */
 // lo stile scelto fra i venti disegni di medalArt
 const MEDAL_STYLE=1;
-const gCfg=()=>{const g=db.goals=db.goals||{};g.off=g.off||{};g.th=g.th||{};g.mine=g.mine||[];g.rej=g.rej||{};return g;};
+const gCfg=()=>{const g=db.goals=db.goals||{};g.off=g.off||{};g.th=g.th||{};g.mine=g.mine||[];g.rej=g.rej||{};g.notes=g.notes||{};g.media=g.media||{};return g;};
 const GCATS=[['forza','Coppe dei massimali'],['mus','Medaglie dei muscoli'],['corpo','Corpo'],['cost','Costanza'],['mine','Stendardi']];
 const um=u=>u==='rip'?'rep':u; // nei dati l'unità resta 'rip', a schermo si scrive 'rep'
 const gNum=(v,u)=>fmtW(Math.round(v*10)/10)+(u?(u==='%'?'':' ')+um(u):'');
@@ -2191,7 +2192,9 @@ function renderGoal(g){
     const a=v=>g.neg?-v:v,B=g.th.map((t,i)=>{const e=single||i>4?(g.neg?0:1e6):a(g.th[i+1]),k=single?g.lv-1:i;return [Math.min(a(t),e),Math.max(a(t),e),MED[k][0],MED[k][1]];});
     h+=timeChart('gd_'+g.id,'Nel tempo',[{name:g.name,data:series.map(p=>({date:p.d,v:a(p.v)}))}],u,{flat:true,bands:B,lim:n?a(n.t):null});
   }
-  const row=(tier,off,text)=>'<div class="card grow2">'+(off?nextArt(g,tier,46):medalArt(artOf(g),tier,46))+'<span><b>'+MED[tier][0]+'</b><small>'+text+'</small></span></div>';
+  const c=gCfg(),row=(tier,off,text)=>{
+    const k=g.id+'_'+(tier+1),has=c.media[k]||c.notes[k]; // un ricordo resta anche se il livello si perde
+    return '<div class="card grow2">'+(off?nextArt(g,tier,46):medalArt(artOf(g),tier,46))+'<span><b>'+MED[tier][0]+'</b><small>'+text+'</small></span>'+(has||!off?'<button data-a="gmem" data-k="'+k+'" data-i="'+(tier+1)+'" data-n="'+esc(g.name)+'">'+(has?'Vedi ricordo':'+ Ricordo')+'</button>':'')+'</div>';};
   h+='<h3>'+(single?'Lo stendardo':'I sei livelli')+'</h3>';
   g.th.forEach((t,i)=>{
     const got=single?g.tier:i<g.tier,d=dates&&dates[i];
@@ -2236,8 +2239,8 @@ function goalAct(a,t){
   case 'gthreset':if(c.th[ui.gdet])delete c.th[ui.gdet][c.hard?'h':'n'];ui.modal=null;changed();break;
   case 'goff':{
     const mine=c.mine.some(q=>q.id===ui.gdet);
-    if(!ask(mine?'Eliminare questo obiettivo?':'Togliere questo obiettivo? Lo puoi rimettere in fondo alla pagina.'))break;
-    if(mine)c.mine=c.mine.filter(q=>q.id!==ui.gdet);else c.off[ui.gdet]=true;
+    if(!ask(mine?'Eliminare questo obiettivo, con i suoi ricordi?':'Togliere questo obiettivo? Lo puoi rimettere in fondo alla pagina.'))break;
+    if(mine){c.mine=c.mine.filter(q=>q.id!==ui.gdet);[c.media,c.notes].forEach((o,i)=>Object.keys(o).filter(k=>k.startsWith(ui.gdet+'_')).forEach(k=>{if(i)delete o[k];else mediaDel(k).catch(()=>{});}));}else c.off[ui.gdet]=true;
     ui.gdet=null;changed();window.scrollTo(0,0);break;}
   case 'gon':delete c.off[t.id];changed();break;
   }
@@ -2262,6 +2265,169 @@ function checkBadges(records,kinds){
   const ord={mus:0,cost:1,corpo:1,forza:2,mine:3};news.sort((a,b)=>(a.g==='crown')-(b.g==='crown')||a.tier-b.tier||ord[a.g]-ord[b.g]);
   if(!ui.modal&&(news.length||(records&&records.length)))ui.modal={t:'medal',i:0,news:news.map(g=>({id:g.id,g:g.g,name:g.name,tier:g.tier,val:g.val==null?'':gV(g,g.val),th:gV(g,g.th[g.th.length===1?0:g.tier-1])})),records:records||[]};
 }
+/* ---- Ricordi: foto, video e commento di ogni livello vinto ----
+   Chiave = obiettivo_livello. I commenti e l'elenco stanno nei dati; foto e video in un archivio a parte (IndexedDB),
+   come sequenza di byte perché Safari a volte perde i file salvati così come sono. */
+function mediaDB(mode,fn){
+  return new Promise((res,rej)=>{
+    const o=indexedDB.open(LS+'.media',1);
+    o.onupgradeneeded=()=>o.result.createObjectStore('m');
+    o.onerror=()=>rej(o.error);
+    o.onsuccess=()=>{
+      const t=o.result.transaction('m',mode),q=fn(t.objectStore('m')),end=f=>()=>{o.result.close();f();};
+      t.oncomplete=end(()=>res(q.result));t.onabort=t.onerror=end(()=>rej(t.error)); // la scrittura è sicura solo a transazione chiusa
+    };
+  });
+}
+const MURL={};
+const mediaFree=k=>{if(MURL[k]){URL.revokeObjectURL(MURL[k]);delete MURL[k];}};
+async function mediaPut(k,blob){
+  const buf=await blob.arrayBuffer(),type=blob.type.split(';')[0];
+  await mediaDB('readwrite',st=>st.put({buf,type},k));
+  mediaFree(k);gCfg().media[k]=type.startsWith('video')?'v':'i';save();
+}
+async function mediaDel(k){await mediaDB('readwrite',st=>st.delete(k));mediaFree(k);delete gCfg().media[k];save();}
+// riempie i riquadri appena comparsi con la foto o il video salvati
+async function mediaShow(el){
+  const k=el.dataset.mk,v=gCfg().media[k]==='v';el.removeAttribute('data-mk');
+  try{
+    if(!MURL[k]){const m=await mediaDB('readonly',st=>st.get(k));if(!m){el.textContent='Questo '+(v?'video':'ricordo')+' non è su questo telefono: era in un altro backup.';return;}MURL[k]=URL.createObjectURL(new Blob([m.buf],{type:m.type}));}
+    const x=document.createElement(v?'video':'img');if(v){x.controls=true;x.playsInline=true;x.preload='metadata';}else x.alt='Foto del ricordo';
+    x.src=MURL[k];el.replaceChildren(x);
+  }catch(e){el.textContent='Non riesco ad aprirlo.';}
+}
+new MutationObserver(()=>document.querySelectorAll('[data-mk]').forEach(mediaShow)).observe(document.body,{childList:true,subtree:true});
+const memHTML=k=>{
+  const c=gCfg(),m=c.media[k];
+  return '<div class="gmem">'+(m?'<div class="mview" data-mk="'+k+'"></div><div class="row"><button data-a="memadd" data-k="'+k+'">Sostituisci</button><button class="danger" data-a="memdel" data-k="'+k+'">Elimina</button></div>':'<button class="big" data-a="memadd" data-k="'+k+'">Aggiungi foto o video</button>')+
+    '<textarea data-in="gnote:'+k+'" placeholder="Commento (facoltativo)" aria-label="Commento">'+esc(c.notes[k]||'')+'</textarea></div>';
+};
+function memPick(k){
+  const f=document.createElement('input');f.type='file';f.accept='image/*,video/*';f.hidden=true;document.body.appendChild(f);
+  f.oncancel=()=>f.remove();
+  f.onchange=async()=>{
+    const x=f.files[0];f.remove();if(!x)return;
+    if(x.type.startsWith('video')){ui.modal={t:'gvid',k,back:ui.modal,file:x,url:URL.createObjectURL(x)};render();return;}
+    try{await mediaPut(k,await photoSmall(x));render();toast('Foto salvata ✓');}catch(e){toast('Foto non salvata: formato non valido o memoria piena');}
+  };
+  f.click();
+}
+// foto: lato lungo al massimo 1600 punti
+async function photoSmall(file){
+  const u=URL.createObjectURL(file),im=new Image();
+  try{
+    im.src=u;await im.decode();
+    const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('foto')),'image/jpeg',.82));
+  }finally{URL.revokeObjectURL(u);}
+}
+const VMAX=30;
+// video: si riproduce il pezzo scelto e lo si registra più piccolo (720p), quindi ci mette quanto dura
+async function videoSmall(v,start,prog){
+  const type=['video/mp4','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t)),k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));
+  const c=document.createElement('canvas');if(!type||!c.captureStream||!v.videoWidth)throw new Error('no');
+  c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;
+  const g=c.getContext('2d'),st=c.captureStream(30);let ac=null;
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();const d=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(d);d.stream.getAudioTracks().forEach(t=>st.addTrack(t));}catch(e){}
+  try{
+    v.pause();v.muted=false;v.controls=false;
+    if(Math.abs(v.currentTime-start)>.05)await new Promise(res=>{v.onseeked=res;v.currentTime=start;});
+    const rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:2500000,audioBitsPerSecond:96000}),parts=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
+    const end=new Promise((res,rej)=>{rec.onstop=res;rec.onerror=()=>rej(new Error('rec'));});
+    g.drawImage(v,0,0,c.width,c.height);rec.start(1000);await v.play();
+    let lost=false;
+    await new Promise(res=>{const step=()=>{
+      if(document.hidden||!v.isConnected){lost=true;res();return;}
+      g.drawImage(v,0,0,c.width,c.height);prog(Math.min(1,(v.currentTime-start)/Math.min(VMAX,v.duration-start)));
+      if(v.ended||v.currentTime>=start+VMAX)res();else requestAnimationFrame(step);
+    };step();});
+    v.pause();rec.stop();await end;
+    if(lost)throw new Error('lost');
+    const b=new Blob(parts,{type});if(b.size<1000)throw new Error('vuoto');return b;
+  }finally{st.getTracks().forEach(t=>t.stop());if(ac)ac.close().catch(()=>{});}
+}
+async function vidSave(){
+  const m=ui.modal,v=$('#gvid');if(!m||m.busy||!v)return;
+  if(v.error){toast('Questo video non si legge: scegline un altro');return;}
+  if(!(v.duration>0)||!isFinite(v.duration)){toast('Aspetta che il video si carichi');return;}
+  const short=v.duration<=VMAX+.5,start=short?0:Math.min(+($('#gvstart')||{}).value||0,v.duration-VMAX);
+  m.busy=true;const go=$('#gvgo'),no=$('#gvno');go.disabled=no.disabled=true;
+  try{
+    let b=m.file;
+    if(!(short&&b.size<=15e6)){
+      try{b=await videoSmall(v,start,x=>{go.textContent='Riduco il video… '+Math.round(x*100)+'%';});if(short&&b.size>m.file.size)b=m.file;}
+      catch(e){if(e.message==='lost')throw e;if(!short||m.file.size>80e6)throw new Error('long');b=m.file;} // telefono che non sa ridurre: va bene com'è se è corto
+    }
+    await mediaPut(m.k,b);URL.revokeObjectURL(m.url);ui.modal=m.back;render();toast('Video salvato ✓');
+  }catch(e){m.busy=false;renderModal();toast(e.message==='lost'?'Interrotto: tieni l’app aperta finché finisce':e.message==='long'?'Non riesco a ridurlo: taglialo a 30 secondi in Foto e riprova':'Video non salvato: memoria piena?');}
+}
+function memModal(m){
+  if(m.t==='gvid')return '<h2>Video del ricordo</h2><div class="mview"><video id="gvid" src="'+m.url+'" playsinline controls preload="auto"></video></div><div id="gvcut"></div>'+
+    '<div class="row"><button id="gvno" data-a="vidback">Annulla</button><button id="gvgo" class="primary" data-a="vidsave">Salva</button></div>';
+  if(m.t==='gwon')return '<h2>Obiettivi vinti</h2><p class="muted">Se vuoi, aggiungi un ricordo. Lo ritrovi dentro ogni obiettivo.</p>'+
+    m.l.map(x=>'<div class="card"><div class="mline">'+medalArt(artOf(x),x.tier-1,52)+'<span><b>'+esc(x.name)+'</b><br>'+GKIND[x.g][0]+' '+MED[x.tier-1][0]+' · '+esc(x.val)+'</span></div>'+memHTML(x.id+'_'+x.tier)+'</div>').join('')+
+    '<button class="big primary" data-a="closemodal">Fatto</button>';
+  return '<h2>'+esc(m.name)+'</h2><p class="muted">Ricordo del livello '+MED[m.tier-1][0]+'</p>'+memHTML(m.k)+'<button class="big primary" data-a="closemodal">Fatto</button>';
+}
+// video più lungo di 30 secondi: si sceglie da dove parte
+document.addEventListener('loadedmetadata',e=>{
+  if(e.target.id!=='gvid')return;const d=e.target.duration,box=$('#gvcut');if(!box||!(d>VMAX+.5)||!isFinite(d))return;
+  box.innerHTML='<p class="muted">Dura '+fmtRest(Math.round(d))+': si salvano 30 secondi. Scegli da dove partire.</p><input id="gvstart" type="range" min="0" max="'+(d-VMAX).toFixed(1)+'" step="0.5" value="0" aria-label="Inizio del pezzo da salvare">';
+  $('#gvstart').oninput=x=>{e.target.currentTime=+x.target.value;};
+},true);
+/* backup completo: uno zip senza compressione con i dati e tutte le foto e i video */
+const CRCT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0;});
+const crc32=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0;};
+const MEXT={'image/jpeg':'jpg','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+function zipPack(files){ // [{name,buf}]
+  const parts=[],dir=[];let off=0;
+  files.forEach(f=>{
+    const n=new TextEncoder().encode(f.name),u=new Uint8Array(f.buf),crc=crc32(u);
+    const head=(sig,len,cd)=>{const b=new DataView(new ArrayBuffer(len)),o=cd?2:0;b.setUint32(0,sig,true);if(cd)b.setUint16(4,20,true);b.setUint16(4+o,20,true);b.setUint16(12+o,33,true);b.setUint32(14+o,crc,true);b.setUint32(18+o,u.length,true);b.setUint32(22+o,u.length,true);b.setUint16(26+o,n.length,true);if(cd)b.setUint32(42,off,true);return b;};
+    dir.push(head(0x02014b50,46,true),n);
+    parts.push(head(0x04034b50,30),n,new Blob([u]));off+=30+n.length+u.length;
+  });
+  const dl=dir.reduce((x,d)=>x+d.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,dl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...dir,e],{type:'application/zip'});
+}
+async function zipRead(file){ // solo zip senza compressione, come quelli dell'app
+  const tail=await file.slice(-66000).arrayBuffer(),t=new DataView(tail);let e=tail.byteLength-22;
+  while(e>=0&&t.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  const n=t.getUint16(e+10,true),dl=t.getUint32(e+12,true),d0=t.getUint32(e+16,true),d=new DataView(await file.slice(d0,d0+dl).arrayBuffer()),out=[];
+  for(let i=0,p=0;i<n;i++){
+    if(d.getUint32(p,true)!==0x02014b50)throw new Error('zip');
+    const nl=d.getUint16(p+28,true),at=d.getUint32(p+42,true),size=d.getUint32(p+20,true),name=new TextDecoder().decode(new Uint8Array(d.buffer,p+46,nl));
+    if(d.getUint16(p+10,true)!==0)throw new Error('zip');
+    const h=new DataView(await file.slice(at,at+30).arrayBuffer()),b0=at+30+h.getUint16(26,true)+h.getUint16(28,true);
+    out.push({name,blob:file.slice(b0,b0+size)});p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+  }
+  return out;
+}
+async function exportFull(){
+  toast('Preparo il backup completo…');
+  try{
+    const files=[],lost=[];
+    for(const k of Object.keys(gCfg().media)){const m=await mediaDB('readonly',st=>st.get(k));if(m)files.push({name:'ricordi/'+k+'.'+(MEXT[m.type]||'bin'),buf:m.buf});else lost.push(k);}
+    files.unshift({name:'palestra-backup.json',buf:new TextEncoder().encode(JSON.stringify(Object.assign({},db,{lastExport:new Date().toISOString()}),null,1)).buffer});
+    // il file è pronto: il tocco sul tasto serve al telefono per aprire la condivisione
+    ui.modal={t:'bkready',blob:zipPack(files),n:files.length-1,lost:lost.length};render();
+  }catch(e){toast('Backup completo non riuscito: memoria piena?');}
+}
+async function importZip(file){
+  try{
+    const l=await zipRead(file),j=l.find(f=>f.name==='palestra-backup.json');if(!j)throw new Error('zip');
+    const d=JSON.parse(await j.blob.text());if(!Array.isArray(d.plans)||!Array.isArray(d.sessions))throw new Error('bad');
+    again=()=>importZip(file);const ok=ask('Sostituire tutti i dati attuali, con foto e video, con quelli del file?');again=null;if(!ok)return;
+    toast('Importo foto e video…');
+    const med=[];for(const f of l){const m=f.name.match(/^ricordi\/([\w-]+)\.(\w+)$/),type=m&&Object.keys(MEXT).find(t=>MEXT[t]===m[2]);if(type)med.push([m[1],{buf:await f.blob.arrayBuffer(),type}]);}
+    // tutto in una volta: se qualcosa va storto restano i dati di prima
+    await mediaDB('readwrite',st=>{const q=st.clear();med.forEach(([k,v])=>st.put(v,k));return q;});
+    Object.keys(MURL).forEach(mediaFree);setData(d);
+  }catch(e){toast(e.message==='zip'?'Zip non valido: serve quello creato dall’app':'File non valido');}
+}
 // ogni oggetto vinto: nome e se è maschile
 const GKIND={forza:['Coppa'],mus:['Medaglia'],corpo:['Statuetta'],cost:['Braciere',1],mine:['Stendardo',1],crown:['Corona']};
 // uno alla volta; sull'ultimo anche i record
@@ -2271,7 +2437,7 @@ function medalModal(m){
   return '<div class="medalwin" style="--mc:'+tc[1]+';--md:'+tc[2]+'"><h2>'+(x?'NUOV'+(k[1]?'O ':'A ')+k[0].toUpperCase():'NUOVO RECORD!')+'</h2>'+
     (x?'<div class="spin">'+medalArt(artOf(x),x.tier-1,220)+'</div><h1>'+(k[0]+' '+MED[x.tier-1][0]).toUpperCase()+'</h1><h2 class="mwhat">'+esc(x.name)+'</h2><p>'+esc(why(x))+'</p>':'<div class="spin">'+I.trophy+'</div>')+
     (end?m.records.map(r=>'<p class="ok">Record: '+esc(r)+'</p>').join(''):'')+
-    (end?'<button class="big primary" data-a="closemodal">Grande!</button>':'<button class="big primary" data-a="medalnext">Avanti · '+(m.i+1)+' di '+n+'</button>')+'</div>';
+    (end?'<button class="big primary" data-a="'+(m.news.some(y=>y.g!=='crown')?'medaldone':'closemodal')+'">Grande!</button>':'<button class="big primary" data-a="medalnext">Avanti · '+(m.i+1)+' di '+n+'</button>')+'</div>';
 }
 // obiettivo di un esercizio della scheda: le medaglie se è riconosciuto, altrimenti il proprio record
 function exGoal(ex,skipSid){
@@ -2992,7 +3158,7 @@ function renderPerson(){
 function renderData(){
   return '<button data-a="setback">‹ Torna indietro</button><h1>Impostazioni</h1>'+
     '<div class="card"><h3>Backup</h3><p class="muted">I dati sono solo su questo telefono. Esporta il file e mandalo al PC.<br>Ultimo backup: '+(db.lastExport?esc(fmtDate(db.lastExport)):'mai')+'</p>'+
-    '<div class="row"><button data-a="import">Importa</button><button class="primary" data-a="export">Esporta</button></div><input type="file" id="imp" accept=".json,application/json" hidden></div>'+
+    '<div class="row"><button data-a="import">Importa</button><button class="primary" data-a="export">Esporta</button></div><p class="muted">«Esporta» salva solo i dati e i commenti. Il backup completo aggiunge foto e video dei ricordi ('+Object.keys(gCfg().media).length+').</p><button class="big" data-a="exportall">Backup completo</button><input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden></div>'+
     '<div class="card"><h3>Aggiornamento</h3><p class="muted">Scarica l\u2019ultima versione senza chiudere l\u2019app. Serve la connessione; i tuoi dati restano.<br>Versione installata: '+VER+'</p><button class="big" data-a="update">Aggiorna app</button></div>';
 }
 
@@ -3058,6 +3224,9 @@ function renderModal(){
     if(!ex||!q){ui.modal=null;el.innerHTML='';return;}
     b='<h2>Cancella riga</h2><p class="muted">Settimana '+m.week+' · '+esc(fmtDate(q.start))+'</p><button class="big danger" data-a="rowex">Solo i dati di «'+esc(ex.name)+'»</button><button class="big danger" data-a="rowall">Tutto l’allenamento di quel giorno</button><button class="big" data-a="closemodal">Annulla</button>';
   }else if(m.t==='medal'){b=medalModal(m);
+  }else if(m.t==='gwon'||m.t==='gmem'||m.t==='gvid'){b=memModal(m);
+  }else if(m.t==='bkready'){
+    b='<h2>Backup completo pronto</h2><p class="muted">'+(m.blob.size/1e6).toFixed(m.blob.size<1e7?1:0).replace('.',',')+' MB · dati e '+m.n+(m.n===1?' foto o video':' foto e video')+(m.lost?'. '+m.lost+' non sono su questo telefono e restano fuori':'')+'.</p><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="bkgo">Salva il file</button></div>';
   }else if(m.t==='gadd'||m.t==='gth'){b=goalModal(m);
   }else if(m.t==='sex'){
     b='<h2>Sei maschio o femmina?</h2><p class="muted">Serve per le tabelle di forza e per la figura. Lo puoi cambiare in Profilo, «Dati personali».</p><button class="big" data-a="sex" data-s="m">Maschio</button><button class="big" data-a="sex" data-s="f">Femmina</button>';
@@ -3179,6 +3348,14 @@ function act(a,t){
   case 'finetest':{const r=ui.modal&&ui.modal.rec;ui.modal=null;afterCheck();checkBadges(r||null,['forza','mine']);render();break;}
   case 'askgoal':ui.modal={t:'goal'};renderModal();break;
   case 'sex':db.person.sex=t.s;save();ui.modal=db.person.goal?null:{t:'goal'};render();break;
+  case 'medaldone':ui.modal={t:'gwon',l:ui.modal.news.filter(y=>y.g!=='crown')};render();break;
+  case 'gmem':ui.modal={t:'gmem',k:t.k,name:t.n,tier:+t.i};render();break;
+  case 'memadd':memPick(t.k);break;
+  case 'memdel':if(ask('Eliminare questa foto o questo video? Non si può recuperare.',{title:'Eliminare?',ok:'Elimina'}))mediaDel(t.k).then(render,()=>toast('Non riuscito'));break;
+  case 'vidsave':vidSave();break;
+  case 'vidback':if(!ui.modal.busy){URL.revokeObjectURL(ui.modal.url);ui.modal=ui.modal.back;render();}break;
+  case 'exportall':exportFull();break;
+  case 'bkgo':{const m=ui.modal;db.lastExport=new Date().toISOString();save();shareFile(m.blob,'palestra-backup-completo-'+today()+'.zip').then(()=>{ui.modal=null;render();});break;}
   case 'medalnext':ui.modal.i++;ui.modal.dirty=false;renderModal();break;
   case 'pdsex':ui.pd.sex=t.s;renderModal();break;
   case 'goal':db.person.goal=t.g;save();ui.modal=null;render();toast('Obiettivo salvato ✓');break;
@@ -3348,8 +3525,11 @@ function importNotebook(f){
   if(!ask('Aggiungere '+list.length+' allenamenti dal quaderno alla scheda «'+p.name+'»?'+(have?'\n'+have+' già presenti: non li tocco.':'')+(lost?'\n'+lost+' voci non corrispondono alla scheda e restano fuori.':'')))return;
   db.sessions.push(...list);ui.dk='';delete gCfg().got;checkBadges();save();render();toast('Aggiunti '+list.length+' allenamenti ✓');
 }
-function importData(file){
+// mette i dati del file al posto di quelli attuali
+function setData(d){db=ensure(d);ui.pid=null;ui.dk='';ui.modal=null;delete gCfg().got;checkBadges();if(!db.person.sex)ui.modal={t:'sex'};save();render();toast('Dati importati ✓');}
+async function importData(file){
   if(!file)return;
+  if(await file.slice(0,2).text()==='PK'){importZip(file);return;}
   const r=new FileReader();
   r.onload=()=>{
     again=()=>importData(file);
@@ -3360,7 +3540,7 @@ function importData(file){
       if(d&&d.type==='palestra-storico'){importHistory(d);return;}
       if(!d||!Array.isArray(d.plans)||!Array.isArray(d.sessions))throw new Error('bad');
       if(!ask('Sostituire tutti i dati attuali con quelli del file?'))return;
-      db=ensure(d);ui.pid=null;ui.dk='';delete gCfg().got;checkBadges();if(!db.person.sex)ui.modal={t:'sex'};save();render();toast('Dati importati ✓');
+      setData(d);
     }catch(e){toast('File non valido');}
   };
   r.readAsText(file);
@@ -3381,6 +3561,7 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 // tocco fuori da un riquadro: si chiude; se ci si stava scrivendo qualcosa che andrebbe perso, prima chiede
 function closeOv(){
   const m=ui.modal;if(!m)return;
+  if(m.t==='gvid'){act('vidback',{});return;}
   if(m.t==='trun'){ui.modal=null;ui.flow=false;save();render();return;} // il test resta in sospeso, già salvato
   if(m.dirty&&(/^(cell|sess|ex|test|person|testex|newplan|gadd|gth)$/.test(m.t)||m.t==='meas'&&m.id)&&!ask('Vuoi uscire senza salvare?',{title:'Uscire?',ok:'Esci senza salvare'}))return;
   const x=$('#modal [data-a=closemodal],#modal [data-a=mclose],#modal [data-a=acskip],#modal [data-a=finetest]');
@@ -3388,7 +3569,8 @@ function closeOv(){
 }
 function inp(k,v){
   const s=curSession();
-  if(k==='w'||k==='r')D()[k]=v;
+  if(k.startsWith('gnote:')){const c=gCfg().notes;if(v.trim())c[k.slice(6)]=v;else delete c[k.slice(6)];save();}
+  else if(k==='w'||k==='r')D()[k]=v;
   else if(k==='comment'&&s){s.comment=v;save();}
   else if(k==='gym'&&s){s.gym=v;save();}
   else if(k.startsWith('x:')){ui.xd[k.slice(2)]=v;if(k==='x:rest')ui.xd.auto=false;else updRest();}
