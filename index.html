@@ -308,15 +308,15 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 .gvrow{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:18px;padding:8px 12px 8px 8px;margin:8px 0}.gvrow.off b{color:var(--mu)}.gvmove{display:flex;flex-direction:column;gap:4px}.gvmove button{width:40px;min-height:30px;height:30px;padding:0;font-size:11px}.gvmove button:disabled{opacity:.25}.gvmain{flex:1;min-width:0}.gvmain b{display:block;font-size:15px}.gvmain small{color:var(--mu)}.gvmain .selpick,.gvmain button{margin:4px 0 0;min-height:34px;font-size:13px}
 input.sw{-webkit-appearance:none;appearance:none;width:48px;height:28px;flex:0 0 48px;border-radius:14px;background:#4a4a52;position:relative;margin:0;padding:0;border:0}input.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}input.sw:checked{background:#34c759}input.sw:checked::after{left:23px}
 .goalbox.mini{gap:10px;padding:6px 10px;margin:6px 0;border-width:1px;border-radius:14px}.goalbox.mini small{font-size:12px}.goalbox.mini b{font-size:13px;color:var(--tx)}.goalbox.mini u{height:5px;margin-top:3px}.goalbox.mini .gcup svg{width:28px;height:28px}
+body.train nav.tabs{display:none}body.train:not(.lock) #app{padding-bottom:calc(20px + var(--sa))}
 body.lock{overflow:hidden;height:100dvh;min-height:0}
-body.lock #app{height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(78px + var(--sa))}
+body.lock #app{height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + var(--sa))}
 body.lock #app>*{flex:0 0 auto}body.lock #app h2{margin:4px 0;font-size:20px}body.lock #app>.big{margin:6px 0}
 body.lock #app>.gridw{flex:0 1 auto;min-height:62px;overflow:auto;margin:6px 0}body.lock #app>.fill{flex:1 1 0;min-height:62px;overflow:hidden auto;touch-action:pan-y;margin:6px 0}body.lock .fill .gridw{overflow:hidden}body.lock .fill .grid th,body.lock .fill .grid td{min-width:0}body.lock #app>button[data-a=startex]{margin:auto 0 0;min-height:88px;font-size:28px}body.lock #fatto{margin:0}body.lock .gridw thead th{position:sticky;top:0;z-index:1;background:var(--card)}
 body.lock #app:has(#serie)>.legbest,body.lock #app:has(#serie)>.legdots,body.lock #app:has(#serie)>h2+.muted{display:none}
 body.lock #app:has(#serie) .gridw thead small{display:none}body.lock #app:has(#serie) .grid td,body.lock #app:has(#serie) .grid th{padding-top:2px;padding-bottom:2px;height:auto}
 body.lock .serie .now{font-size:19px;align-items:center}body.lock .serie .now em{font-size:34px}body.lock .serie .wd,body.lock .serie .step,body.lock .serie .qk{margin:3px 0}
 body.lock .card.serie{margin:4px 0;padding:8px}
-body.lock #app:has(.serie .kp){padding-bottom:calc(8px + var(--sa))}body.lock #app:has(.serie .kp)>nav.tabs{display:none}
 body.lock #app:has(.serie .kp)>.gridw{flex:0 0 auto;max-height:96px;min-height:0}
 body.lock #app>.card.serie:has(.kp){flex:1 1 0;min-height:0;display:flex;flex-direction:column}body.lock .serie>*{flex:0 0 auto}
 body.lock .serie>.kp{flex:1 1 0;grid-auto-rows:1fr;gap:7px;margin:5px 0}
@@ -335,7 +335,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=102; // da aumentare insieme a CACHE in sw.js
+const VER=103; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -550,7 +550,7 @@ function renderApp(){
   else if(ui.tab==='graf')h=renderGraf();
   else if(ui.tab==='ob')h=renderBadges();
   else if(ui.tab==='pro')h=renderProfilo();
-  else if(ui.tab==='mis'||ui.tab==='max')h=(ui.tab==='max'&&ui.mfrom==='play'?seg(true):'<button data-a="tab" data-t="pro">‹ Profilo</button>')+(ui.tab==='mis'?renderMisure():renderMassimali());
+  else if(ui.tab==='mis'||ui.tab==='max')h=(ui.tab==='max'&&ui.mfrom==='play'?'<h1>Massimali</h1>'+seg(true):'<button data-a="tab" data-t="pro">‹ Profilo</button>')+(ui.tab==='mis'?renderMisure():renderMassimali());
   else h=renderPlanTab();
   $('#app').innerHTML=h+tabBar();
   document.querySelectorAll('.gridw').forEach(g=>{if(g.querySelector('tr.yr'))g.scrollLeft=g.scrollWidth;}); // la griglia delle misure si apre sulle date recenti
@@ -564,6 +564,7 @@ function lockSession(){
   const s=curSession(),p=s&&plan(s.planId),d=p&&p.days.find(x=>x.id===s.dayId);
   const on=!ui.set&&ui.tab==='play'&&!!d&&(s.cur||0)<d.exercises.length;
   document.body.classList.toggle('lock',on);
+  document.body.classList.toggle('train',!ui.set&&ui.tab==='play'&&!!(s||ui.after));
   if(!on)return;
   window.scrollTo(0,0);$('#app').scrollTop=0;
   const g=document.querySelector('#app>.gridw'),tr=g&&g.querySelector('tr.cur');
@@ -787,7 +788,7 @@ function renderSession(){
   const exs=d.exercises;
   s.cur=clamp(s.cur||0,0,exs.length);
   let h='<div class="stop"><div><div class="muted">Sett. '+s.week+' · '+esc(fmtDate(s.start))+'</div><b>'+esc(d.title)+'</b></div>'+
-        '<span><button class="ic danger" data-a="finishnow">Termina</button> <button class="ic" data-a="comment" aria-label="Commento">'+I.chat+'</button></span></div>';
+        '<span>'+(s.cur<exs.length?'<button class="ic danger" data-a="finishnow">Termina</button> ':'')+'<button class="ic" data-a="comment" aria-label="Commento">'+I.chat+'</button></span></div>';
   if(s.cur>=exs.length)return h+renderSummary(s,p,d);
   const ex=exs[s.cur],n=setsOf(ex);
   const arr=s.data[ex.id]||(s.data[ex.id]=[]);
@@ -965,16 +966,13 @@ function gridHTML(p,dayId,curWeek,ex,activeI,editable){
   return h+'</tbody></table></div>'+(best?'<div class="legbest">★ allenamento migliore'+'</div>':'')+(ex.type==='c'?'':'<div class="legdots"><span><i>•</i> = 1 ripetizione in più</span><span><i class="ast">*</i> = 1 in meno</span><span><i>•×n.</i> = oltre 3 in più</span><span><i class="ast">*×n.</i> = oltre 3 in meno</span></div>');
 }
 function renderSummary(s,p,d){
-  const got=[],next=[];
+  const got=[];
   d.exercises.forEach(ex=>{
     const g=exGoal(ex),b=exGoal(ex,s.id),up=g&&g.std&&g.tier>(b?b.tier:0),rec=s.rec&&s.rec[ex.id];
     if(up)got.push('<div class="mline">'+medalArt(MEDAL_STYLE,g.tier-1,48)+'<span><b>'+esc(ex.name)+'</b><br>Medaglia '+MED[g.tier-1][0]+' sbloccata</span></div>');
     else if(rec)got.push('<div class="mline"><span class="gcup">'+I.trophy+'</span><span><b>'+esc(ex.name)+'</b><br>Nuovo record</span></div>');
-    if(g&&g.next!=null)next.push(g);
   });
-  next.sort((a,b)=>(b.std-a.std)||(b.pct-a.pct));
   return '<h2>Riepilogo</h2><h3>Obiettivi sbloccati</h3>'+(got.length?'<div class="card">'+got.join('')+'</div>':'<p class="muted">Nessuno oggi.</p>')+
-    (next.length?'<h3>Quanto ti manca</h3>'+next.map(g=>goalBox(g,g.ex.name)).join(''):'')+
     '<label>Commento sull\'allenamento (facoltativo)</label><textarea data-in="comment">'+esc(s.comment)+'</textarea>'+
     '<button class="big primary" data-a="finish">Termina allenamento</button>'+
     '<div class="row"><button data-a="backex">‹ Torna agli esercizi</button><button class="danger" data-a="discard">Annulla allenamento</button></div>';
@@ -995,7 +993,7 @@ function renderAfter(){
   const list=daySessions(d).slice(-8);
   const done='<button class="big primary" data-a="afterdone">Fatto</button><button class="big" data-a="export">Salva una copia dei dati (iCloud / File)</button>';
   return '<h1>Ben fatto!</h1><div class="card"><b>'+esc(d.title)+'</b><div class="muted">Settimana '+s.week+' · '+esc(fmtDate(s.start))+'</div>'+(s.comment?'<p>'+esc(s.comment)+'</p>':'')+'</div>'+
-    medalAfter(d)+'<p class="muted">I grafici con l’allenamento di oggi in evidenza.</p>'+exCards(d,list)+done;
+    '<p class="muted">I grafici con l’allenamento di oggi in evidenza.</p>'+exCards(d,list)+done;
 }
 // chiusi i grafici, l'eventuale avviso di programmazione finita
 function afterDone(){
@@ -1226,12 +1224,13 @@ function renderMisure(){
 
 function renderMassimali(){
   const list=testsSorted(),ex=db.testEx;
-  let h='<h1>Massimali</h1>'+'<div class="card"><b>'+(db.testRun?'Hai un test a metà':'Scopri quanto sollevi al massimo')+'</b><div class="muted">L’app ti guida serie dopo serie, dal riscaldamento al massimale.</div><button class="big primary" data-a="tnew">'+(db.testRun?'Riprendi il test massimali':'Inizia il test massimali')+'</button>'+(db.testRun?'<button class="big danger" data-a="trkill">Annulla test</button>':'')+'</div>';
+  let h=(ui.mfrom==='play'?'':'<h1>Massimali</h1>')+'<div class="card"><b>'+(db.testRun?'Hai un test a metà':'Scopri quanto sollevi al massimo')+'</b><div class="muted">L’app ti guida serie dopo serie, dal riscaldamento al massimale.</div><button class="big primary" data-a="tnew">'+(db.testRun?'Riprendi il test massimali':'Inizia il test massimali')+'</button>'+(db.testRun?'<button class="big danger" data-a="trkill">Annulla test</button>':'')+'</div>';
   if(list.length){
+    const mu=muscleData(true);
+    h+='<div class="card"><h2>Forza corporea MASSIMALI</h2>'+bodySVG(mu.out)+stdLegend()+'<div class="muted">'+(mu.bw?'Il colore è il livello di forza, calcolato solo dai test massimali.':'Serve il tuo peso corporeo: segnalo in Misure.')+'</div></div>';
     h+='<div class="maxes">'+ex.map(e=>{const l=list.filter(t=>t.v[e.id]!=null),t=l[l.length-1];
       return '<div><span>'+esc(e.name)+'</span><b>'+(t?f2(t.v[e.id])+' <i>'+um(e.unit)+'</i>':'–')+'</b><small>'+(t?dmy(t.date):'mai provato')+'</small></div>';}).join('')+'</div>';
-    const weights=list.map(t=>t.peso||weightAt(t.date)),mu=muscleData(true);
-    h+='<div class="card"><h2>Forza dai test</h2>'+bodySVG(mu.out)+stdLegend()+'<div class="muted">'+(mu.bw?'Il colore è il livello di forza, calcolato solo dai test massimali.':'Serve il tuo peso corporeo: segnalo in Misure.')+'</div></div>';
+    const weights=list.map(t=>t.peso||weightAt(t.date));
     h+='<button class="big" data-a="mxtab">'+(ui.mxTab?'Nascondi la tabella dei test':'Mostra la tabella dei test ('+list.length+')')+'</button>';
     if(ui.mxTab)h+='<div class="gridw" id="mgrid"><table class="grid mt mx"><thead><tr><th class="lbl">Data</th>'+list.map(t=>'<th class="dt ed" data-a="tedit" data-id="'+t.id+'">'+dmy(t.date)+'</th>').join('')+'</tr></thead><tbody>'+
       '<tr><th class="lbl">Peso</th>'+weights.map(w=>'<td>'+(w?f2(w)+' kg':'')+'</td>').join('')+'</tr>'+
@@ -1873,15 +1872,15 @@ function bodySVG(out,sex,color,tap){
 }
 // in Progressi solo il disegno: toccandolo si apre l'analisi
 function renderMuscoli(){
-  const {bw,out}=muscleData();
-  let h='<div class="card"><h2>Forza corporea</h2>'+bodySVG(out)+stdLegend()+'<div class="muted">Il colore è il tuo livello di forza.</div></div>';
+  const {bw,out}=muscleData(true);
+  let h='<div class="card"><h2>Forza corporea MASSIMALI</h2>'+bodySVG(out)+stdLegend()+'<div class="muted">Il colore è il livello di forza, calcolato solo dai test massimali.</div></div>';
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
   return '<div class="gblock" data-k="Forza corporea e analisi muscoli">'+h+renderMuscleTable()+'</div>';
 }
 // le tabelle di forza: a barre (un riquadro per esercizio) o per peso corporeo, come sul sito
 const LV_SHORT=['Princ.','Novizio','Interm.','Avanz.','Élite'];
 function renderMuscleTable(){
-  const {bw,out}=muscleData(),ex=[],none=[];
+  const {bw,out}=muscleData(true),ex=[],none=[];
   MUSCLES.forEach(m=>{
     const d=out[m[0]];if(!d){none.push(m[1]);return;}
     const x=ex.find(x=>x.key===d.key);
@@ -2590,15 +2589,7 @@ function homeGoal(day){
   const g=day.exercises.map(e=>exGoal(e)).filter(x=>x&&x.next!=null).sort((a,b)=>(b.std-a.std)||(b.pct-a.pct))[0];
   return g?goalBox(g,'Prossimo obiettivo · '+g.ex.name,true):'';
 }
-// la medaglia più vicina fra gli esercizi del giorno, per la schermata Allenati
-const GMUS={'bench-press':['petto'],'squat':['quadricipiti','glutei'],'military-press':['spalle'],'pull-ups':['dorso']};
-const gLine=(g,n,size)=>'<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+nextArt(g,n.tier,size)+'<span><b>'+esc(g.name)+': '+missT(g,n.miss,true)+'</b><small>per '+GKIND[g.g][0].toLowerCase()+' '+MED[n.tier][0]+'</small></span><i>›</i></button>';
 function gNear(list){return list.filter(g=>g.val!=null).map(g=>({g,n:gNext(g)})).filter(x=>x.n).sort((a,b)=>b.n.pct-a.n.pct);}
-function medalAfter(day){
-  const work={};day.exercises.forEach(e=>exMus(e).forEach(m=>work[m]=true));
-  const l=gNear(goalList().filter(g=>g.g==='mus'&&work[g.mus]||g.g==='forza'&&(GMUS[g.key]||[]).some(m=>work[m]))).slice(0,3);
-  return l.length?'<h3>Quanto ti manca</h3>'+l.map(x=>gLine(x.g,x.n,40)).join(''):'';
-}
 // nel resoconto: medaglie prese nel periodo (quelle con una data) e le prossime
 function medalReport(st){
   const list=goalList(),got=[];
