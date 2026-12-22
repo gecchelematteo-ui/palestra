@@ -38,7 +38,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .exl.ed li{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:10px;padding:6px 8px}
 .exl.ed li .t{flex:1;min-width:0}
 .exl.ed button{padding:4px 9px;min-height:36px}
-.tabs{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(10px + var(--sa));display:grid;grid-template-columns:repeat(4,1fr);align-items:center;background:var(--bar);border:1px solid #fff;border-radius:999px;box-shadow:0 6px 20px #000b;padding:6px 8px;max-width:536px;margin:0 auto}
+.tabs{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(10px + var(--sa));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--bar);border:1px solid #fff;border-radius:999px;box-shadow:0 6px 20px #000b;padding:6px 8px;max-width:536px;margin:0 auto}
 .tabs button{background:none;border:0;color:#555;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:52px;min-width:0;padding:6px 0}
 .tabs button.on{color:var(--ac)}
 .stop{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -97,7 +97,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
 .grow2{display:flex;align-items:center;gap:12px}.grow2 span{flex:1}.grow2 b{display:block}.grow2 small{color:var(--mu);font-size:12px}
 .gbig{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}.gbig small{color:var(--mu)}
 .mline{display:flex;align-items:center;gap:8px;margin:6px 0;text-align:left;font-size:13px}
-.medalwin{text-align:center;background:radial-gradient(circle at 50% 35%,#5a4200,transparent 70%);padding:10px 0}.medalwin h2{color:var(--wa);letter-spacing:2px}.medalwin h1{font-size:34px;margin:4px 0}.medalwin .spin{animation:medalin 1.1s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 0 24px #ffd24a);margin:14px 0}.medalwin .spin>svg,.spin>img{margin:auto}.medalwin .spin>svg:not(.medal){width:150px;height:150px;color:var(--wa)}@keyframes medalin{from{transform:scale(0) rotateY(720deg)}to{transform:scale(1) rotateY(0)}}
+.medalwin{text-align:center;background:radial-gradient(circle at 50% 35%,#5a4200,transparent 70%);padding:10px 0}.medalwin h2{color:var(--wa);letter-spacing:2px}.medalwin h1{font-size:34px;margin:4px 0}.medalwin .spin{animation:medalin 1.1s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 0 24px #ffd24a);margin:14px 0}.medalwin .spin>svg,.spin>img,.spin>canvas{margin:auto}.medalwin .spin>svg:not(.medal){width:150px;height:150px;color:var(--wa)}@keyframes medalin{from{transform:scale(0) rotateY(720deg)}to{transform:scale(1) rotateY(0)}}
 h1 .gear{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:9px;margin:0;border-radius:50%}h1 .gear svg{width:100%;height:100%;display:block}h1:has(.gear){position:relative}
 .sorting .gunit{max-height:84px;overflow:hidden;border-radius:22px}.sorting .gunit :not(h2):not(.card){visibility:hidden}.sorting .gunit.lift{position:relative;z-index:30;outline:2px solid var(--wa);box-shadow:0 14px 30px rgba(0,0,0,.6)}
 .gunit,.grow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 10px;margin:8px 0}.grow span{flex:1}.grow .grip{touch-action:none;cursor:grab;font-style:normal;font-size:26px;padding:4px 10px}.grow.drag{border-color:var(--wa)}.grow button{min-width:44px}
@@ -304,6 +304,7 @@ table.mx th.lbl{padding:6px 8px;font-size:12px}table.mx td{font-size:14px;min-wi
 #fx .rays{width:auto;height:auto;inset:0;left:0;top:0;background:radial-gradient(circle at 50% 42%,var(--mc) 0,var(--md,#000) 38%,#000 82%);opacity:.6;-webkit-mask:none;mask:none;animation:none}
 .medalwin{position:relative;isolation:isolate;background:none}.medalwin::before{content:'';position:absolute;inset:-16px -16px 0;z-index:-1;border-radius:24px;background:radial-gradient(circle at 50% 30%,var(--mc,#ffd24a) 0,var(--md,#a87400) 36%,transparent 78%);opacity:.55}.medalwin h2{color:var(--mc,var(--wa))}
 .goalbox u em{background:var(--mc)!important}
+h2.gcat small{font-size:14px;color:var(--mu);font-weight:400}.mlock{display:flex;align-items:center;justify-content:center;flex:0 0 auto!important;border:2px dashed #6a6a72;border-radius:50%;color:#8d8d95;font-weight:800;box-sizing:border-box}.gtop{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.gtop>b{font-size:18px}.gtop small{color:var(--mu)}.gtop>u{display:block;width:100%;height:9px;border-radius:5px;background:var(--bg);overflow:hidden}.gtop>u em{display:block;height:100%}.gcnt{display:flex;justify-content:space-around;width:100%;margin-top:6px;font-size:12px;color:var(--mu)}.gcnt b{display:block;font-size:18px;color:var(--tx)}
 h2.gcat{font-size:24px;margin:18px 0 4px}.medalwin .mwhat{color:#fff;margin:2px 0}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none;-webkit-touch-callout:none}
 </style>
@@ -317,7 +318,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=96; // da aumentare insieme a CACHE in sw.js
+const VER=97; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -330,6 +331,7 @@ const shortDate=iso=>{const d=new Date(iso);return String(d.getDate()).padStart(
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
 const I={
+ crown:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18L2.5 7.5 8 12l4-7 4 7 5.5-4.5L20 18z"/><path d="M4 21h16"/></svg>',
  gear:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
  play:'<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><rect x="9" y="11" width="6" height="2" rx="1"/><rect x="6.5" y="6.5" width="2.5" height="11" rx="1"/><rect x="15" y="6.5" width="2.5" height="11" rx="1"/><rect x="4" y="8.5" width="2.5" height="7" rx="1"/><rect x="17.5" y="8.5" width="2.5" height="7" rx="1"/><rect x="1.5" y="11" width="2.5" height="2" rx=".6"/><rect x="20" y="11" width="2.5" height="2" rx=".6"/></svg>',
  chart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
@@ -526,9 +528,10 @@ function animCharts(root){
 }
 function renderApp(){
   let h='';
-  if(ui.set)h=ui.set==='badge'?renderBadges():ui.set==='person'?renderPerson():renderData(); // schermate che si aprono da qualsiasi sezione
+  if(ui.set)h=ui.set==='person'?renderPerson():renderData(); // schermate che si aprono da qualsiasi sezione
   else if(ui.tab==='play')h=curSession()?renderSession():ui.after?renderAfter():renderHome();
   else if(ui.tab==='graf')h=renderGraf();
+  else if(ui.tab==='ob')h=renderBadges();
   else if(ui.tab==='pro')h=renderProfilo();
   else if(ui.tab==='mis'||ui.tab==='max')h=(ui.tab==='max'&&ui.mfrom==='play'?seg(true):'<button data-a="tab" data-t="pro">‹ Profilo</button>')+(ui.tab==='mis'?renderMisure():renderMassimali());
   else h=renderPlanTab();
@@ -634,13 +637,13 @@ function tabBar(){
   const t=ui.tab;
   const b=(k,l,icon,on)=>'<button data-a="tab" data-t="'+k+'" class="'+(on?'on':'')+'">'+icon+'<span>'+l+'</span></button>';
   return '<nav class="tabs">'+b('play','Allenati',I.bar,t==='play'||t==='max'&&ui.mfrom==='play')+b('graf','Progressi',I.chart,t==='graf')+
-    b('plan','Schede',I.list,t==='plan')+b('pro','Profilo',I.user,t==='pro'||t==='mis'||t==='max'&&ui.mfrom!=='play')+'</nav>';
+    b('plan','Schede',I.list,t==='plan')+b('ob','Obiettivi',I.crown,t==='ob')+b('pro','Profilo',I.user,t==='pro'||t==='mis'||t==='max'&&ui.mfrom!=='play')+'</nav>';
 }
 // Profilo: obiettivi, massimali, misure e gestione dell'app
 function renderProfilo(){
-  const gl=goalList(),n=gl.reduce((s,g)=>s+g.tier,0),max=gl.reduce((s,g)=>s+(g.th.length===1?3:6),0);
+  const gl=goalList(),n=gl.filter(g=>g.tier).length,max=gl.length;
   const row=(attrs,icon,title,sub)=>'<button class="prow" '+attrs+'>'+icon+'<span><b>'+title+'</b><small>'+sub+'</small></span><i>›</i></button>';
-  return '<h1>Profilo</h1><button class="prow goals" data-a="badges">'+I.trophy+'<span><b>I miei obiettivi</b><small>'+n+' medaglie prese</small></span><u><em style="width:'+(max?Math.round(n/max*100):0)+'%"></em></u></button>'+
+  return '<h1>Profilo</h1><button class="prow goals" data-a="badges">'+I.trophy+'<span><b>I miei obiettivi</b><small>'+n+' vinti su '+max+'</small></span><u><em style="width:'+(max?Math.round(n/max*100):0)+'%"></em></u></button>'+
     row('data-a="askgoal"',I.target,'Obiettivo finale',esc(goalName()||'non scelto'))+
     row('data-a="tab" data-t="mis"',I.tape,'Misurazioni','peso, pliche, circonferenze')+
     row('data-a="person"',I.user,'Dati personali',(db.person.sex?'Sesso':'sesso non scelto')+', nascita, altezza')+
@@ -740,7 +743,7 @@ function initDraft(p,s,ex,i){
   if(w==null){const own=s.data[ex.id]||[];for(let j=i-1;j>=0;j--){if(own[j]&&!own[j].sk){w=own[j].w;break;}}}
   return {w:fmtW(w),d:0,fresh:w!=null};
 }
-// riscaldamento di un esercizio della scheda: stessa regola dei massimali (50% x5, 70% x3, 85% x1 del peso migliore)
+// riscaldamento di un esercizio della scheda: tre serie (50% x5, 70% x3, 85% x1 del peso migliore)
 function exWarm(ex){
   const same=n=>n.toLowerCase().trim()===ex.name.toLowerCase().trim();
   let m=0;
@@ -913,7 +916,7 @@ function celebrate(name,g,up){
   const f=document.createElement('div');f.id='fx';
   const std=g&&g.std,i=std?Math.max(0,g.tier-1):0;
   f.style.setProperty('--mc',std&&g.tier?MED[i][1]:'#ffd75e');f.style.setProperty('--md',std&&g.tier?MED[i][2]:'#a87400');
-  f.innerHTML='<div class="rays"></div><h2>'+(up?'Nuova medaglia':'Nuovo record')+'</h2><div class="spin">'+(std?medalArt(MEDAL_STYLE,i,240,!g.tier):I.trophy)+'</div>'+
+  f.innerHTML='<div class="rays"></div><h2>'+(up?'Nuova medaglia':'Nuovo record')+'</h2><div class="spin">'+(std&&g.tier?medalArt(MEDAL_STYLE,i,240):I.trophy)+'</div>'+
     (std&&g.tier?'<h1>'+MED[i][0]+'</h1>':'')+'<p>'+esc(name)+'</p>'+(g&&g.next!=null?'<p class="muted">'+esc(g.miss)+'<br>'+esc(g.sub)+'</p>':'')+'<small>Tocca per continuare</small>';
   const t0=Date.now();
   f.onclick=()=>{if(Date.now()-t0<600)return;f.remove();animCharts();};
@@ -1257,14 +1260,14 @@ function chartDual(o){
 }
 function chart2d(o){
   if(o.dual)return chartDual(o);
-  const W=360,H=230,L=34,R=14,T=22,B=24;
+  const W=360,H=230,L=34,R=o.lim!==undefined?74:14,T=22,B=24; // con i livelli: i nomi stanno a destra, fuori dal grafico
   const sel=ui.hl[o.id],show=sel?o.series.filter(s=>s.name===sel):o.series;
   const lefts=show.filter(s=>!s.right),rights=lefts.length?show.filter(s=>s.right):[];
   const all=(lefts.length?lefts:show).flatMap(s=>s.pts.map(p=>p.v));
-  let lo=Math.min(...all),hi=Math.max(...all);if(o.bands){lo=Math.min(lo,16);hi=Math.max(hi,32);}
+  let lo=Math.min(...all),hi=Math.max(...all);if(o.bands){if(o.lim===undefined){lo=Math.min(lo,16);hi=Math.max(hi,32);}else if(o.lim!=null){lo=Math.min(lo,o.lim);hi=Math.max(hi,o.lim);}}
   const m=lo===hi?(o.ratio?0.2:1):(hi-lo)*0.12;
   const step=(o.ratio?[0.05,0.1,0.2,0.5,1,2,5]:[0.5,1,2,5,10,20,25,50,100,200,500]).find(x=>(hi-lo+2*m)/x<=5)||1000;
-  lo=Math.max(0,Math.floor((lo-m)/step)*step);hi=Math.ceil((hi+m)/step)*step;
+  lo=Math.max(lo<0?-1e9:0,Math.floor((lo-m)/step)*step);hi=Math.ceil((hi+m)/step)*step;
   const R2=rights.length?R+20:R,X=f=>+(L+8+f*(W-L-R2-16)).toFixed(1),Y0=v=>+(H-B-(v-lo)/(hi-lo)*(H-T-B)).toFixed(1);
   const n=Math.round((hi-lo)/step),rmax=rights.length?Math.max(...rights.flatMap(s=>s.pts.map(p=>p.v))):0,rhi=n*Math.max(1,Math.ceil(rmax*1.15/n));
   const YR=v=>+(H-B-v/rhi*(H-T-B)).toFixed(1);
@@ -1272,7 +1275,7 @@ function chart2d(o){
   const text=(x,y,t,anchor,color,size,bold)=>'<text x="'+x+'" y="'+y+'" fill="'+(color||'#a9a9a9')+'" font-size="'+(size||10)+'" text-anchor="'+(anchor||'middle')+'"'+(bold?' font-weight="700"':'')+'>'+t+'</text>';
   let g='';
   if(o.bands)o.bands.forEach(([a,b,name,col])=>{const y1=Y0(Math.min(hi,b)),y2=Y0(Math.max(lo,a));if(y2-y1<1)return;
-    g+='<rect x="'+L+'" y="'+y1+'" width="'+(W-R2-L)+'" height="'+(y2-y1)+'" fill="'+col+'" opacity=".13"/>'+(y2-y1>12?text(W-R2-4,y1+12,name,'end',col,10,true):'');});
+    g+='<rect x="'+L+'" y="'+y1+'" width="'+(W-R2-L)+'" height="'+(y2-y1)+'" fill="'+col+'" opacity=".13"/>'+(y2-y1>12?o.lim!==undefined?text(W-R2+5,(y1+y2)/2+3,name,'start',col,10,true):text(W-R2-4,y1+12,name,'end',col,10,true):'');});
   for(let i=0;i<=n;i++){
     const v=+(lo+i*step).toFixed(2);
     g+='<line x1="'+L+'" y1="'+Y0(v)+'" x2="'+(W-R2)+'" y2="'+Y0(v)+'" stroke="#444"/>'+text(L-4,Y0(v)+3,fmtW(v),'end');
@@ -1662,11 +1665,19 @@ function bodyAct(a,t){
   case 'allm':ui.allM=!ui.allM;renderApp();break;
   case 'showw':ui.showW=!ui.showW;renderApp();break;
   case 'person':ui.set='person';render();window.scrollTo(0,0);break;
-  case 'pedit':ui.pd={birth:db.person.birth||'',height:db.person.height?fmtW(db.person.height):'',sex:db.person.sex||''};ui.modal={t:'person'};render();break;
+  case 'pedit':ui.pd={birth:db.person.birth||'',height:db.person.height?fmtW(db.person.height):'',sex:db.person.sex||'',wgoal:db.person.wgoal?fmtW(db.person.wgoal.v):''};ui.modal={t:'person'};render();break;
   case 'psave':{
     const h=parseW(ui.pd.height);
     if(ui.pd.height&&(!h||h<0.5||h>2.5)){toast('Controlla l’altezza (es. 1,80)');break;}
-    db.person=Object.assign({},db.person,{birth:ui.pd.birth,height:h||null,sex:ui.pd.sex||db.person.sex});ui.modal=null;save();render();break;}
+    const wv=parseW(ui.pd.wgoal),wn=weightAt(today()),wo=db.person.wgoal;let wg=wo||null;
+    if(!wv)wg=null;
+    else if(!wo||wo.v!==wv){
+      if(wv<30||wv>250){toast('Controlla il peso da raggiungere');break;}
+      if(!wn){toast('Prima segna il tuo peso di oggi in Misurazioni');break;}
+      if(Math.abs(wv-wn)<1){toast('Scegli un peso diverso da quello di oggi di almeno 1 kg');break;}
+      wg={v:wv,from:wn,date:today()};if(gCfg().got)delete gCfg().got.c_peso;
+    }
+    db.person=Object.assign({},db.person,{wgoal:wg,birth:ui.pd.birth,height:h||null,sex:ui.pd.sex||db.person.sex});ui.modal=null;save();render();break;}
   case 'tnew':
     if(!db.testRun){db.testRun={date:today(),peso:'',i:-1,v:{},tries:{},ph:'w',d:{w:'',r:''}};save();}
     ui.modal={t:'trun'};wake();render();break;
@@ -1678,7 +1689,7 @@ function bodyAct(a,t){
     if(!Object.keys(v).length){toast('Scrivi almeno un massimale');break;}
     const cur=db.tests.find(q=>q.id===ui.modal.id);
     const nt=cur||{id:uid()};Object.assign(nt,{date:x.date,peso,v});if(!cur)db.tests.push(nt);noteWeight(x.date,peso);
-    ui.modal=null;newProps();save();afterCheck();checkBadges(cur?[]:testRecords(nt),['forza']);render();toast('Test salvato ✓');break;}
+    ui.modal=null;newProps();save();afterCheck();checkBadges(cur?[]:testRecords(nt),['forza','mine']);render();toast('Test salvato ✓');break;}
   case 'tdel':if(ask('Eliminare questo test?')){db.tests=db.tests.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
   case 'taddex':ui.te={name:'',unit:'kg'};ui.modal={t:'testex'};render();break;
   case 'tsaveex':{
@@ -1707,7 +1718,7 @@ function importHistory(f){
   f.meas.forEach(m=>{const q=db.meas.find(q=>q.date===m.date);if(q)q.v=Object.assign({},m.v,q.v);else db.meas.push({id:uid(),date:m.date,v:m.v});});
   f.tests.forEach(x=>{if(!db.tests.some(q=>q.date===x.date))db.tests.push({id:uid(),date:x.date,peso:x.peso,v:x.v});});
   delete db.badges;delete db.wsync;delete db.barEz;delete db.sideW;ensure(db);
-  if(f.person&&(!db.person.birth||!db.person.height))db.person=Object.assign({},f.person,db.person.goal?{goal:db.person.goal}:{});
+  if(f.person&&(!db.person.birth||!db.person.height))db.person=Object.assign({},f.person,db.person.goal?{goal:db.person.goal}:{},db.person.wgoal?{wgoal:db.person.wgoal}:{});
   checkBadges();save();render();toast('Storico importato ✓');
 }
 
@@ -1732,22 +1743,34 @@ const STD={
 'dumbbell-lateral-raise':['kg','2 6 11 18 26;3 6 12 19 28;3 7 13 20 29;4 8 14 22 31;4 9 15 23 32;5 9 16 24 33;5 10 16 25 34;6 10 17 26 35;6 11 18 27 37;6 12 19 28 38;7 12 19 28 39;7 13 20 29 40;8 13 21 30 40;8 14 22 31 41;8 14 22 32 42;9 15 23 32 43;9 15 23 33 44;10 16 24 34 45;10 16 25 34 46','2 4 7 11 15;2 5 8 12 16;3 5 8 12 16;3 5 8 12 17;3 6 9 13 17;3 6 9 13 18;3 6 9 14 18;4 6 10 14 19;4 6 10 14 19;4 7 10 14 19;4 7 10 15 20;4 7 11 15 20;4 7 11 15 20;5 7 11 16 20;5 8 11 16 21;5 8 11 16 21;5 8 12 16 21'],
 'hanging-leg-raise':['rip','0 6 16 29 43;0 7 17 29 43;0 7 17 29 42;0 8 17 29 41;0 8 17 29 40;0 8 17 28 39;1 9 17 28 39;1 9 17 27 38;1 9 17 27 37;2 9 17 26 36;2 9 16 25 35;2 9 16 25 34;2 8 16 24 33;2 8 15 24 32;2 8 15 23 31;2 8 14 22 31;2 8 14 22 30;2 8 14 21 29;1 7 13 21 28','0 3 12 23 35;0 4 13 24 35;0 6 13 24 35;0 6 14 24 34;0 7 14 24 33;0 7 14 23 33;0 7 14 23 32;0 7 14 22 31;1 7 14 22 30;1 7 13 21 29;1 7 13 20 28;1 7 13 20 27;1 7 12 19 26;1 7 12 19 26;1 6 11 18 25;0 6 11 17 24;0 6 11 17 23'],
 'crunches':['rip','0 22 57 101 152;0 22 56 97 145;0 22 54 94 139;1 22 53 91 133;2 22 52 88 128;2 22 50 85 123;3 22 49 82 119;3 22 48 79 114;3 21 46 77 111;3 21 45 74 107;3 20 44 72 103;3 20 43 70 100;3 19 42 68 97;3 19 41 66 94;3 18 40 64 92;3 18 39 63 89;3 18 38 61 87;3 17 37 59 84;3 17 36 58 82','0 16 52 97 149;0 16 49 91 139;0 16 47 86 131;0 16 45 81 123;0 15 43 77 116;0 14 41 73 110;0 14 39 70 105;0 13 37 67 100;0 13 36 64 95;0 12 34 61 91;0 11 33 58 87;0 11 31 56 83;0 10 30 54 80;0 10 29 52 77;0 9 28 50 74;0 9 26 48 72;0 9 25 46 69'],
-'sit-ups':['rip','5 32 69 115 167;6 30 65 108 157;6 29 62 103 148;6 28 59 97 140;5 27 56 93 133;5 25 54 88 126;5 24 52 84 121;5 23 49 81 115;4 22 47 77 110;4 21 45 74 106;4 20 44 71 102;3 19 42 68 98;3 19 40 66 94;2 18 39 64 91;2 17 37 61 88;2 16 36 59 85;1 15 35 57 82;1 15 33 55 79;0 14 32 53 77','0 19 55 100 153;0 18 51 94 142;0 17 49 88 133;0 16 46 82 124;0 16 43 78 117;0 15 41 73 110;0 14 39 70 104;0 13 37 66 99;0 12 35 63 94;0 11 33 60 90;0 11 32 57 86;0 10 30 55 82;0 10 29 52 78;0 9 27 50 75;0 9 26 48 72;0 8 25 46 70;0 8 24 44 67']
+'sit-ups':['rip','5 32 69 115 167;6 30 65 108 157;6 29 62 103 148;6 28 59 97 140;5 27 56 93 133;5 25 54 88 126;5 24 52 84 121;5 23 49 81 115;4 22 47 77 110;4 21 45 74 106;4 20 44 71 102;3 19 42 68 98;3 19 40 66 94;2 18 39 64 91;2 17 37 61 88;2 16 36 59 85;1 15 35 57 82;1 15 33 55 79;0 14 32 53 77','0 19 55 100 153;0 18 51 94 142;0 17 49 88 133;0 16 46 82 124;0 16 43 78 117;0 15 41 73 110;0 14 39 70 104;0 13 37 66 99;0 12 35 63 94;0 11 33 60 90;0 11 32 57 86;0 10 30 55 82;0 10 29 52 78;0 9 27 50 75;0 9 26 48 72;0 8 25 46 70;0 8 24 44 67'],
+'incline-dumbbell-bench-press':['kg','10 16 24 32 42;12 19 26 36 46;14 21 29 39 49;16 23 32 42 53;18 25 34 45 56;20 27 37 48 59;22 29 39 50 62;23 32 42 53 65;25 33 44 55 68;27 35 46 58 71;28 37 48 60 73;30 39 50 63 76;31 41 52 65 78;33 42 54 67 81;34 44 56 69 83;36 46 58 71 85;37 47 60 73 87;39 49 61 75 89;40 51 63 77 91','4 8 13 20 27;5 9 15 21 29;6 10 16 23 31;7 11 17 25 33;7 12 19 26 35;8 13 20 28 36;9 14 21 29 38;10 15 22 30 39;10 16 23 31 41;11 17 24 33 42;12 18 25 34 43;12 18 26 35 44;13 19 27 36 46;13 20 28 37 47;14 20 28 38 48;15 21 29 39 49;15 22 30 40 50'],
+'incline-dumbbell-fly':['kg','4 9 16 24 34;5 10 18 27 37;6 12 19 29 39;7 13 21 31 42;8 14 23 33 44;9 16 24 35 47;10 17 26 37 49;11 18 27 38 51;12 19 29 40 53;13 21 30 42 55;14 22 32 43 56;15 23 33 45 58;16 24 34 47 60;17 25 36 48 62;17 26 37 49 63;18 27 38 51 65;19 28 39 52 66;20 29 40 54 68;21 30 41 55 69','3 6 10 15 22;3 6 11 16 23;3 7 11 17 24;4 7 12 18 25;4 8 12 19 26;4 8 13 19 26;5 8 14 20 27;5 9 14 20 28;5 9 15 21 28;6 10 15 22 29;6 10 15 22 30;6 10 16 23 30;6 11 16 23 31;7 11 17 24 31;7 11 17 24 32;7 11 17 24 32;7 12 18 25 33'],
+'dumbbell-fly':['kg','3 8 15 24 34;4 9 16 26 37;5 10 18 28 39;6 11 19 30 41;7 13 21 31 43;7 14 22 33 45;8 15 24 35 47;9 16 25 36 49;10 17 26 38 51;10 18 27 39 53;11 19 29 41 54;12 20 30 42 56;13 20 31 43 57;13 21 32 45 59;14 22 33 46 60;15 23 34 47 62;15 24 35 48 63;16 25 36 49 64;17 25 37 51 65','3 5 9 14 20;3 6 10 15 21;3 6 10 16 22;4 7 11 16 22;4 7 11 17 23;4 7 12 17 24;4 8 12 18 24;5 8 13 19 25;5 8 13 19 26;5 9 14 19 26;5 9 14 20 27;6 9 14 20 27;6 10 15 21 27;6 10 15 21 28;6 10 15 21 28;6 10 16 22 29;7 11 16 22 29'],
+'seated-dumbbell-shoulder-press':['kg','8 13 20 28 36;10 15 22 31 40;12 17 25 34 43;13 19 27 36 46;15 21 29 39 49;16 23 32 41 52;18 25 34 44 54;19 27 36 46 57;21 28 38 48 59;22 30 40 50 62;24 32 41 52 64;25 33 43 54 66;26 35 45 56 68;28 36 47 58 71;29 38 48 60 73;30 39 50 62 75;31 41 51 64 77;33 42 53 65 78;34 43 55 67 80','5 8 12 17 22;5 9 13 18 24;6 10 14 19 25;7 10 15 21 27;7 11 16 22 28;8 12 17 23 29;9 13 18 24 30;9 13 19 25 31;10 14 19 26 32;10 15 20 26 33;11 15 21 27 34;11 16 22 28 35;12 16 22 29 36;12 17 23 30 37;13 17 23 30 37;13 18 24 31 38;14 19 25 32 39'],
+'hack-squat':['kg','30 58 97 146 203;36 66 107 159 218;41 73 117 171 231;47 81 126 182 245;52 88 135 193 257;58 95 144 203 269;63 102 152 213 280;69 109 161 223 291;74 115 168 232 302;79 121 176 241 312;84 127 183 249 321;88 133 190 257 331;93 139 197 265 340;98 145 204 273 349;102 150 210 281 357;107 156 217 288 365;111 161 223 295 373;115 166 229 302 381;119 171 235 309 389','15 36 68 111 161;17 40 73 117 169;19 43 78 124 176;22 47 83 129 183;24 50 87 135 190;26 53 91 140 196;28 56 95 145 202;30 59 99 149 207;32 62 102 154 212;34 64 106 158 217;36 67 109 162 221;38 69 112 165 226;40 72 115 169 230;41 74 118 172 234;43 76 121 176 238;45 78 123 179 241;46 80 126 182 245'],
+'dumbbell-front-raise':['kg','2 5 11 19 28;2 6 12 20 30;2 7 13 22 32;3 7 14 23 34;3 8 15 24 35;4 9 16 26 37;4 10 17 27 38;5 10 18 28 40;5 11 19 29 41;6 12 20 30 42;6 12 21 31 44;7 13 22 32 45;7 14 22 33 46;8 14 23 34 47;8 15 24 35 48;8 15 25 36 49;9 16 25 37 50;9 16 26 38 51;10 17 27 39 52','2 4 7 12 17;2 4 8 12 18;2 5 8 13 18;3 5 9 14 19;3 5 9 14 19;3 6 10 14 20;3 6 10 15 20;3 6 10 15 21;3 6 11 16 21;4 7 11 16 22;4 7 11 16 22;4 7 11 17 23;4 7 12 17 23;4 7 12 17 23;4 8 12 17 24;5 8 12 18 24;5 8 13 18 24'],
+'dumbbell-reverse-fly':['kg','1 4 10 20 31;1 5 12 21 33;2 6 13 23 35;2 7 14 24 37;2 7 15 26 39;3 8 16 27 41;3 9 17 29 42;4 10 18 30 44;4 10 19 31 45;5 11 20 32 47;5 12 21 34 48;6 12 22 35 49;6 13 23 36 51;7 14 24 37 52;7 14 25 38 53;7 15 25 39 54;8 15 26 40 56;8 16 27 41 57;9 17 28 42 58','2 4 8 13 19;2 5 8 13 19;2 5 9 14 20;2 5 9 14 21;3 5 10 15 21;3 6 10 15 22;3 6 10 16 22;3 6 11 16 23;3 6 11 17 23;3 7 11 17 23;4 7 12 17 24;4 7 12 18 24;4 7 12 18 25;4 8 12 18 25;4 8 13 18 25;4 8 13 19 26;4 8 13 19 26'],
+'machine-lateral-raise':['kg','10 20 35 54 75;13 24 40 59 82;15 27 44 65 88;18 31 48 70 94;20 34 53 75 100;23 37 57 80 105;25 41 61 84 111;28 44 64 89 116;30 47 68 93 121;33 50 72 97 126;35 53 75 101 130;37 56 79 105 135;40 58 82 109 139;42 61 85 113 143;44 64 88 117 147;46 66 91 120 151;49 69 94 124 155;51 71 97 127 159;53 74 100 130 162','5 11 20 31 45;6 12 21 33 47;6 13 23 35 50;7 14 25 37 52;8 16 26 39 54;9 17 27 41 56;10 18 29 42 58;10 19 30 44 60;11 20 31 45 61;12 20 32 47 63;12 21 33 48 64;13 22 34 49 66;14 23 35 50 67;14 24 36 52 69;15 24 37 53 70;15 25 38 54 71;16 26 39 55 72'],
+'lat-pulldown':['kg','29 43 60 79 101;32 47 64 85 107;35 50 69 90 113;39 54 73 95 118;42 57 77 99 123;44 61 81 104 128;47 64 85 108 133;50 67 88 112 137;52 70 92 116 142;55 73 95 120 146;57 76 98 123 150;60 79 101 127 154;62 81 104 130 157;64 84 107 133 161;66 86 110 136 164;68 89 112 139 167;70 91 115 142 171;72 93 118 145 174;74 95 120 148 177','17 26 38 51 66;19 28 40 54 69;20 30 42 56 72;22 32 44 58 74;23 33 46 60 76;24 35 47 62 79;25 36 49 64 81;26 37 51 66 83;27 38 52 68 85;28 40 53 69 86;29 41 55 71 88;30 42 56 72 90;31 43 57 74 91;32 44 58 75 93;33 45 59 76 94;34 46 61 77 95;34 47 62 79 97'],
 };
 /* ---- Mappa dei muscoli: per ogni muscolo un esercizio principale e le riserve ---- */
-const STD_MUS={petto:['bench-press','chest-press'],dorso:['pull-ups','seated-cable-row'],spalle:['military-press','dumbbell-lateral-raise'],bicipiti:['dumbbell-curl','ez-bar-curl','cable-bicep-curl'],tricipiti:['lying-tricep-extension','dips'],addome:['hanging-leg-raise','crunches','sit-ups'],quadricipiti:['leg-extension','squat'],femorali:['seated-leg-curl'],glutei:['squat','sled-leg-press'],polpacci:['machine-calf-raise']};
-const STD_NAMES=[[/african curl/,'dumbbell-curl'],[/french/,'lying-tricep-extension'],[/leg curl/,'seated-leg-curl'],[/leg ext/,'leg-extension'],[/curl.*\bez\b|\bez\b.*curl/,'ez-bar-curl'],[/curl.*cavo|cavo.*curl/,'cable-bicep-curl'],[/gambe.*parall|parall.*gambe|alzat\w* (di |delle )?gambe|leg raise/,'hanging-leg-raise'],[/^(?!.*hack).*(pressa|leg press)/,'sled-leg-press'],[/^squat( (con )?bilanciere)?$/,'squat'],[/^panca( piana)?( (con )?bilanciere)?$/,'bench-press'],[/chest press/,'chest-press'],[/trazion/,'pull-ups'],[/\bdips?\b/,'dips'],[/military/,'military-press'],[/alzate laterali/,'dumbbell-lateral-raise'],[/pulley|low row/,'seated-cable-row'],[/polpacc|calf/,'machine-calf-raise'],[/crunch/,'crunches'],[/sit ?up/,'sit-ups']];
+const STD_MUS={petto:['bench-press','chest-press','incline-dumbbell-bench-press','incline-dumbbell-fly','dumbbell-fly'],dorso:['pull-ups','seated-cable-row','lat-pulldown'],spalle:['military-press','dumbbell-lateral-raise','seated-dumbbell-shoulder-press','machine-lateral-raise','dumbbell-front-raise','dumbbell-reverse-fly'],bicipiti:['dumbbell-curl','ez-bar-curl','cable-bicep-curl'],tricipiti:['lying-tricep-extension','dips'],addome:['hanging-leg-raise','crunches','sit-ups'],quadricipiti:['leg-extension','squat','hack-squat'],femorali:['seated-leg-curl'],glutei:['squat','sled-leg-press'],polpacci:['machine-calf-raise']};
+const STD_NAMES=[[/croci.*(30|45|incl)/,'incline-dumbbell-fly'],[/^(?!.*(cav|machine|macchina)).*croci/,'dumbbell-fly'],[/spinte.*(30|45|incl)/,'incline-dumbbell-bench-press'],[/lento avanti.*(panca|manubr|\d)/,'seated-dumbbell-shoulder-press'],[/hack/,'hack-squat'],[/alzate frontali/,'dumbbell-front-raise'],[/^(?!.*(cav|machine|macchina)).*rear delt/,'dumbbell-reverse-fly'],[/delts? machine|alzate laterali.*(machine|macchina)/,'machine-lateral-raise'],[/iliac|lat ?machine|lat pulldown/,'lat-pulldown'],[/^addominal/,'crunches'],[/african curl/,'dumbbell-curl'],[/french/,'lying-tricep-extension'],[/leg curl/,'seated-leg-curl'],[/leg ext/,'leg-extension'],[/curl.*\bez\b|\bez\b.*curl/,'ez-bar-curl'],[/curl.*cavo|cavo.*curl/,'cable-bicep-curl'],[/gambe.*parall|parall.*gambe|alzat\w* (di |delle )?gambe|leg raise/,'hanging-leg-raise'],[/^(?!.*hack).*(pressa|leg press)/,'sled-leg-press'],[/^squat( (con )?bilanciere)?$/,'squat'],[/^panca( piana)?( (con )?bilanciere)?$/,'bench-press'],[/chest press/,'chest-press'],[/trazion/,'pull-ups'],[/\bdips?\b/,'dips'],[/military/,'military-press'],[/alzate laterali/,'dumbbell-lateral-raise'],[/pulley|low row/,'seated-cable-row'],[/polpacc|calf/,'machine-calf-raise'],[/crunch/,'crunches'],[/sit ?up/,'sit-ups']];
 const STD_LV=['Sotto principiante','Principiante','Novizio','Intermedio','Avanzato','Élite'];
 // un colore per livello (il primo è «sotto principiante»)
 const STD_COL=['#fbe3e1','#f5b0ac','#ee706a','#e22b25','#ab0d12','#66040e'];
 // tabelle dove il numero è il peso di un solo manubrio
-const PER_DB=['dumbbell-curl','dumbbell-lateral-raise'];
+const PER_DB=['dumbbell-curl','dumbbell-lateral-raise','incline-dumbbell-bench-press','incline-dumbbell-fly','dumbbell-fly','seated-dumbbell-shoulder-press','dumbbell-front-raise','dumbbell-reverse-fly'];
+const ONE_SIDE=/singol|unilat|iliac/; // esercizi a un braccio o una gamba: la tabella è per due
 const sexNow=()=>db.person.sex==='f'?'f':'m';
+// l'età, come nelle gare master: niente fra 18 e 40, poi -1% l'anno; sotto i 18 un po' più basse
+function ageK(){const a=ageAt(today());return a==null?1:a<18?Math.max(.7,1-.05*(18-a)):a>40?Math.max(.5,1-.01*(a-40)):1;}
 // riga della tabella per il peso, a metà strada se il peso sta fra due righe
 function stdRow(key,bw){
   const t=STD[key],f=sexNow()==='f',start=f?40:50,rows=(f?t[2]:t[1]).split(';').map(r=>r.split(' ').map(Number));
-  const x=clamp((bw-start)/5,0,rows.length-1),lo=Math.floor(x),hi=Math.min(lo+1,rows.length-1);
-  return rows[lo].map((v,i)=>v+(rows[hi][i]-v)*(x-lo));
+  const x=clamp((bw-start)/5,0,rows.length-1),lo=Math.floor(x),hi=Math.min(lo+1,rows.length-1),k=ageK();
+  return rows[lo].map((v,i)=>(v+(rows[hi][i]-v)*(x-lo))*k);
 }
 // da 0 a 5: 1 = principiante ... 5 = élite, con i decimali in mezzo
 function stdScore(val,row){
@@ -1756,8 +1779,8 @@ function stdScore(val,row){
   if(i<0)return row[0]?val/row[0]:0;
   return i+1+(val-row[i])/(row[i+1]-row[i]);
 }
-function muscleData(only){ // only: solo i test massimali
-  const bw=weightAt(today()),best={},out={};
+function muscleData(only,all){ // only: solo i test massimali; all: da sempre, con tutti i valori in pts
+  const bw=weightAt(today()),best={},out={},pts={};
   const add=(name,load,reps,bodyweight,when,bar,side)=>{
     const n=name.toLowerCase().trim(),m=STD_NAMES.find(l=>l[0].test(n));if(!m)return;
     const key=m[1],rip=STD[key][0]==='rip';
@@ -1769,12 +1792,13 @@ function muscleData(only){ // only: solo i test massimali
       if(!load)return;
       // chi segna i dischi di un lato: il carico vero è il doppio più la sbarra
       if(bar!=null)load=load*2+bar;
-      else if(!PER_DB.includes(key)&&(side||/singol|unilat/.test(n)))load*=2; // la tabella è per due gambe o due braccia
+      else if(!PER_DB.includes(key)&&(side||ONE_SIDE.test(n)))load*=2; // la tabella è per due gambe o due braccia
       val=load*(1+(reps>1?reps:0)/30);txt=fmtW(load)+' kg'+(PER_DB.includes(key)?' per manubrio':'')+(reps?' × '+reps:'');
     }
+    if(all)(pts[key]=pts[key]||[]).push({d:isoDay(when),v:Math.round(val*2)/2});
     if(!best[key]||val>best[key].val)best[key]={val,name,txt,when,reps:bodyweight?0:reps};
   };
-  const from=isoDay(new Date(Date.now()-90*864e5).toISOString());
+  const from=all?'':isoDay(new Date(Date.now()-90*864e5).toISOString());
   if(!only)db.sessions.filter(s=>isoDay(s.start)>=from).forEach(s=>{
     const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
     d.exercises.forEach(ex=>Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex))).forEach((c,i)=>{
@@ -1786,9 +1810,7 @@ function muscleData(only){ // only: solo i test massimali
   // dei massimali conta l'ultimo test di ogni esercizio
   db.testEx.forEach(e=>{
     const l=testsSorted().filter(t=>t.v[e.id]!=null);if(!l.length)return;
-    const t=l[l.length-1];
-    if(e.unit==='rip')add(e.name,0,parseInt(t.v[e.id],10),true,t.date);
-    else add(e.name,t.v[e.id],0,false,t.date);
+    (all?l:l.slice(-1)).forEach(t=>{if(e.unit==='rip')add(e.name,0,parseInt(t.v[e.id],10),true,t.date);else add(e.name,t.v[e.id],0,false,t.date);});
   });
   Object.keys(STD_MUS).forEach(m=>{
     const key=STD_MUS[m].find(k=>best[k]);if(!key||!bw)return;
@@ -1800,7 +1822,7 @@ function muscleData(only){ // only: solo i test massimali
     }
     out[m]={score,key,val:b.val,reps:b.reps,name:b.name,txt:b.txt,when:b.when,next};
   });
-  return {bw,out};
+  return {bw,out,pts};
 }
 // grigio senza dati, poi il colore del livello raggiunto
 function muscleColor(id,out){const d=out[id];return d?STD_COL[Math.floor(d.score)]:'#6e6e6e';}
@@ -1879,21 +1901,30 @@ function renderMuscleTable(){
 }
 
 /* ---- Badge e record ---- */
-// settimane di calendario consecutive (da lunedì) con almeno un allenamento: la serie più lunga
-function weekStreak(list){
-  const w=[...new Set(list.map(s=>{const d=new Date(isoDay(s.start)+'T12:00:00');return Math.round((d.getTime()/864e5-((d.getDay()+6)%7))/7);}))].sort((a,b)=>a-b);
-  let best=0,n=0;w.forEach((x,i)=>{n=i&&x-w[i-1]===1?n+1:1;best=Math.max(best,n);});return best;
+// settimane di calendario (da lunedì) di fila con almeno due allenamenti: la serie più lunga nel tempo e quella in corso
+function weekRuns(list){
+  const wk=day=>{const d=new Date(day+'T12:00:00');return Math.round((d.getTime()/864e5-((d.getDay()+6)%7))/7);};
+  const n={},series=[];let run=0,best=0,last=null;
+  list.forEach(s=>{
+    const d=isoDay(s.start),w=wk(d);n[w]=(n[w]||0)+1;if(n[w]!==2)return;
+    run=last!=null&&w-last===1?run+1:1;last=w;best=Math.max(best,run);series.push({d,v:run});
+  });
+  return {series,best,now:last!=null&&wk(today())-last<=1?run:0};
 }
 // venti stili di medaglia: medalArt(stile 1-20, livello 0-5, lato, spenta)
 const MED=[['Bronzo','#e09a5a','#7a4513'],['Argento','#e4e9ef','#7d858f'],['Oro','#ffd24a','#a87400'],['Diamante','#8ce9ff','#1b7fa8'],['Platino','#eafff8','#5fa896'],['Antimateria','#c77dff','#2a0845']];
 const MEDNAMES=['Nastro','Esagono','Scudo','Alloro','Gemma','Coppa','Corona','Raggi','Disco ghisa','Kettlebell','Fiamma','Fulmine','Ali','Numeri romani','Gradi','Montagna','Anello','Cristalli','Orbita','Pixel'];
 // medaglie 3D: immagini pre-renderizzate (cartella medaglie/), la grande ondeggia e cade dall'alto
+// lettera degli oggetti: c coppa, m medaglia, r corona, f braciere, p statuetta, s stendardo
+const artL=st=>/^[crfps]$/.test(st)?st:'m';
 function medalArt(st,i,s,off){
   // in grande: animazione 3D già disegnata (entra girando su se stessa), poi resta ferma sull'ultimo fotogramma;
   // platino e antimateria poi continuano in giro (orbite, pulsazione e lampi)
-  const big=s>=100&&!off;
-  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+(st==='c'?'c':'m')+i+(big?'b':'')+'.webp"'+(big?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(big&&i>=4?' onload="if(!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+(st==='c'?'c':'m')+i+'l.webp\'},2400)}"':'')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'"'+(big?' data-anm="'+(st==='c'?'c':'m')+i+'"':'')+'>';
+  const big=s>=100&&!off,l=artL(st),lite=big&&/[cm]/.test(l); // solo coppe e medaglie hanno anche l'animazione leggera
+  return '<img class="medal'+(big?' mbig':'')+'" src="medaglie/'+l+i+(lite?'b':'')+'.webp"'+(lite?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(lite&&i>=4?' onload="if(!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+l+i+'l.webp\'},2400)}"':'')+(big?'':' loading="lazy" decoding="async"')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.3':'')+'"'+(big?' data-anm="'+l+i+'"':'')+'>';
 }
+// sotto il Bronzo l'oggetto resta una sorpresa
+const lockArt=s=>'<span class="mlock" role="img" aria-label="Da scoprire" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.42)+'px">?</span>';
 /* ---- animazioni 3D a 120 fps (cartella anim/) ----
    Stanno in una cache a parte, che gli aggiornamenti non cancellano. anim/elenco.json dà l'impronta di ogni file:
    se un'animazione cambia, si riscarica una volta e la copia vecchia si cancella. */
@@ -1914,6 +1945,7 @@ async function animGet(n,load){
 }
 async function animParse(n,r){
   if(ANM[n])return ANM[n];
+  const old=Object.keys(ANM);if(old.length>3)delete ANM[old[0]]; // in memoria solo le ultime
   const buf=await r.arrayBuffer(),v=new DataView(buf);
   if(buf.byteLength<12||String.fromCharCode(...new Uint8Array(buf,0,4))!=='ANM1')return null;
   const fps=v.getUint16(4,true),n2=v.getUint16(6,true);let off=12+4*n2;const fr=[];
@@ -1922,32 +1954,40 @@ async function animParse(n,r){
 }
 // suona l'entrata una volta, poi il giro ripetuto (se c'è), altrimenti resta sull'ultimo fotogramma.
 // Decodifica pochi fotogrammi in anticipo e libera quelli passati; si ferma da sola quando la tela esce dalla pagina
-function animPlay(cv,intro,loop){
+function animPlay(cv,intro,loop,im){
   const g=cv.getContext('2d'),AHEAD=20,buf=new Map(),NI=intro.fr.length;let t0=0,last=-1;
   const frame=i=>i<NI?intro.fr[i]:loop?loop.fr[(i-NI)%loop.fr.length]:intro.fr[NI-1];
+  const ok=i=>{const b=buf.get(i);return b&&!(b instanceof Promise)?b:null;};
   const want=i=>{if(!buf.has(i))buf.set(i,createImageBitmap(frame(i)).then(b=>{buf.set(i,b);return b;}).catch(()=>{}));};
-  const done=()=>{for(const b of buf.values())if(b&&b.close)b.close();buf.clear();};
   const tick=now=>{
-    if(!cv.isConnected)return done();
-    if(!t0)t0=now;let i=Math.floor((now-t0)*intro.fps/1000);if(!loop&&i>=NI)i=NI-1;
+    if(!(t0?cv:im).isConnected){for(const k of buf.keys()){const b=ok(k);if(b)b.close();}buf.clear();return;}
+    if(!t0){ // si parte quando i primi fotogrammi sono pronti: fino ad allora resta l'immagine ferma
+      for(let j=0;j<AHEAD;j++)want(j);
+      for(let j=0;j<8;j++)if(!ok(j)){requestAnimationFrame(tick);return;}
+      t0=now;im.replaceWith(cv);
+    }
+    let i=Math.floor((now-t0)*intro.fps/1000);if(!loop&&i>=NI)i=NI-1;
     for(let j=i;j<i+AHEAD;j++)want(j);
-    for(const [k,b] of buf)if(k<i){if(b&&b.close)b.close();buf.delete(k);}
-    const b=buf.get(i);if(b&&!(b instanceof Promise)&&i!==last){g.clearRect(0,0,cv.width,cv.height);g.drawImage(b,0,0,cv.width,cv.height);last=i;}
-    if(loop||i<NI-1||last!==i)requestAnimationFrame(tick);
+    // se il telefono resta indietro si mostra l'ultimo fotogramma pronto, mai il vuoto
+    let best=last;for(const k of buf.keys())if(k<=i&&k>best&&ok(k))best=k;
+    if(best>last){g.clearRect(0,0,cv.width,cv.height);g.drawImage(ok(best),0,0,cv.width,cv.height);last=best;}
+    for(const k of buf.keys())if(k<=last){const b=ok(k);if(b){b.close();buf.delete(k);}}
+    if(loop||last<NI-1)requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
 // le medaglie grandi appena mostrate: se l'animazione è già sul telefono la suona, altrimenti resta quella leggera e la scarica per la prossima volta
+const animLoop=n=>+n[1]>=4||/^[fs]/.test(n); // braciere e stendardo girano a tutti i livelli
 async function animUp(im){
-  const n=im.dataset.anm,k=+n.slice(1);im.removeAttribute('data-anm');
+  const n=im.dataset.anm,hasL=animLoop(n);im.removeAttribute('data-anm');
   try{
-    const rb=await animGet(n+'b'),rl=k>=4?await animGet(n+'l'):null;
-    if(!rb){animGet(n+'b',true).then(()=>k>=4&&animGet(n+'l',true));return;}
+    const rb=await animGet(n+'b'),rl=hasL?await animGet(n+'l'):null;
+    if(!rb){animGet(n+'b',true).then(()=>hasL&&animGet(n+'l',true));return;}
     const intro=await animParse(n+'b',rb),loop=rl?await animParse(n+'l',rl):null;
     if(!intro||!im.isConnected)return;
     const cv=document.createElement('canvas');cv.width=cv.height=320;cv.className=im.className;cv.style.cssText='width:'+im.width+'px;height:'+im.height+'px';
-    cv.setAttribute('role','img');cv.setAttribute('aria-label',im.alt);im.replaceWith(cv);animPlay(cv,intro,loop);
-    if(k>=4&&!rl)animGet(n+'l',true);
+    cv.setAttribute('role','img');cv.setAttribute('aria-label',im.alt);animPlay(cv,intro,loop,im);
+    if(hasL&&!rl)animGet(n+'l',true);
   }catch(e){}
 }
 new MutationObserver(()=>document.querySelectorAll('img[data-anm]').forEach(animUp)).observe(document.body,{childList:true,subtree:true});
@@ -1957,9 +1997,10 @@ async function animPre(){
     const L=await animList();if(!L)return;
     const c=await caches.open(ACACHE);
     for(const q of await c.keys()){const m=q.url.match(/anim\/(\w+)\.anm\?h=(\w+)/);if(m&&L[m[1]]!==m[2])await c.delete(q);}
-    const want=new Set(),add=(p,i)=>{want.add(p+i+'b');if(i>=4)want.add(p+i+'l');};
-    goalList().forEach(g=>{
-      const p=artOf(g)==='c'?'c':'m';
+    const want=new Set(),add=(p,i)=>{want.add(p+i+'b');if(animLoop(p+i))want.add(p+i+'l');};
+    const gl=goalList(),cr=gCrown(gl);if(cr)gl.push(cr);
+    gl.forEach(g=>{
+      const p=artL(artOf(g));
       if(g.tier)add(p,g.tier-1);
       const nx=gNext(g);if(nx&&g.val!=null&&nx.pct>=80)add(p,nx.tier);
     });
@@ -1970,15 +2011,16 @@ async function animPre(){
 // lo stile scelto fra i venti disegni di medalArt
 const MEDAL_STYLE=1;
 const gCfg=()=>{const g=db.goals=db.goals||{};g.off=g.off||{};g.th=g.th||{};g.mine=g.mine||[];g.rej=g.rej||{};return g;};
-const GCATS=[['forza','Forza'],['mus','Muscoli'],['corpo','Corpo'],['cost','Costanza'],['mine','I miei']];
+const GCATS=[['forza','Coppe dei massimali'],['mus','Medaglie dei muscoli'],['corpo','Corpo'],['cost','Costanza'],['mine','Stendardi']];
 const um=u=>u==='rip'?'rep':u; // nei dati l'unità resta 'rip', a schermo si scrive 'rep'
-const gNum=(v,u)=>fmtW(Math.round(v*10)/10)+(u?' '+um(u):'');
+const gNum=(v,u)=>fmtW(Math.round(v*10)/10)+(u?(u==='%'?'':' ')+um(u):'');
+const gV=(g,v)=>gNum(g.neg?-v:v,g.unit); // le soglie «a scendere» sono salvate col meno
 // quante soglie sono raggiunte: 0 = nessuna medaglia, 6 = antimateria
 const gTier=(val,th)=>val==null?0:th.filter(t=>val>=t-1e-9).length;
-// dalla riga della tabella le sei soglie; in modalità difficile ogni medaglia chiede un livello in più
+// dalla riga della tabella le sei soglie: Bronzo = Novizio ... Diamante = Élite, poi +10% e +20%; in difficile un livello in più
 function stdSteps(key,bw,hard){
-  const r=stdRow(key,bw),all=r.concat([r[4]*1.1,r[4]*1.2]);
-  return all.slice(hard?1:0,(hard?1:0)+6).map(v=>Math.max(1,Math.round(v)));
+  const r=stdRow(key,bw),all=r.concat([r[4]*1.1,r[4]*1.2,r[4]*1.3]);let last=0;
+  return all.slice(hard?2:1,(hard?2:1)+6).map(v=>last=Math.max(last+1,Math.round(v)));
 }
 // le date in cui ogni soglia è stata raggiunta la prima volta
 const gDates=(th,series)=>th.map(t=>series.find(p=>p.v>=t-1e-9)||null);
@@ -1987,63 +2029,103 @@ function goalList(all){
   const add=o=>{
     const own=c.th[o.id]&&c.th[o.id][mode];
     if(own)o.th=own;
-    o.tier=o.th.length===1?(gTier(o.val,o.th)?3:0):gTier(o.val,o.th);
+    o.tier=o.th.length===1?(gTier(o.val,o.th)?o.lv:0):gTier(o.val,o.th);
     o.dates=o.series?gDates(o.th,o.series):null;
     if(all||!c.off[o.id])out.push(o);
   };
+  // conta il valore di adesso, non il record: se si torna indietro il livello si perde
+  const now=l=>l.length?l[l.length-1].v:null;
   if(bw)db.testEx.forEach(e=>{
     const m=STD_NAMES.find(l=>l[0].test(e.name.toLowerCase().trim()));if(!m)return;
     const series=testsSorted().filter(t=>t.v[e.id]!=null).map(t=>({d:t.date,v:+t.v[e.id]}));
-    add({id:'f_'+e.id,g:'forza',key:m[1],name:e.name,unit:e.unit,val:series.length?Math.max(...series.map(p=>p.v)):null,th:stdSteps(m[1],bw,hard),series});
+    add({id:'f_'+e.id,g:'forza',key:m[1],name:e.name,unit:e.unit,val:now(series),th:stdSteps(m[1],bw,hard),series});
   });
   if(bw){
     const mu=muscleData().out;
     MUSCLES.forEach(([k,label])=>{
-      const b=mu[k];if(!b)return;
-      add({id:'m_'+k,g:'mus',key:b.key,mus:k,name:label,sub:b.name,unit:STD[b.key][0]==='rip'?'rip':'kg',val:Math.round(b.val*2)/2,th:stdSteps(b.key,bw,hard)});
+      const b=mu[k]||{key:STD_MUS[k][0],val:null,name:''};
+      add({id:'m_'+k,g:'mus',key:b.key,mus:k,name:label,sub:b.name,unit:STD[b.key][0]==='rip'?'rip':'kg',val:b.val==null?null:Math.round(b.val*2)/2,th:stdSteps(b.key,bw,hard)});
     });
   }
-  const ms=measSorted();
-  const delta=(get,f)=>{let first=null;const l=[];ms.forEach(m=>{const v=get(m);if(v==null)return;if(first==null){first=v;return;}l.push({d:m.date,v:Math.round(f(v,first)*10)/10});});return l;};
-  const body=(id,name,unit,series,n,h)=>add({id,g:'corpo',name,unit,series,val:series.length?Math.max(0,...series.map(p=>p.v)):null,th:(hard?h:n).slice()});
-  body('c_musc','Massa muscolare in più','%',delta(m=>calc(m).lean,(v,a)=>(v-a)/a*100),[1,2,3,5,8,10],[2,3,5,8,10,12]);
-  body('c_grasso','Massa grassa in meno','punti',delta(m=>calc(m).bf,(v,a)=>a-v),[1,2,3,5,7,10],[2,3,5,7,10,12]);
-  const done=db.sessions.filter(s=>s.finished&&!s.skipped).sort((a,b)=>a.start<b.start?-1:1);
-  add({id:'k_tot',g:'cost',name:'Allenamenti fatti',unit:'',val:done.length,series:done.map((s,i)=>({d:isoDay(s.start),v:i+1})),th:hard?[25,50,100,200,365,500]:[10,25,50,100,200,365]});
-  const weeks=done.map((s,i)=>({d:isoDay(s.start),v:weekStreak(done.slice(0,i+1))}));
-  add({id:'k_sett',g:'cost',name:'Settimane di fila',unit:'sett.',val:weekStreak(done),series:weeks,th:hard?[8,12,26,52,104,156]:[4,8,12,26,52,104]});
-  c.mine.forEach(q=>add({id:q.id,g:'mine',name:q.name,unit:q.unit,val:bestLift(q.name,q.unit),th:[q.target]}));
+  // Corpo: soglie personali dal punto di partenza (sesso, altezza, prima misurazione)
+  const ms=measSorted(),f=sexNow()==='f',cm=db.person.height*100,r1=v=>Math.round(v*10)/10;
+  const steps=(room,k)=>{let last=0;return k.map(x=>last=Math.max(r1(last+.1),r1(room*x)));};
+  const road=hard?[.2,.35,.5,.75,1,1.1]:[.1,.2,.35,.5,.75,1];
+  const body=(id,name,unit,get,th,x)=>{
+    const l=ms.map(m=>({d:m.date,a:get(m)})).filter(p=>p.a!=null&&!isNaN(p.a));if(!l.length)return;
+    const a0=l[0].a,series=l.map(p=>({d:p.d,v:r1(x&&x.neg?-p.a:x&&x.less?a0-p.a:p.a-a0)}));
+    add(Object.assign({id,g:'corpo',name,unit,series,val:now(series),th:th(a0)},x));
+  };
+  if(cm)body('c_musc','Massa muscolare in più','kg',m=>calc(m).lean,a=>steps(Math.max(3,(f?21:25)*cm*cm/1e4-a),hard?[.1,.2,.3,.45,.65,.85]:[.05,.1,.2,.3,.45,.65]));
+  const fat=f?[23,21,19,16.5,14,12]:[15,13,11,9,7,5],last=fat[5];
+  body('c_grasso','Massa grassa','%',m=>calc(m).bf,()=>fat.map((v,i)=>-(hard?i>4?last:Math.max(last+.5,v-1):v)),{neg:true,mu:'punti'});
+  const w=db.person.wgoal;
+  if(w&&w.v&&w.from&&w.v!==w.from){
+    const dist=Math.round(Math.abs(w.v-w.from)*100)/100,up=w.v>w.from,l=ms.filter(m=>m.v.peso&&m.date>=w.date).map(m=>({d:m.date,v:r1(up?m.v.peso-w.from:w.from-m.v.peso)}));
+    add({id:'c_peso',g:'corpo',name:'Peso obiettivo',unit:'kg',sub:'da '+fmtW(w.from)+' a '+fmtW(w.v)+' kg',series:l,val:now(l)||0,th:(hard?[.25,.5,.7,.85,.95,1]:[.1,.25,.5,.75,.9,1]).map(k=>k===1?dist:Math.round(dist*k*100)/100)});
+  }
+  if(cm)body('c_vita','Vita in meno','cm',m=>m.v.c_vita,a=>steps(Math.max(3,a-.42*cm),road),{less:true});
+  body('c_braccio','Braccio in più','cm',m=>m.v.c_bic_dx!=null?m.v.c_bic_dx:m.v.c_bic_sx,a=>steps(a*(f?.12:.15),road));
+  const wr=weekRuns(db.sessions.filter(s=>s.finished&&!s.skipped).sort((a,b)=>a.start<b.start?-1:1));
+  add({id:'k_sett',g:'cost',name:'Settimane di fila',sub:'almeno 2 allenamenti a settimana',unit:'sett.',val:wr.now,now:wr.now,best:wr.best,series:wr.series,th:hard?[8,12,26,52,104,156]:[4,8,12,26,52,104]});
+  c.mine.forEach(q=>{const series=liftSeries(q.name,q.unit);if(!q.lv&&bw)q.lv=bannerLv(q,bw,hard);add({id:q.id,g:'mine',name:q.name,unit:q.unit,lv:q.lv||3,val:recent(series),series,th:[q.target]});});
   return out;
 }
-// il massimo mai fatto in un esercizio: nei test e negli allenamenti
-function bestLift(name,unit){
-  const same=n=>n.toLowerCase().trim()===name.toLowerCase().trim();
-  let best=0;
+// il valore dello stendardo: quanto vale il numero scelto nelle tabelle di forza; Oro se l'esercizio non c'è
+function bannerLv(q,bw,hard){
+  const n=q.name.toLowerCase().trim(),m=STD_NAMES.find(l=>l[0].test(n));
+  if(!m||(STD[m[1]][0]==='rip')!==(q.unit==='rip'))return 3;
+  let ex=null;db.plans.forEach(p=>p.days.forEach(d=>d.exercises.forEach(e=>{if(e.name.toLowerCase().trim()===n)ex=ex||e;})));
+  let v=q.target;
+  if(q.unit!=='rip'&&!db.testEx.some(e=>e.name.toLowerCase().trim()===n)){
+    if(ex&&ex.bar!=null)v=v*2+ex.bar;else if(!PER_DB.includes(m[1])&&(ex&&ex.side||ONE_SIDE.test(n)))v*=2;
+  }
+  return Math.max(1,gTier(v,stdSteps(m[1],bw,hard)));
+}
+// tutti i valori di un esercizio nel tempo, nei test e negli allenamenti (il migliore di ogni giorno)
+function liftSeries(name,unit){
+  const same=n=>n.toLowerCase().trim()===name.toLowerCase().trim(),day={};
+  const put=(d,v)=>{if(v)day[d]=Math.max(day[d]||0,v);};
   const ids=db.testEx.filter(e=>same(e.name)).map(e=>e.id);
-  db.tests.forEach(t=>ids.forEach(i=>{best=Math.max(best,t.v[i]||0);}));
+  db.tests.forEach(t=>ids.forEach(i=>put(t.date,+t.v[i]||0)));
   db.sessions.forEach(s=>{
     const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
     d.exercises.forEach(ex=>{
       if(!same(ex.name)||(unit==='rip')!==(ex.type==='c'))return;
-      (s.data[ex.id]||[]).forEach(c=>{if(c&&!c.sk)best=Math.max(best,(unit==='rip'?c.r:c.w)||0);});
+      (s.data[ex.id]||[]).forEach(c=>{if(c&&!c.sk)put(isoDay(s.start),unit==='rip'?c.r:c.w);});
     });
   });
-  return best;
+  return Object.keys(day).sort().map(d=>({d,v:day[d]}));
 }
-const artOf=g=>g&&g.g==='forza'?'c':MEDAL_STYLE;
-const gMedal=(g,size)=>medalArt(artOf(g),Math.max(0,g.tier-1),size,!g.tier);
-const gLevel=g=>g.tier?MED[g.tier-1][0]:'Nessuna medaglia';
+const bestLift=(name,unit)=>Math.max(0,...liftSeries(name,unit).map(p=>p.v));
+// il migliore degli ultimi 90 giorni, come per i muscoli; se non ce ne sono, l'ultimo valore
+function recent(l){const from=isoDay(new Date(Date.now()-90*864e5).toISOString()),q=l.filter(p=>p.d>=from);return q.length?Math.max(...q.map(p=>p.v)):l.length?l[l.length-1].v:0;}
+// la corona: la media dei livelli di coppe e medaglie
+function gCrown(list){
+  const l=list.filter(g=>g.g==='forza'||g.g==='mus');if(!l.length)return null;
+  const val=Math.round(l.reduce((s,g)=>s+g.tier,0)/l.length*100)/100;
+  return {id:'crown',g:'crown',name:'Livello generale',unit:'',val,th:[1,2,3,4,5,6],tier:Math.floor(val+1e-9)};
+}
+const artOf=g=>({forza:'c',corpo:'p',cost:'f',mine:'s',crown:'r'}[g&&g.g]||MEDAL_STYLE);
+const gMedal=(g,size)=>g.tier?medalArt(artOf(g),g.tier-1,size):lockArt(size);
+// il prossimo oggetto da prendere: grigio, ma nascosto finché non c'è il Bronzo
+const nextArt=(g,i,size)=>g.tier?medalArt(artOf(g),i,size,true):lockArt(size);
+const gLevel=g=>g.tier?MED[g.tier-1][0]:'Da scoprire';
+const missT=(g,v,ti)=>{v=Math.round(v*10)/10;return (ti?'ti ':'')+(v===1?'manca ':'mancano ')+gNum(v,g.mu||g.unit);};
 // la prossima medaglia: nome, soglia, quanto manca e a che punto è la barra
 function gNext(g){
   const single=g.th.length===1;
   if(single?g.tier:g.tier>=6)return null;
-  const i=single?0:g.tier,t=g.th[i],prev=i?g.th[i-1]:0,v=g.val||0;
-  return {tier:single?2:i,t,miss:Math.max(0,t-v),pct:Math.round(clamp((v-prev)/((t-prev)||1),0,1)*100)};
+  // Costanza conta la serie in corso; «a scendere» si parte dal primo valore
+  const i=single?0:g.tier,t=g.th[i],v=(g.now!=null?g.now:g.val)||0,prev=g.now!=null?0:i?g.th[i-1]:g.neg?Math.min(g.series[0].v,t-.1):0;
+  return {tier:single?g.lv-1:i,t,miss:Math.max(0,t-v),pct:Math.round(clamp((v-prev)/((t-prev)||1),0,1)*100)};
 }
+// il livello più alto mai raggiunto, se lo si conosce
+const gTop=g=>!g.series||!g.series.length?0:g.th.length===1?(g.series.some(p=>p.v>=g.th[0])?g.lv:0):gTier(Math.max(...g.series.map(p=>p.v)),g.th);
 function gRow(g){
   const n=gNext(g),u=g.unit;
-  return '<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+gMedal(g,52)+'<span><b>'+esc(g.name)+'</b> <small>· '+gLevel(g)+(g.sub?' · '+esc(g.sub):'')+'</small>'+
-    (n?'<u><em style="width:'+n.pct+'%;background:'+MED[n.tier][1]+'"></em></u><small>'+(g.val==null?'nessun dato':gNum(g.val,u))+' → '+MED[n.tier][0]+' a '+gNum(n.t,u)+'</small>':'<small class="ok">Completato ✓</small>')+'</span><i>›</i></button>';
+  return '<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+gMedal(g,56)+'<span><b>'+esc(g.name)+(g.g==='mine'?' '+gNum(g.th[0],u):'')+'</b> <small>· '+gLevel(g)+(gTop(g)>g.tier?', prima '+MED[gTop(g)-1][0]:'')+'</small>'+
+    (n?'<u><em style="width:'+n.pct+'%;background:'+MED[n.tier][1]+'"></em></u><small>'+(g.val==null?'nessun dato recente':missT(g,n.miss))+' per '+MED[n.tier][0]+' · '+gV(g,n.t)+'</small>':'<small class="ok">Completato ✓</small>')+'</span><i>›</i></button>';
 }
 // l'app propone il passo successivo sotto la prossima medaglia
 function gProposals(list){
@@ -2057,30 +2139,65 @@ function gProposals(list){
 function renderBadges(){
   const c=gCfg(),list=goalList();
   if(ui.gdet){const g=list.find(x=>x.id===ui.gdet);if(g)return renderGoal(g);ui.gdet=null;}
-  const got=list.reduce((s,g)=>s+g.tier,0),props=(c.props||[]).filter(p=>!c.rej[p.name+':'+p.target]&&!c.mine.some(q=>q.name===p.name&&q.target>=p.target));
-  let h='<button data-a="setback">‹ Torna indietro</button><h1>Obiettivi</h1><p class="muted">'+got+' medaglie prese'+(goalName()?' · obiettivo: '+esc(goalName()):'')+'</p>'+
-    '<button class="card ghard'+(c.hard?' on':'')+'" data-a="ghard" role="switch" aria-checked="'+!!c.hard+'"><span><b>Modalità difficile</b><small>'+(c.hard?'Ogni medaglia chiede un livello in più':'Spenta')+'</small></span><i></i></button>';
-  if(!weightAt(today()))h+='<div class="hint">Per forza e muscoli serve il tuo peso corporeo: segnalo in Misure.</div>';
-  GCATS.forEach(([k,title])=>{const l=list.filter(g=>g.g===k);if(l.length)h+='<h2 class="gcat">'+title+'</h2>'+l.map(gRow).join('');
-  if(k==='forza'&&props.length)h+='<h2 class="gcat">Proposte per te</h2>'+props.map(p=>'<div class="card"><b>'+esc(p.name)+' '+gNum(p.target,p.unit)+'</b><div class="muted">Il tuo record: '+gNum(p.now,p.unit)+'</div><div class="row"><button data-a="grej" data-n="'+esc(p.name)+'" data-v="'+p.target+'">No grazie</button><button class="primary" data-a="gacc" data-n="'+esc(p.name)+'" data-v="'+p.target+'" data-u="'+p.unit+'">Accetta</button></div></div>').join('');
+  const props=(c.props||[]).filter(p=>!c.rej[p.name+':'+p.target]&&!c.mine.some(q=>q.name===p.name&&q.target>=p.target));
+  const cr=gCrown(list),cn=cr&&gNext(cr),near=gNear(list)[0],cnt=(l,t)=>l.length?'<div><b>'+l.filter(g=>g.tier).length+'/'+l.length+'</b>'+t+'</div>':'',of=(...k)=>list.filter(g=>k.includes(g.g));
+  let h='<h1>Obiettivi</h1>';
+  if(cr)h+='<div class="card gtop">'+gMedal(cr,170)+'<b>Livello generale: '+gLevel(cr)+'</b>'+(cn?'<u><em style="width:'+cn.pct+'%;background:'+MED[cn.tier][1]+'"></em></u><small>'+(cn.pct?'Sei al '+cn.pct+'% della strada verso '+MED[cn.tier][0]:'La corona è la media di coppe e medaglie')+'</small>':'<small class="ok">Livello più alto ✓</small>')+
+    '<div class="gcnt">'+cnt(of('forza'),'coppe')+cnt(of('mus'),'medaglie')+cnt(of('corpo','cost'),'corpo e costanza')+cnt(of('mine'),'stendardi')+'</div></div>';
+  if(near)h+='<h2 class="gcat">Il più vicino</h2>'+gRow(near.g);
+  if(!weightAt(today()))h+='<div class="hint">Per coppe e medaglie serve il tuo peso corporeo: segnalo in Misurazioni.</div>';
+  GCATS.forEach(([k,title])=>{
+    const l=of(k);if(!l.length&&k!=='corpo'&&k!=='mine')return;
+    h+='<h2 class="gcat">'+title+(l.length?' <small>'+l.filter(g=>g.tier).length+'/'+l.length+'</small>':'')+'</h2>'+l.map(gRow).join('');
+    if(k==='corpo'){
+      if(!db.person.wgoal)h+='<button class="glrow" data-a="pedit">'+lockArt(56)+'<span><b>Peso obiettivo</b><small>Scrivi il peso da raggiungere nei Dati personali</small></span><i>›</i></button>';
+      if(!db.person.height)h+='<div class="hint">Per muscolo e vita serve la tua altezza: scrivila nei Dati personali.</div>';
+      else if(['c_musc','c_grasso','c_vita','c_braccio'].some(id=>!c.off[id]&&!l.some(g=>g.id===id)))h+='<div class="hint">Gli altri obiettivi del corpo compaiono dopo una misurazione completa (peso, pliche, vita e bicipite).</div>';
+    }
+    if(k==='mine'){
+      if(props.length)h+='<h3>Proposte per te</h3>'+props.map(p=>'<div class="card"><b>'+esc(p.name)+' '+gNum(p.target,p.unit)+'</b><div class="muted">Adesso sei a '+gNum(p.now,p.unit)+'</div><div class="row"><button data-a="grej" data-n="'+esc(p.name)+'" data-v="'+p.target+'">No grazie</button><button class="primary" data-a="gacc" data-n="'+esc(p.name)+'" data-v="'+p.target+'" data-u="'+p.unit+'">Accetta</button></div></div>').join('');
+      h+='<button class="big" data-a="gadd">+ Aggiungi un obiettivo tuo</button>';
+    }
   });
-  h+='<button class="big" data-a="gadd">+ Aggiungi obiettivo</button>';
+  h+='<button class="card ghard'+(c.hard?' on':'')+'" data-a="ghard" role="switch" aria-checked="'+!!c.hard+'"><span><b>Modalità difficile</b><small>'+(c.hard?'Accesa: ogni oggetto chiede di più':'Spenta: se la accendi, ogni oggetto chiede di più')+'</small></span><i></i></button>';
   const off=goalList(true).filter(g=>c.off[g.id]);
   if(off.length)h+='<h3>Tolti</h3>'+off.map(g=>'<div class="card grow2"><span>'+esc(g.name)+'</span><button data-a="gon" data-id="'+g.id+'">Rimetti</button></div>').join('');
   return h;
 }
-// un obiettivo: la medaglia di adesso e come ci si è arrivati
+// quanto manca alla prossima soglia andando avanti come negli ultimi mesi
+function gPace(g,series,n){
+  const T=(/^A/.test(MED[n.tier][0])?'d':'')+' <b>'+MED[n.tier][0]+'</b> ',when=w=>w<=8?w+(w===1?' settimana':' settimane'):Math.round(w/4.35)+' mesi';
+  if(g.now!=null){const w=Math.ceil(n.miss);return 'Se non salti settimane arrivi a'+T+'tra '+when(w)+'.';}
+  // test e misure si fanno di rado: con meno di tre valori in sei mesi si guarda tutto l'anno
+  const last=d=>{const from=isoDay(new Date(Date.now()-d*864e5).toISOString());return series.filter(p=>p.d>=from).map(p=>[stamp(p.d)/6048e5,p.v]);};
+  let l=last(182);if(l.length<3)l=last(365);
+  if(l.length<2||l[l.length-1][0]-l[0][0]<3)return 'La stima compare con almeno due valori nell’ultimo anno, a più di tre settimane di distanza.';
+  const mx=l.reduce((s,p)=>s+p[0],0)/l.length,my=l.reduce((s,p)=>s+p[1],0)/l.length;
+  const k=l.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/l.reduce((s,p)=>s+(p[0]-mx)**2,0),w=Math.max(1,Math.ceil(n.miss/k));
+  if(k<=0)return 'Di recente non sei migliorato: per ora nessuna stima.';
+  return w>104?'Al ritmo attuale servono più di due anni.':'Al ritmo attuale arrivi a'+T+'tra circa '+when(w)+'.';
+}
+// un obiettivo: l'oggetto di adesso, quanto manca, il grafico e i sei livelli
 function renderGoal(g){
-  const single=g.th.length===1,u=g.unit;
-  let h='<button data-a="glist">‹ Obiettivi</button><h1>'+esc(g.name)+'</h1><div class="gbig">'+gMedal(g,130)+'<b>'+gLevel(g)+'</b><small>'+(g.val==null?'nessun dato':gNum(g.val,u))+(g.sub?' · '+esc(g.sub):'')+'</small></div>';
-  const row=(tier,off,text)=>'<div class="card grow2">'+medalArt(artOf(g),tier,46,off)+'<span><b>'+MED[tier][0]+'</b><small>'+text+'</small></span></div>';
-  if(single)h+=row(2,!g.tier,g.tier?'Raggiunto: '+gNum(g.th[0],u):'Da fare: '+gNum(g.th[0],u)+', mancano '+gNum(g.th[0]-g.val,u));
-  else{
-    if(g.tier)h+='<h3>Come ci sei arrivato</h3>';
-    for(let i=g.tier-1;i>=0;i--){const d=g.dates&&g.dates[i];h+=row(i,false,d?dmy(d.d)+' · '+gNum(d.v,u):'soglia '+gNum(g.th[i],u));}
-    if(g.tier<6){h+='<h3>Da prendere</h3>';for(let i=g.tier;i<6;i++)h+=row(i,true,'a '+gNum(g.th[i],u)+(g.val==null?'':' · mancano '+gNum(Math.max(0,g.th[i]-g.val),u)));}
-    h+='<button class="big" data-a="goedit">Modifica traguardi</button>';
+  const single=g.th.length===1,u=g.unit,n=gNext(g);
+  let series=g.series||[],dates=g.dates;
+  if(g.g==='mus'){const day={};(muscleData(false,true).pts[g.key]||[]).forEach(p=>day[p.d]=Math.max(day[p.d]||0,p.v));series=Object.keys(day).sort().map(d=>({d,v:day[d]}));dates=gDates(g.th,series);}
+  const rec=series.length?Math.max(...series.map(p=>p.v)):null;
+  let h='<button data-a="glist">‹ Obiettivi</button><h1>'+esc(g.name)+(single?' '+gNum(g.th[0],u):'')+'</h1><div class="gbig">'+gMedal(g,190)+'<b>'+gLevel(g)+'</b><small>'+(g.val==null?'nessun dato recente':'adesso '+gV(g,g.val))+(rec!=null&&rec>(g.val==null?-1e9:g.val)?' · record '+gV(g,rec):'')+(g.sub?' · '+esc(g.sub):'')+'</small></div>';
+  if(n)h+='<div class="card gtop"><b>'+(g.val==null?'Per '+MED[n.tier][0]+' serve '+gV(g,n.t):missT(g,n.miss,true).replace(/^t/,'T')+' per '+MED[n.tier][0])+'</b><u><em style="width:'+n.pct+'%;background:'+MED[n.tier][1]+'"></em></u>'+(g.val==null?'':'<small>'+gPace(g,series,n)+'</small>')+'</div>';
+  if(g.id==='c_grasso')h+='<p class="muted">Gli ultimi livelli sono da gara: si tengono solo per poco tempo e non sono un peso di tutti i giorni.</p>';
+  if(series.length){
+    // le fasce colorate sono i livelli; «a scendere» si girano
+    const a=v=>g.neg?-v:v,B=g.th.map((t,i)=>{const e=single||i>4?(g.neg?0:1e6):a(g.th[i+1]),k=single?g.lv-1:i;return [Math.min(a(t),e),Math.max(a(t),e),MED[k][0],MED[k][1]];});
+    h+=timeChart('gd_'+g.id,'Nel tempo',[{name:g.name,data:series.map(p=>({date:p.d,v:a(p.v)}))}],u,{flat:true,bands:B,lim:n?a(n.t):null});
   }
+  const row=(tier,off,text)=>'<div class="card grow2">'+(off?nextArt(g,tier,46):medalArt(artOf(g),tier,46))+'<span><b>'+MED[tier][0]+'</b><small>'+text+'</small></span></div>';
+  h+='<h3>'+(single?'Lo stendardo':'I sei livelli')+'</h3>';
+  g.th.forEach((t,i)=>{
+    const got=single?g.tier:i<g.tier,d=dates&&dates[i];
+    h+=row(single?g.lv-1:i,!got,gV(g,t)+(got?(d?' · preso il '+dmy(d.d):' · preso'):(d?' · perso':'')+(g.val==null?'':' · '+missT(g,t-g.val))));
+  });
+  if(!single)h+='<button class="big" data-a="goedit">Modifica traguardi</button>';
   return h+(g.g==='mine'?'<button class="big danger" data-a="goff">Elimina obiettivo</button>':'');
 }
 // nomi fra cui scegliere per un obiettivo proprio
@@ -2102,7 +2219,7 @@ function goalAct(a,t){
   const top=()=>{render();window.scrollTo(0,0);};
   switch(a){
   case 'ghard':c.hard=!c.hard;changed();break;
-  case 'gopen':ui.set='badge';ui.gdet=t.id;top();break;
+  case 'gopen':ui.set=false;ui.after=null;ui.tab='ob';ui.gdet=t.id;top();break;
   case 'glist':ui.gdet=null;top();break;
   case 'gacc':c.mine.push({id:'u'+uid(),name:t.n,unit:t.u,target:+t.v});changed();toast('Aggiunto ai tuoi obiettivi ✓');break;
   case 'grej':c.rej[t.n+':'+t.v]=true;redraw();break;
@@ -2111,10 +2228,10 @@ function goalAct(a,t){
     const l=gExercises(),x=l[ui.gf.i]||l[0],v=parseW(ui.gf.v);
     if(!v){toast('Scrivi il numero da raggiungere');break;}
     c.mine.push({id:'u'+uid(),name:x.name,unit:x.unit,target:v});ui.modal=null;changed();break;}
-  case 'goedit':{const g=goalList().find(x=>x.id===ui.gdet);ui.gt=g.th.map(fmtW);ui.modal={t:'gth'};render();break;}
+  case 'goedit':{const g=goalList().find(x=>x.id===ui.gdet);ui.gt=g.th.map(v=>fmtW(g.neg?-v:v));ui.modal={t:'gth'};render();break;}
   case 'gthsave':{
-    const v=ui.gt.map(parseW);
-    if(v.some((x,i)=>!x||i&&x<=v[i-1])){toast('Scrivi sei numeri, sempre crescenti');break;}
+    const down=ui.gdet==='c_grasso',v=ui.gt.map(x=>down?-parseW(x):parseW(x));
+    if(v.some((x,i)=>!x||i&&x<=v[i-1])){toast('Scrivi sei numeri, sempre '+(down?'più piccoli':'crescenti'));break;}
     c.th[ui.gdet]=c.th[ui.gdet]||{};c.th[ui.gdet][c.hard?'h':'n']=v;ui.modal=null;changed();break;}
   case 'gthreset':if(c.th[ui.gdet])delete c.th[ui.gdet][c.hard?'h':'n'];ui.modal=null;changed();break;
   case 'goff':{
@@ -2129,37 +2246,47 @@ function goalAct(a,t){
 // le proposte di nuovi obiettivi si rifanno solo dopo un test massimali
 const newProps=()=>{gCfg().props=gProposals(goalList());};
 function checkBadges(records,kinds){
-  const c=gCfg(),list=goalList(),first=!c.got;
+  const c=gCfg();
+  // v97: livelli di forza alzati e obiettivi del corpo rifatti, si riparte in silenzio
+  if(c.gv!==2){c.gv=2;delete c.got;delete c.th.c_musc;delete c.th.c_grasso;}
+  const list=goalList(),first=!c.got,cr=gCrown(list);if(cr)list.push(cr);
   if(!first&&ui.modal)return; // c'è già una finestra: le mostrerà la prossima volta
   c.got=c.got||{};
-  const news=[];
-  list.forEach(g=>{if(g.tier>(c.got[g.id]||0)){c.got[g.id]=g.tier;if(!first&&(!kinds||kinds.includes(g.g)))news.push(g);}}); // si vede solo ciò che si vince con quell'azione
-  if(news.length||first)save();
-  news.sort((a,b)=>b.tier-a.tier);
-  if(!ui.modal&&(news.length||(records&&records.length)))ui.modal={t:'medal',news:news.map(g=>({id:g.id,g:g.g,name:g.name,tier:g.tier,val:g.val==null?'':gNum(g.val,g.unit),th:gNum(g.th[g.th.length===1?0:g.tier-1],g.unit)})),records:records||[]};
+  const news=[],lost=[];
+  list.forEach(g=>{if(g.tier>(c.got[g.id]||0)){c.got[g.id]=g.tier;if(!first&&(!kinds||g.g==='crown'||kinds.includes(g.g)))news.push(g);}}); // si vede solo ciò che si vince con quell'azione
+  // sotto la soglia il livello si perde: risalendo si rivince, con la sua animazione
+  list.forEach(g=>{const old=c.got[g.id]||0;if(g.tier<old){c.got[g.id]=g.tier;lost.push(g.name+': '+MED[old-1][0]+' → '+(g.tier?MED[g.tier-1][0]:'niente'));}});
+  if(lost.length)setTimeout(()=>toast('Livello perso · '+lost.join(' · ')),2600); // dopo l'avviso di salvataggio
+  if(news.length||lost.length||first)save();
+  // dal livello più basso al più alto; a pari livello le medaglie prima delle coppe, la corona per ultima
+  const ord={mus:0,cost:1,corpo:1,forza:2,mine:3};news.sort((a,b)=>(a.g==='crown')-(b.g==='crown')||a.tier-b.tier||ord[a.g]-ord[b.g]);
+  if(!ui.modal&&(news.length||(records&&records.length)))ui.modal={t:'medal',i:0,news:news.map(g=>({id:g.id,g:g.g,name:g.name,tier:g.tier,val:g.val==null?'':gV(g,g.val),th:gV(g,g.th[g.th.length===1?0:g.tier-1])})),records:records||[]};
 }
+// ogni oggetto vinto: nome e se è maschile
+const GKIND={forza:['Coppa'],mus:['Medaglia'],corpo:['Statuetta'],cost:['Braciere',1],mine:['Stendardo',1],crown:['Corona']};
+// uno alla volta; sull'ultimo anche i record
 function medalModal(m){
-  const x=m.news[0],rest=m.news.slice(1);
-  const kind=y=>y.g==='forza'?'Coppa':'Medaglia',why=y=>({forza:'massimale ',mus:'livello del muscolo: ',corpo:'',cost:'',mine:'obiettivo: '}[y.g]||'')+y.val+(y.th&&y.g!=='mine'?' · superata la soglia di '+y.th:'');
-  const tc=x?MED[x.tier-1]:MED[2];
-  return '<div class="medalwin" style="--mc:'+tc[1]+';--md:'+tc[2]+'"><h2>'+(x?'NUOV'+(x.g==='forza'?'A COPPA':'A MEDAGLIA'):'NUOVO RECORD!')+'</h2>'+
-    (x?'<div class="spin">'+medalArt(artOf(x),x.tier-1,200)+'</div><h1>'+(kind(x)+' '+MED[x.tier-1][0]).toUpperCase()+'</h1><h2 class="mwhat">'+esc(x.name)+'</h2><p>'+esc(why(x))+'</p>':'<div class="spin">'+I.trophy+'</div>')+
-    m.records.map(r=>'<p class="ok">Record: '+esc(r)+'</p>').join('')+
-    rest.map(y=>'<div class="mline">'+medalArt(artOf(y),y.tier-1,34)+'<span><b>'+esc(y.name)+'</b> · '+kind(y)+' '+MED[y.tier-1][0]+'<br><small>'+esc(why(y))+'</small></span></div>').join('')+
-    '<button class="big primary" data-a="closemodal">Grande!</button></div>';
+  const x=m.news[m.i||0],n=m.news.length,end=(m.i||0)>=n-1,tc=x?MED[x.tier-1]:MED[2],k=x&&GKIND[x.g];
+  const why=y=>y.g==='crown'?'la media di coppe e medaglie sale di livello':y.val+(y.g==='mine'?'':' · raggiunta la soglia di '+y.th);
+  return '<div class="medalwin" style="--mc:'+tc[1]+';--md:'+tc[2]+'"><h2>'+(x?'NUOV'+(k[1]?'O ':'A ')+k[0].toUpperCase():'NUOVO RECORD!')+'</h2>'+
+    (x?'<div class="spin">'+medalArt(artOf(x),x.tier-1,220)+'</div><h1>'+(k[0]+' '+MED[x.tier-1][0]).toUpperCase()+'</h1><h2 class="mwhat">'+esc(x.name)+'</h2><p>'+esc(why(x))+'</p>':'<div class="spin">'+I.trophy+'</div>')+
+    (end?m.records.map(r=>'<p class="ok">Record: '+esc(r)+'</p>').join(''):'')+
+    (end?'<button class="big primary" data-a="closemodal">Grande!</button>':'<button class="big primary" data-a="medalnext">Avanti · '+(m.i+1)+' di '+n+'</button>')+'</div>';
 }
 // obiettivo di un esercizio della scheda: le medaglie se è riconosciuto, altrimenti il proprio record
 function exGoal(ex,skipSid){
   const name=ex.name.toLowerCase().trim(),m=STD_NAMES.find(l=>l[0].test(name)),isC=ex.type==='c',bw=weightAt(today());
   const std=!!(m&&bw&&(STD[m[1]][0]==='rip')===isC);
   const reps=Math.max(1,parseInt(isC?1:ex.type==='v'?Math.min(...ex.list):ex.reps,10)||1);
-  const twice=std&&ex.bar==null&&!PER_DB.includes(m[1])&&(ex.side||/singol|unilat/.test(name));
+  const twice=std&&ex.bar==null&&!PER_DB.includes(m[1])&&(ex.side||ONE_SIDE.test(name));
   const full=w=>!std?w:ex.bar!=null?w*2+ex.bar:twice?w*2:w;           // dal peso che scrivi al carico vero
   const back=l=>ex.bar!=null?(l-ex.bar)/2:twice?l/2:l;
   const orm=(l,r)=>l*(1+(r>1?r:0)/30);
   let best=0;
+  // con le medaglie contano gli ultimi 90 giorni e l'ultimo test, come per i muscoli; il record invece è di sempre
+  const from=std?isoDay(new Date(Date.now()-90*864e5).toISOString()):'';
   db.sessions.forEach(s=>{
-    if(s.id===skipSid)return;
+    if(s.id===skipSid||isoDay(s.start)<from)return;
     const p=plan(s.planId),d=p&&findDay(p,s.dayId);if(!d)return;
     d.exercises.forEach(e=>{
       if(e.name.toLowerCase().trim()!==name||(e.type==='c')!==isC)return;
@@ -2171,7 +2298,7 @@ function exGoal(ex,skipSid){
   });
   db.testEx.forEach(e=>{
     if(e.name.toLowerCase().trim()!==name||(e.unit==='rip')!==isC)return;
-    db.tests.forEach(t=>{if(t.v[e.id]!=null)best=Math.max(best,+t.v[e.id]||0);});
+    const l=testsSorted().filter(t=>t.v[e.id]!=null);(std?l.slice(-1):l).forEach(t=>{best=Math.max(best,+t.v[e.id]||0);});
   });
   const unit=isC?'ripetizioni':'kg'+(ex.side||ex.bar!=null?' per lato':'');
   if(!std){
@@ -2185,12 +2312,12 @@ function exGoal(ex,skipSid){
   const need=isC?t:Math.max(0,Math.ceil(back(t/orm(1,reps))*2-1e-6)/2),now=isC?best:Math.max(0,back(best/orm(1,reps)));
   const miss=Math.max(isC?1:.5,Math.ceil((need-now)*2-1e-6)/2);
   return {ex,std,tier,next:tier,pct:Math.round(clamp((best-prev)/((t-prev)||1),0,1)*100),
-    miss:best?(isC&&miss===1?'Ti manca 1 ripetizione':'Ti mancano '+fmtW(miss)+' '+unit):'Prima medaglia da conquistare',
+    miss:best?(isC&&miss===1?'Ti manca 1 ripetizione':'Ti mancano '+fmtW(miss)+' '+unit):'Medaglia da conquistare',
     sub:MED[tier][0]+': '+(isC?need+' ripetizioni':fmtW(need)+' '+unit+' × '+reps)};
 }
 function goalBox(g,title){
   const i=g.next==null?5:g.next,col=g.std?MED[i][1]:'var(--ac)';
-  return '<div class="goalbox" style="--mc:'+col+'">'+(g.std?medalArt(MEDAL_STYLE,i,68,g.next!=null):'<span class="gcup">'+I.trophy+'</span>')+
+  return '<div class="goalbox" style="--mc:'+col+'">'+(g.std?g.tier?medalArt(MEDAL_STYLE,i,68,g.next!=null):lockArt(68):'<span class="gcup">'+I.trophy+'</span>')+
     '<div><small>'+esc(title)+'</small><b>'+esc(g.miss)+'</b><small>'+esc(g.sub)+'</small><u><em style="width:'+g.pct+'%"></em></u><small class="pct">'+g.pct+'%</small></div></div>';
 }
 // il più vicino fra gli esercizi del giorno: prima le medaglie, poi i record
@@ -2200,7 +2327,7 @@ function homeGoal(day){
 }
 // la medaglia più vicina fra gli esercizi del giorno, per la schermata Allenati
 const GMUS={'bench-press':['petto'],'squat':['quadricipiti','glutei'],'military-press':['spalle'],'pull-ups':['dorso']};
-const gLine=(g,n,size)=>'<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+medalArt(artOf(g),n.tier,size,true)+'<span><b>'+esc(g.name)+': ti mancano '+gNum(n.miss,g.unit)+'</b><small>per la medaglia '+MED[n.tier][0]+'</small></span><i>›</i></button>';
+const gLine=(g,n,size)=>'<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+nextArt(g,n.tier,size)+'<span><b>'+esc(g.name)+': '+missT(g,n.miss,true)+'</b><small>per '+GKIND[g.g][0].toLowerCase()+' '+MED[n.tier][0]+'</small></span><i>›</i></button>';
 function gNear(list){return list.filter(g=>g.val!=null).map(g=>({g,n:gNext(g)})).filter(x=>x.n).sort((a,b)=>b.n.pct-a.n.pct);}
 function medalAfter(day){
   const work={};day.exercises.forEach(e=>exMus(e).forEach(m=>work[m]=true));
@@ -2213,7 +2340,7 @@ function medalReport(st){
   list.forEach(g=>(g.dates||[]).forEach((d,i)=>{if(d&&(!st.from||d.d>st.from)&&d.d<=st.to)got.push({g,i,d:d.d});}));
   const near=gNear(list).slice(0,3);
   return '<h3>Medaglie del periodo</h3>'+(got.length?got.map(x=>'<div class="mline">'+medalArt(artOf(x.g),x.i,34)+'<span>'+esc(x.g.name)+' · '+MED[x.i][0]+' · '+dmy(x.d)+'</span></div>').join(''):'<p class="muted">Nessuna medaglia nuova.</p>')+
-    (near.length?'<h3>Ancora da prendere</h3>'+near.map(x=>'<div class="mline">'+medalArt(artOf(x.g),x.n.tier,34,true)+'<span>'+esc(x.g.name)+': mancano '+gNum(x.n.miss,x.g.unit)+' per '+MED[x.n.tier][0]+'</span></div>').join(''):'');
+    (near.length?'<h3>Ancora da prendere</h3>'+near.map(x=>'<div class="mline">'+nextArt(x.g,x.n.tier,34)+'<span>'+esc(x.g.name)+': '+missT(x.g,x.n.miss)+' per '+MED[x.n.tier][0]+'</span></div>').join(''):'');
 }
 // massimali del test appena salvato che superano tutti quelli di prima
 function testRecords(t){
@@ -2479,7 +2606,7 @@ const oneRM=(w,r)=>repsInt(r)<1?null:repsInt(r)===1?w:w*(1+repsInt(r)/30);
 const trRestSec=r=>{const n=repsInt(r);return n>5?90:n===5?120:n===4?180:n>=2?210:240;};
 function warmSteps(e){
   const m=lastMax(e.id),l=[{w:20,r:null}];
-  if(m)[[0.5,5],[0.7,3],[0.85,1]].forEach(([k,r])=>{const w=r25(m*k);if(w>l[l.length-1].w)l.push({w,r});});
+  if(m)[[0.4,5],[0.55,3],[0.7,2],[0.8,1],[0.9,1]].forEach(([k,r])=>{const w=r25(m*k);if(w>l[l.length-1].w)l.push({w,r});});
   return l;
 }
 // peso consigliato per il tentativo successivo
@@ -2665,7 +2792,7 @@ function trunModal(){
   if(x.ph==='warm'){
     const st=warmSteps(e),k=Math.min(x.warm[e.id]||0,st.length-1),c=st[k];
     return h+setline+'<p class="muted">Riscaldamento '+(k+1)+' di '+st.length+' · non conta nel massimale</p>'+
-      '<div class="ask">'+(c.r?'<b class="kg">'+fmtW(c.w)+' kg</b>× '+c.r+' ripetizioni':'<b class="kg">20 kg</b>sbarra vuota')+'</div>'+platesHTML(c.w,loadOf(e))+platesChg(c.w,loadOf(e))+
+      '<div class="ask">'+(c.r?'<b class="kg">'+fmtW(c.w)+' kg</b>× '+c.r+' ripetizioni':'<b class="kg">20 kg</b>sbarra vuota '+(st.length>1?'2 × 5':'× 10'))+'</div>'+platesHTML(c.w,loadOf(e))+platesChg(c.w,loadOf(e))+
       '<button class="big primary" data-a="trwarm">Fatto ›</button><button class="big" data-a="trwarmskip">Salta il riscaldamento</button>'+foot;
   }
   if(x.ph==='end'){
@@ -2686,6 +2813,7 @@ function trunModal(){
     const sug=suggestW(l);
     if(last&&repsInt(last.r)<1)h+='<div class="hint">'+fmtW(last.w)+' kg non riuscito. '+(sug!=null?'':best!=null?'Conferma '+fmtW(best)+' kg.':'Prova un peso più basso.')+'</div>';
     if(sug!=null)h+='<div class="sugg">Consigliato: <b>'+fmtW(sug)+' kg</b></div>';
+    else if(!l.length&&bar&&lastMax(e.id)==null)h+='<div class="hint">Primo test: sali a piccoli salti (5-10 kg, 10-20 per le gambe) con 5, poi 3, poi 1 rep, finché il peso diventa pesante.</div>';
     else if(!l.length&&lastMax(e.id)!=null)h+='<div class="sugg">Ultimo test: <b>'+fmtW(lastMax(e.id))+' kg</b></div>';
     const q=bar?[1.25,2.5,5,10]:QK;
     h+='<p class="muted">Con che peso provi?</p>'+wd('w','peso','kg',x.d.w)+
@@ -2737,7 +2865,8 @@ function trAct(a,t){
     }
     x.setupOk=x.setupOk||{};x.setupOk[e.id]=true;
     x.ph=x.back||trPhase(e);x.back=null;save();renderModal();break;}
-  case 'trwarm':{const st=warmSteps(e),c=st[Math.min(x.warm[e.id]||0,st.length-1)];if(c)setLoad(e,c.w);}x.warm[e.id]=(x.warm[e.id]||0)+1;x.restEnd=Date.now()+90000;x.ph=trPhase(e);save();renderModal();break;
+  // recupero che sale con il peso: 1:30, poi 3 minuti, 5 prima del test
+  case 'trwarm':{const st=warmSteps(e),k=Math.min(x.warm[e.id]||0,st.length-1);setLoad(e,st[k].w);x.restEnd=Date.now()+(st.length>1&&k>=st.length-1?300:k>=3?180:90)*1000;}x.warm[e.id]=(x.warm[e.id]||0)+1;x.ph=trPhase(e);save();renderModal();break;
   case 'trwarmskip':x.warm[e.id]=warmSteps(e).length;x.ph='w';save();renderModal();break;
   case 'trrest':x.restEnd=null;save();renderModal();break;
   case 'trw':{const w=parseW(x.d.w);if(w==null||!w){toast('Inserisci il peso');break;}x.ph='r';x.d.r='';save();renderModal();break;}
@@ -2856,7 +2985,7 @@ function importPlans(f){
 function renderPerson(){
   const p=db.person,r=(a,b)=>'<div class="calt"><span>'+a+'</span><b>'+b+'</b></div>',age=p.birth?ageAt(today()):null;
   return '<button data-a="setback">‹ Torna indietro</button><h1>Dati personali</h1><div class="card">'+
-    r('Sesso',p.sex?(p.sex==='f'?'Femmina':'Maschio'):'–')+r('Data di nascita',p.birth?longDate(p.birth):'–')+r('Età',age!=null?Math.floor(age)+' anni':'–')+r('Altezza',p.height?fmtW(p.height)+' m':'–')+'</div>'+
+    r('Sesso',p.sex?(p.sex==='f'?'Femmina':'Maschio'):'–')+r('Data di nascita',p.birth?longDate(p.birth):'–')+r('Età',age!=null?Math.floor(age)+' anni':'–')+r('Altezza',p.height?fmtW(p.height)+' m':'–')+r('Peso da raggiungere',p.wgoal?fmtW(p.wgoal.v)+' kg':'–')+'</div>'+
     '<button class="prow" data-a="askgoal">'+I.target+'<span><b>Obiettivo finale</b><small>'+esc(goalName()||'non scelto')+'</small></span><i>›</i></button>'+
     '<p class="muted">L’obiettivo finale lo cambi quando vuoi. Sesso, nascita e altezza servono per massa grassa, IMC e tabelle di forza.</p><button class="big primary" data-a="pedit">Modifica dati</button>';
 }
@@ -2957,7 +3086,7 @@ function renderModal(){
   }else if(m.t==='trdone'){b=trDone(m);
   }else if(m.t==='test'){b=testModal(m);
   }else if(m.t==='person'){
-    b='<h2>Dati personali</h2><label>Sesso</label><div class="row">'+[['m','Maschio'],['f','Femmina']].map(a=>'<button class="'+(ui.pd.sex===a[0]?'primary':'')+'" data-a="pdsex" data-s="'+a[0]+'">'+a[1]+'</button>').join('')+'</div><label>Data di nascita</label>'+dateB('p:birth',ui.pd.birth)+numField('p:height','Altezza (m)',ui.pd.height)+'<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="psave">Salva</button></div>';
+    b='<h2>Dati personali</h2><label>Sesso</label><div class="row">'+[['m','Maschio'],['f','Femmina']].map(a=>'<button class="'+(ui.pd.sex===a[0]?'primary':'')+'" data-a="pdsex" data-s="'+a[0]+'">'+a[1]+'</button>').join('')+'</div><label>Data di nascita</label>'+dateB('p:birth',ui.pd.birth)+numField('p:height','Altezza (m)',ui.pd.height)+numField('p:wgoal','Peso da raggiungere (kg, facoltativo)',ui.pd.wgoal)+'<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="psave">Salva</button></div>';
   }else if(m.t==='testex'){
     b='<h2>Nuovo esercizio</h2><label>Nome</label><input data-in="te:name" value="'+esc(ui.te.name)+'"><label>Si misura in</label>'+selB('teunit',[['kg','kg'],['rip','ripetizioni']],ui.te.unit,'Si misura in')+'<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="tsaveex">Salva</button></div>';
   }else if(m.t==='pshare'){
@@ -3007,7 +3136,7 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=findDay(p,s.dayId);retu
 function act(a,t){
   switch(a){
   case 'mnew':case 'medit':case 'mgo':case 'mcat':case 'mskipcat':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'pedit':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.reorder=false;ui.set=false;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='list';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'tab':ui.reorder=false;ui.set=false;ui.gdet=null;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='list';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'hday':{ui.hday=t.d;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'gotoex':{const s=curSession();s.cur=+t.i;save();render();window.scrollTo(0,0);break;}
@@ -3047,9 +3176,10 @@ function act(a,t){
   case 'mskipv':{const x=ui.md,k=MS[x.i][0],m=ui.modal.id&&db.meas.find(q=>q.id===ui.modal.id);if(m&&m.v[k]!=null)x.f[k]=fmtW(m.v[k]);else delete x.f[k];mdGo(x.i+1);break;}
   case 'medtog':ui.mEd=!ui.mEd;renderApp();break;
   case 'wedtog':ui.wEd=!ui.wEd;renderApp();break;
-  case 'finetest':{const r=ui.modal&&ui.modal.rec;ui.modal=null;afterCheck();checkBadges(r||null,['forza']);render();break;}
+  case 'finetest':{const r=ui.modal&&ui.modal.rec;ui.modal=null;afterCheck();checkBadges(r||null,['forza','mine']);render();break;}
   case 'askgoal':ui.modal={t:'goal'};renderModal();break;
   case 'sex':db.person.sex=t.s;save();ui.modal=db.person.goal?null:{t:'goal'};render();break;
+  case 'medalnext':ui.modal.i++;ui.modal.dirty=false;renderModal();break;
   case 'pdsex':ui.pd.sex=t.s;renderModal();break;
   case 'goal':db.person.goal=t.g;save();ui.modal=null;render();toast('Obiettivo salvato ✓');break;
   case 'trmore':case 'trgo':case 'trpesook':case 'trw':case 'trpeso':case 'trtry':case 'trfail':case 'trundo':case 'trok':case 'trrip':case 'trsave':case 'trclose':case 'trkill':case 'trman':case 'trnosafe':case 'trsetedit':case 'trheights':case 'trsetok':case 'trwarm':case 'trwarmskip':case 'trrest':case 'trnext':case 'trback':case 'trretry':case 'trripok':trAct(a,t);break;
@@ -3123,7 +3253,7 @@ function act(a,t){
   case 'plist':ui.sview='list';render();window.scrollTo(0,0);break;
   case 'settings':ui.set=true;render();window.scrollTo(0,0);break;
   case 'ghard':case 'gopen':case 'glist':case 'gacc':case 'grej':case 'gadd':case 'gsave':case 'goedit':case 'gthsave':case 'gthreset':case 'goff':case 'gon':goalAct(a,t);break;
-  case 'badges':ui.gdet=null;ui.set='badge';render();window.scrollTo(0,0);break;
+  case 'badges':ui.gdet=null;ui.set=false;ui.tab='ob';render();window.scrollTo(0,0);break;
   case 'lvview':ui.lvview=t.v;render();break;
   case 'zex':{ui.zona[t.u]=t.k;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'lvex':ui.lvex=t.k;render();break;
