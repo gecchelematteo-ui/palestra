@@ -367,6 +367,7 @@ body.lock #app>button[data-a=skipex]{margin:6px 0 0;min-height:48px;font-size:16
 #pick.full .sh{height:100%;max-height:none;border-radius:0;background:var(--bg);padding-top:calc(var(--st) + 10px)}
 .pktop{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.pktop .bk{background:var(--bg)!important}
 .pkg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px}.pkg button{text-align:left;padding:10px 12px}.pkg button.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:var(--acd)}.pkg small{display:block;color:var(--mu)}#pick.full .pky{max-height:none}
+.gvmain .gpick{grid-template-columns:repeat(4,1fr) 1.4fr;gap:5px;margin-top:6px}.gvmain .gpick button{padding:0;min-width:0}
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@ body.lock #app>button[data-a=skipex]{margin:6px 0 0;min-height:48px;font-size:16
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=111; // da aumentare insieme a CACHE in sw.js
+const VER=112; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -2448,9 +2449,9 @@ function goalModal(m){
   if(m.t==='gview'){
     const c=gCfg();
     const cats=gCats(c),move=(k,d,i,t)=>'<button data-a="gvmove" data-k="'+k+'" data-d="'+d+'" aria-label="'+t+'"'+((d<0?i===0:i===cats.length-1)?' disabled':'')+'>'+(d<0?'▲':'▼')+'</button>';
-    return '<h2>Modifica schermata</h2><p class="muted">Ordina con le frecce, spegni ciò che non vuoi vedere.</p>'+cats.map(([k,title],i)=>{const off=c.view.hide[k];
+    return '<h2>Modifica schermata</h2><p class="muted">Ordina con le frecce, spegni ciò che non vuoi vedere. I numeri dicono quanti obiettivi mostrare sotto ogni tasto.</p>'+cats.map(([k,title],i)=>{const off=c.view.hide[k];
       return '<div class="gvrow'+(off?' off':'')+'"><div class="gvmove">'+move(k,-1,i,'Sposta su')+move(k,1,i,'Sposta giù')+'</div><div class="gvmain"><b>'+title+'</b>'+
-        (off?'<small>Nascosta</small>':selB('gvn:'+k,[[0,'Solo il tasto'],[1,'Con 1 obiettivo'],[2,'Con 2 obiettivi'],[3,'Con 3 obiettivi'],[999,'Con tutti']],gShown(c,k),'Cosa mostrare'))+
+        (off?'<small>Nascosta</small>':segB('gvn:'+k,[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[999,'Tutti']],gShown(c,k)))+
         '</div><input type="checkbox" class="sw" aria-label="Mostra '+title+'" data-ch="gvh:'+k+'"'+(off?'':' checked')+'></div>';}).join('')+'<button class="big primary" data-a="closemodal">Fatto</button>';
   }
   if(m.t==='gadd'){
