@@ -335,7 +335,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=103; // da aumentare insieme a CACHE in sw.js
+const VER=104; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1872,15 +1872,15 @@ function bodySVG(out,sex,color,tap){
 }
 // in Progressi solo il disegno: toccandolo si apre l'analisi
 function renderMuscoli(){
-  const {bw,out}=muscleData(true);
-  let h='<div class="card"><h2>Forza corporea MASSIMALI</h2>'+bodySVG(out)+stdLegend()+'<div class="muted">Il colore è il livello di forza, calcolato solo dai test massimali.</div></div>';
+  const max=(ui.gtab||'mx')==='mx',{bw,out}=muscleData(max);
+  let h='<div class="card"><h2>Forza corporea '+(max?'MASSIMALI':'ESERCIZI')+'</h2>'+bodySVG(out)+stdLegend()+'<div class="muted">'+(max?'Il colore è il livello di forza, calcolato solo dai test massimali.':'Il colore è il tuo livello di forza.')+'</div></div>';
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
-  return '<div class="gblock" data-k="Forza corporea e analisi muscoli">'+h+renderMuscleTable()+'</div>';
+  return '<div class="gblock" data-k="Forza corporea e analisi muscoli">'+h+renderMuscleTable(max)+'</div>';
 }
 // le tabelle di forza: a barre (un riquadro per esercizio) o per peso corporeo, come sul sito
 const LV_SHORT=['Princ.','Novizio','Interm.','Avanz.','Élite'];
-function renderMuscleTable(){
-  const {bw,out}=muscleData(true),ex=[],none=[];
+function renderMuscleTable(max){
+  const {bw,out}=muscleData(max),ex=[],none=[];
   MUSCLES.forEach(m=>{
     const d=out[m[0]];if(!d){none.push(m[1]);return;}
     const x=ex.find(x=>x.key===d.key);
