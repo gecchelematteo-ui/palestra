@@ -1,6 +1,6 @@
 {
-  "name": "Metalog",
-  "short_name": "Metalog",
+  "name": "Metalyn",
+  "short_name": "Metalyn",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
