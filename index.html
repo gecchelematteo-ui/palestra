@@ -406,7 +406,7 @@ body.lock #app>button[data-a=skipex]{margin:6px 0 0;min-height:48px;font-size:16
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=119; // da aumentare insieme a CACHE in sw.js
+const VER=120; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -2582,9 +2582,10 @@ function medalArt(st,i,s,off){
   // platino e antimateria poi continuano in giro (orbite, pulsazione e lampi)
   const big=s>=100&&!off,l=artL(st),lite=big&&/[cm]/.test(l); // solo coppe e medaglie hanno anche l'animazione leggera
   const src='medaglie/'+l+i+(lite?'b':'')+'.webp';
-  return '<img class="medal'+(big?' mbig':'')+'" '+(big?'src="'+BLANK+'" data-src="'+src+'"':'src="'+src+'"')+""+(lite?' onerror="this.onerror=null;this.src=this.src.replace(\'b.webp\',\'.webp\')"':'')+(lite&&i>=4?' onload="if(this.src.endsWith(\'b.webp\')&&!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+l+i+'l.webp\'},2400)}"':'')+(big?'':' loading="lazy" decoding="async"')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.55':'')+'"'+(big?' data-anm="'+l+i+'"':'')+'>';
+  return '<img class="medal'+(big?' mbig':'')+'" '+(big?'src="'+BLANK+'" data-src="'+src+'"':'src="'+src+'"')+""+(lite?' onerror="this.onerror=null;this.src=this.src.replace(/[bl]\\.webp/,\'.webp\')"':'')+(lite&&i>=4?' onload="if(this.src.endsWith(\'b.webp\')&&!this.dataset.l){this.dataset.l=1;setTimeout(()=>{this.src=\'medaglie/'+l+i+'l.webp\'},2400)}"':'')+(big?'':' decoding="sync"')+' width="'+s+'" height="'+s+'" alt="'+MED[i][0]+'" style="'+(off?'filter:grayscale(1) brightness(.8);opacity:.55':'')+'"'+(big?' data-anm="'+l+i+'"':'')+'>';
 }
-const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+// GIF trasparente completo: con uno troncato Safari mostrava il riquadro «?» finché non partiva l'animazione
+const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 // sotto il Bronzo l'oggetto resta una sorpresa
 const lockArt=s=>'<span class="mlock" role="img" aria-label="Da scoprire" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.42)+'px">?</span>';
 /* ---- animazioni 3D a 120 fps (cartella anim/) ----
@@ -2675,6 +2676,8 @@ async function animPre(){
   }catch(e){}finally{ANMRUN=false;}
 }
 window.addEventListener('online',animPre);
+// i disegni piccoli già in memoria: nelle liste compaiono insieme alla scritta, non un attimo dopo
+const SMALL=[];setTimeout(()=>{for(const l of 'mcrfps')for(let i=0;i<6;i++){const im=new Image();im.src='medaglie/'+l+i+'.webp';SMALL.push(im);}},1500);
 /* ---- Obiettivi: medaglie ---- */
 // lo stile scelto fra i venti disegni di medalArt
 const MEDAL_STYLE=1;
