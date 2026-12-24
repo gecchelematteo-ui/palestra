@@ -237,7 +237,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 html{background:#111113;touch-action:manipulation}
 /* il testo segue la dimensione scelta nelle Impostazioni di iPhone (--tz, vedi txtScale) */
 body:not(.lock) #app,#modal .ov:not(.tr) .sh{zoom:var(--tz,1)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
 body{background:#111113}
 h1,h2,h3,.bhead,.editbox .lb{text-transform:none;letter-spacing:0;text-shadow:none}
 .card,.editbox{background:var(--card);border-color:transparent;border-radius:24px;box-shadow:none}
@@ -475,7 +475,7 @@ u em{filter:brightness(.78) saturate(1.5)}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=123; // da aumentare insieme a CACHE in sw.js
+const VER=124; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -489,6 +489,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
 const I={
  crown:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18L2.5 7.5 8 12l4-7 4 7 5.5-4.5L20 18z"/><path d="M4 21h16"/></svg>',
+ tema:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
  gear:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
  play:'<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><rect x="9" y="11" width="6" height="2" rx="1"/><rect x="6.5" y="6.5" width="2.5" height="11" rx="1"/><rect x="15" y="6.5" width="2.5" height="11" rx="1"/><rect x="4" y="8.5" width="2.5" height="7" rx="1"/><rect x="17.5" y="8.5" width="2.5" height="7" rx="1"/><rect x="1.5" y="11" width="2.5" height="2" rx=".6"/><rect x="20" y="11" width="2.5" height="2" rx=".6"/></svg>',
  chart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
@@ -843,6 +844,7 @@ function tabBar(){
   return '<nav class="tabs">'+b('plan','Schede',I.list,t==='plan')+b('graf','Progressi',I.chart,t==='graf')+
     b('play','Allenati',I.bar,t==='play'||t==='max'&&ui.mfrom==='play')+b('ob','Obiettivi',I.crown,t==='ob')+b('pro','Profilo',I.user,t==='pro'||t==='mis'||t==='max'&&ui.mfrom!=='play')+'</nav>';
 }
+const TEMI=[['','Come l’iPhone'],['c','Chiaro'],['s','Scuro']];
 // Profilo: obiettivi, massimali, misure e gestione dell'app
 function renderProfilo(){
   const row=(attrs,icon,title,sub)=>'<button class="prow" '+attrs+'>'+icon+'<span><b>'+title+'</b><small>'+sub+'</small></span><i>›</i></button>';
@@ -851,8 +853,7 @@ function renderProfilo(){
     row('data-a="tab" data-t="mis"',I.tape,'Misurazioni','peso, pliche, circonferenze')+
     row('data-a="person"',I.user,'Dati personali',(db.person.sex?'Sesso':'sesso non scelto')+', nascita, altezza')+
     row('data-a="settings"',I.gear,'Backup e aggiornamento app','salva una copia, riprendila, aggiorna')+
-    '<div class="card"><h3>Aspetto</h3>'+segB('tema',[['','Come l’iPhone'],['c','Chiaro'],['s','Scuro']],db.tema||'')+
-    '<label>Colore</label><div class="cols">'+COLORI.map(c=>'<button class="'+(c[0]===(db.colore||COLORI[0][0])?'on':'')+'" data-a="segset" data-ch="colore" data-v="'+c[0]+'"><i style="--d:'+c[2]+';--l:'+c[4]+'"></i>'+c[1]+'</button>').join('')+'</div></div>';
+    row('data-a="aspetto"',I.tema,'Tema e colore',esc((TEMI.find(t=>t[0]===(db.tema||''))||TEMI[0])[1]+' · '+(COLORI.find(c=>c[0]===db.colore)||COLORI[0])[1]));
 }
 
 /* ---- Home / Play ---- */
@@ -4977,6 +4978,8 @@ function renderModal(){
   }else if(m.t==='bkready'){
     b='<h2>Backup completo pronto</h2><p class="muted">'+(m.blob.size/1e6).toFixed(m.blob.size<1e7?1:0).replace('.',',')+' MB · dati e '+m.n+(m.n===1?' foto o video':' foto e video')+(m.lost?'. '+m.lost+' non sono su questo telefono e restano fuori':'')+'.</p><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="bkgo">Salva il file</button></div>';
   }else if(m.t==='gadd'||m.t==='gth'||m.t==='gview'||m.t==='gmenu'||m.t==='emenu'){b=goalModal(m);
+  }else if(m.t==='aspetto'){
+    b='<h2>Tema e colore</h2><label>Tema</label>'+segB('tema',TEMI,db.tema||'')+'<label>Colore</label><div class="cols">'+COLORI.map(c=>'<button class="'+(c[0]===(db.colore||COLORI[0][0])?'on':'')+'" data-a="segset" data-ch="colore" data-v="'+c[0]+'"><i style="--d:'+c[2]+';--l:'+c[4]+'"></i>'+c[1]+'</button>').join('')+'</div><button class="big" data-a="closemodal">Fatto</button>';
   }else if(m.t==='info'){
     b=(m.k==='bf'?'<h2>Massa grassa</h2><p>Calcolata dalle <b>7 pliche</b> e dall’età, con la formula di Jackson e Pollock.</p><p>È una <b>stima</b>, non una diagnosi: può sbagliare di qualche punto. Conta di più come cambia nel tempo, misurando sempre nello stesso modo.</p>':
       '<h2>Metabolismo basale</h2><p>Le calorie che il corpo consuma a riposo in un giorno. È calcolato con la regola <b>peso × 24</b>.</p><p>È una <b>stima</b> semplice: non tiene conto di età, sesso e muscoli, e non comprende gli allenamenti.</p>')+'<button class="big" data-a="closemodal">Ho capito</button>';
@@ -5202,6 +5205,7 @@ function act(a,t){
   case 'medtog':ui.mEd=!ui.mEd;renderApp();break;
   case 'wedtog':ui.wEd=!ui.wEd;renderApp();break;
   case 'finetest':{const r=ui.modal&&ui.modal.rec;ui.modal=null;afterCheck();checkBadges(r||null,['forza','mine']);render();break;}
+  case 'aspetto':ui.modal={t:'aspetto'};renderModal();break;
   case 'askgoal':ui.modal={t:'goal'};renderModal();break;
   case 'sex':db.person.sex=t.s;baseMine(gCfg());save();ui.modal=db.person.goal?null:{t:'goal'};render();break;
   case 'medaldone':ui.modal={t:'gwon',l:ui.modal.news.filter(y=>y.g!=='crown')};render();break;
