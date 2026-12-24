@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Metalyn">
+<meta name="apple-mobile-web-app-title" content="Metalreps">
 <meta name="theme-color" content="#111113">
 <meta name="color-scheme" content="dark light">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Metalyn</title>
+<title>Metalreps</title>
 <style>
 :root{--acs:#ff3b30;--ons:#fff;--ac2s:#ffaaa3;--acc:#c4201a;--ac2c:#dc7d79;--bg:#1b1b1b;--card:#2b2b2b;--card2:#3b3b3b;--tx:#f2f2f2;--mu:#a9a9a9;--acps:#d43129;--ac:var(--acs);--acp:var(--acps);--on:var(--ons);--ac2:var(--ac2s);--acd:color-mix(in srgb,var(--ac) 24%,transparent);--wa:#fbbf24;--ok:#4ade80;--rd:#ff7a70;--bd:#4d4d4d;--bar:#d9d9d9;--hf:Futura,'Futura PT','Century Gothic','Trebuchet MS',sans-serif;--sa:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -136,8 +136,8 @@ h1 .gear{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px
 .dayh{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .dayh input{flex:1}
 .dayh button:not(.dayopen){padding:0;width:44px;min-height:44px;flex:0 0 44px}#app .sw button{min-height:44px}.calh .ic{min-width:44px;min-height:44px}
-#modal .ov{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:flex-end;justify-content:center}
-#modal .sh{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:16px 16px calc(18px + var(--sa))}
+#modal .ov{position:fixed;inset:var(--vt,0px) 0 var(--kb,0px);background:#000b;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#modal .sh{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92%;overflow:auto;padding:16px 16px calc(18px + var(--sa))}
 .gpick>:last-child:nth-child(odd){grid-column:1/-1}
 .fchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fchips button{flex:1 1 auto;padding:6px 10px;min-height:38px;font-size:14px}
 .pkmy{display:flex;gap:6px;justify-content:center;flex:1}.pkmy button{font-weight:700;font-size:17px;padding:8px 14px}
@@ -236,7 +236,7 @@ details summary{cursor:pointer;min-height:32px;font-weight:700}
 :root{--bg:#17171a;--card:#222226;--card2:#2e2e33;--bd:#38383e}
 html{background:#111113;touch-action:manipulation}
 /* il testo segue la dimensione scelta nelle Impostazioni di iPhone (--tz, vedi txtScale) */
-body:not(.lock) #app,#modal .ov:not(.tr) .sh{zoom:var(--tz,1)}#modal .ov:not(.tr) .sh{max-height:calc(92vh / var(--tz,1))}
+body:not(.lock) #app,#modal .ov:not(.tr) .sh{zoom:var(--tz,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 body{background:#111113}
 h1,h2,h3,.bhead,.editbox .lb{text-transform:none;letter-spacing:0;text-shadow:none}
@@ -467,7 +467,7 @@ u em{filter:brightness(.78) saturate(1.5)}
 </head>
 <body>
 <div id="splash"><svg viewBox="98 24 740 480" aria-label="Logo"><path class="sg" fill="#f2f2f7" d="M271 488L546 40L821 488L602 410L654 380L546 201L436 380L488 410Z"/><path class="sr" fill="#ff3b30" stroke="#141417" stroke-width="26" paint-order="stroke" d="M115 488L390 40L665 488L446 410L498 380L390 201L280 380L332 410Z"/></svg></div>
-<div id="gira" aria-hidden="true"><b>Gira il telefono</b><span>Metalyn si usa in verticale</span></div>
+<div id="gira" aria-hidden="true"><b>Gira il telefono</b><span>Metalreps si usa in verticale</span></div>
 <div id="app"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -475,7 +475,7 @@ u em{filter:brightness(.78) saturate(1.5)}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=122; // da aumentare insieme a CACHE in sw.js
+const VER=123; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -679,15 +679,22 @@ function ask(msg,o={}){
   document.body.appendChild(el);
   return false;
 }
-function ensureAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}}
+function ensureAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume().catch(()=>{});}catch(e){}} // su iPhone, dopo una chiamata o lo schermo spento, è «interrupted»
 function beep(){
   try{ensureAudio();if(!actx)return;[0,0.25,0.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=0.25;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.15);});}catch(e){}
   try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}
 }
+// tastiera aperta: su iPhone copre la pagina senza rimpicciolirla, quindi le finestre si stringono sopra di lei
+function kbFit(){
+  const v=window.visualViewport,r=document.documentElement,H=r.clientHeight,k=v&&v.scale<1.05?H-v.height-v.offsetTop:0,on=k>120;
+  r.style.setProperty('--vt',on?Math.max(0,v.offsetTop)+'px':'0px');r.style.setProperty('--kb',on?k+'px':'0px');
+  const a=document.activeElement;if(on&&a&&a.closest&&a.closest('#modal .sh')&&a.matches('input'))a.scrollIntoView({block:a.dataset.in==='x:name'||a.id==='subn'?'start':'nearest'});
+}
+if(window.visualViewport)visualViewport.addEventListener('resize',kbFit);
 let wl=null;
 async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}}
 function unwake(){try{wl&&wl.release();}catch(e){}wl=null;}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(curSession())wake();tick();}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(actx)ensureAudio();if(curSession())wake();tick();}});
 
 /* ====== render ====== */
 function render(){renderApp();renderModal();}
@@ -875,7 +882,7 @@ function halfDone(p){
   return s&&!s.skipped&&!s.manual&&!s.noask&&s.end&&Date.now()-Date.parse(s.end)<7*864e5&&sessMiss(s)?s:null;
 }
 // prima apertura: tre schermate che si possono saltare e l'avviso di sicurezza, che si vede sempre
-const HELLO=[['logo.png','Benvenuto in Metalyn','L’app per chi si allena da solo. Segna i pesi e ti dice quanto caricare la volta dopo.'],
+const HELLO=[['logo.png','Benvenuto in Metalreps','L’app per chi si allena da solo. Segna i pesi e ti dice quanto caricare la volta dopo.'],
   ['medaglie/mw.webp','Ogni serie in pochi tocchi','Prima il peso, poi le ripetizioni. Il recupero parte da solo.'],
   ['medaglie/c2.webp','Guarda quanto migliori','Grafici, test dei massimali e oggetti da sbloccare. I tuoi dati restano sul tuo telefono.'],
   ['data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.500 20 5.500v6c0 5-3.400 8.300-8 10-4.600-1.700-8-5-8-10v-6Z"/><path d="m8.500 12 2.500 2.500 4.500-5"/></svg>'),'Allenati in sicurezza','Monta sempre le sicure e, con i carichi pesanti, fatti assistere. Se senti dolore, fermati. Se hai problemi di salute, chiedi prima al medico. I consigli dell’app non sostituiscono un professionista.']];
@@ -946,19 +953,19 @@ Dorso e bicipiti: Lat machine presa larga 4x8, Rematore bilanciere 4x8, Croci in
 Spalle e braccia: Lento avanti manubri 3x8, Alzate laterali manubri 3x12, Curl manubri panca inclinata 3x10 +, French press EZ 3x10, Crunch al cavo 4x12
 Corpo intero: Pressa 45° 4x8, Hip thrust machine 3x10, Leg curl seduto 4x10, Chest press 3x10, Pulley basso triangolo 3x10
 @solo 3
-Corpo intero A: Pressa 45° 3x10, Chest press 3x10, Lat machine presa stretta 3x10, Leg curl seduto 3x12, Alzate laterali manubri 3x12, Crunch 3xmax
-Corpo intero B: Goblet squat 3x10, Shoulder press machine 3x10, Pulley basso triangolo 3x10, Hip thrust machine 3x10, Curl manubri 3x12 +, Push down con corda 3x12
-Corpo intero C: Affondi 3x10, Spinte manubri panca inclinata 3x10, Lat machine presa larga 3x10, Leg extension 3x12, Calf in piedi 3x12, Crunch inverso 3xmax
+Corpo intero A: Pressa 45° 3x10, Chest press 4x10, Lat machine presa stretta 4x10, Leg curl seduto 4x12, Alzate laterali manubri 3x12 +, Crunch 4xmax
+Corpo intero B: Goblet squat 3x10, Pectoral machine 3x12, Pulley basso triangolo 4x10, Hip thrust machine 4x10, Curl manubri 3x12 +, Push down con corda 3x12, Calf seduto 3x12
+Corpo intero C: Affondi 3x10, Spinte manubri panca inclinata 4x10, Lat machine presa larga 3x10, Leg curl sdraiato 4x12, Curl machine 3x12 +, Triceps machine 3x12, Calf in piedi 4x12 +, Crunch inverso 3xmax
 @solo 4
-Sopra A: Chest press 3x10, Lat machine presa stretta 3x10, Alzate laterali manubri 3x12, Curl manubri 3x12 +, Push down con corda 3x12
-Sotto A: Pressa 45° 3x10, Leg curl seduto 3x12, Hip thrust machine 3x10, Calf in piedi 3x12, Crunch 3xmax
-Sopra B: Spinte manubri panca inclinata 3x10, Pulley basso triangolo 3x10, Shoulder press machine 3x10, Curl machine 3x12 +, Triceps machine 3x12
-Sotto B: Goblet squat 3x10, Leg extension 3x12, Leg curl sdraiato 3x12, Glute machine 3x12, Crunch inverso 3xmax
+Sopra A: Chest press 4x10, Lat machine presa stretta 4x10, Alzate laterali manubri 3x12, Curl manubri 3x12 +, Push down con corda 3x12
+Sotto A: Pressa 45° 3x10, Leg curl seduto 4x12, Hip thrust machine 4x10, Calf in piedi 4x12 +, Crunch 4xmax
+Sopra B: Spinte manubri panca inclinata 3x10, Pulley basso triangolo 4x10, Lat machine presa larga 3x10, Shoulder press machine 3x10, Pectoral machine 3x12, Curl machine 3x12 +, Triceps machine 3x12
+Sotto B: Goblet squat 3x10, Leg extension 3x12, Leg curl sdraiato 4x12, Glute machine 3x12, Calf seduto 3x12 +, Crunch inverso 3xmax
 @solo 5
-Petto e tricipiti: Chest press 3x10, Spinte manubri panca inclinata 3x10, Pectoral machine 3x12, Push down con corda 3x12
-Gambe: Pressa 45° 3x10, Leg curl seduto 3x12, Leg extension 3x12, Calf in piedi 3x12
-Dorso e bicipiti: Lat machine presa stretta 3x10, Pulley basso triangolo 3x10, Croci inverse alla macchina 3x12, Curl manubri 3x12
-Glutei e addome: Hip thrust machine 3x10, Goblet squat 3x10, Glute machine 3x12, Crunch 3xmax, Crunch inverso 3xmax
+Petto e tricipiti: Chest press 4x10, Spinte manubri panca inclinata 3x10, Pectoral machine 3x12, Push down con corda 3x12
+Gambe: Pressa 45° 4x10, Goblet squat 3x10, Leg curl seduto 4x12, Leg extension 3x12, Calf in piedi 4x12
+Dorso e bicipiti: Lat machine presa stretta 4x10, Pulley basso triangolo 4x10, Lat machine presa larga 3x10, Curl manubri 3x12
+Glutei e addome: Hip thrust machine 4x10, Glute machine 3x12, Leg curl sdraiato 4x12, Calf seduto 3x12, Crunch 4xmax +, Crunch inverso 3xmax
 Spalle e braccia: Shoulder press machine 3x10, Alzate laterali manubri 3x12, Curl machine 3x12 +, Triceps machine 3x12
 `;
 function pronta(goal,n){
@@ -2168,13 +2175,13 @@ function ageAt(date){
   const b=db.person.birth;if(!b)return null;
   return +date.slice(0,4)- +b.slice(0,4)-(date.slice(5)<b.slice(5)?1:0);
 }
-// formule del file Excel
+// formule del file Excel; per le donne la massa grassa usa l'equazione a 7 pliche femminile (Jackson, Pollock e Ward 1980)
 function calc(m){
   const w=m.v.peso,h=db.person.height,age=ageAt(m.date),o={};
   if(w){o.bmr=w*24;if(h)o.imc=w/(h*h);}
   if(age!=null&&PLICHE.every(p=>m.v[p[0]]!=null)){
     const s=PLICHE.reduce((t,p)=>t+m.v[p[0]],0);
-    o.bf=495/(1.112-0.00043499*s+0.00000055*s*s-0.00028826*age)-450;
+    o.bf=495/(sexNow()==='f'?1.097-0.00046971*s+0.00000056*s*s-0.00012828*age:1.112-0.00043499*s+0.00000055*s*s-0.00028826*age)-450;
     if(w){o.fat=o.bf/100*w;o.lean=w-o.fat;}
   }
   return o;
