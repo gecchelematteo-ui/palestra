@@ -581,7 +581,7 @@ body:not(.stampa)::before{height:var(--st);background:#111113;z-index:40;-webkit
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=128; // da aumentare insieme a CACHE in sw.js
+const VER=129; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -742,24 +742,24 @@ const finishedOf=pid=>db.sessions.filter(s=>s.planId===pid&&s.finished).sort((a,
 const cycOf=p=>p.cyc||1;
 const weekNow=p=>Math.floor(finishedOf(p.id).length/(p.days.length||1))+1;
 function nextDayIdx(p){const f=finishedOf(p.id);if(!f.length)return 0;const i=p.days.findIndex(d=>d.id===f[f.length-1].dayId);return (i+1)%p.days.length;}
-// etichetta del tipo di esercizio: 4 × 8 (normale), 12·10·8 (serie che cambiano), MAX (corpo libero)
-const tag=ex=>'<span class="tag t'+ex.type+'">'+(ex.wk?wkTxt(ex.wk):ex.type==='v'?ex.list.join('·'):ex.type==='c'?ex.tm?ex.sets+' × '+ex.tm+' s':'MAX'+(ex.zav?' + kg':''):ex.sets+' × '+ex.reps)+'</span>';
+// etichetta del tipo di esercizio: 4 × 8 (normale), 12·10·8 (serie che cambiano), MAX (corpo libero) o 4 × 8-15 (corpo libero con fas, la fascia di ripetizioni)
+const tag=ex=>'<span class="tag t'+ex.type+'">'+(ex.wk?wkTxt(ex.wk):ex.type==='v'?ex.list.join('·'):ex.type==='c'?ex.tm?ex.sets+' × '+ex.tm+' s':(ex.fas?ex.sets+' × '+ex.fas:'MAX')+(ex.zav?' + kg':''):ex.sets+' × '+ex.reps)+'</span>';
 // note scritte su un esercizio: valgono per nome, quindi restano anche cambiando scheda
 const exNote=n=>(db.exn||{})[n.toLowerCase().trim()]||'';
 const setsOf=ex=>ex.type==='v'?ex.list.length:ex.sets;
-const target=(ex,i)=>ex.type==='v'?ex.list[i]:ex.type==='c'?ex.tm?ex.tm+' s':'max':ex.reps;
+const target=(ex,i)=>ex.type==='v'?ex.list[i]:ex.type==='c'?ex.tm?ex.tm+' s':ex.fas||'max':ex.reps;
 /* Serie che cambiano con le settimane: e.wk = sei coppie [serie, ripetizioni]; e.sets ed e.reps restano la media, per i conti sui muscoli.
    wkEx rende l'esercizio com'è in una settimana (wk diventa ond). I recuperi consigliati seguono le ripetizioni, quelli scelti a mano restano. */
 const wkEx=(e,w)=>{const l=e.wk||e.ond;if(!l)return e;const [sets,reps]=l[(Math.max(1,w||1)-1)%6],q=Object.assign({},e,{wk:null,ond:l,sets,reps});if(e.rest===suggestRest(e))q.rest=suggestRest(q);return q;};
 const wkDay=(d,w)=>d&&d.exercises.some(e=>e.wk)?Object.assign({},d,{exercises:d.exercises.map(e=>wkEx(e,w))}):d;
 const wkMedia=(e,l)=>{const m=i=>Math.max(1,Math.round(l.reduce((a,q)=>a+q[i],0)/6));e.wk=l;e.sets=m(0);e.reps=m(1);};
 const wkTxt=l=>{const x=l.map(q=>q.join('×')),g=x.slice(0,3).join()===x.slice(3).join()?x.slice(0,3):x;return g.filter((q,i)=>q!==g[i-1]).join(' → ');};
-// o: onde, ogni settimana meno ripetizioni, due giri. b: blocchi di due settimane, da tante serie a tanto peso
-const wkNuovo=(tipo,n,r)=>{const M=r>7,k=Math.max(2,n-1);const O=M?[12,10,8]:[r+1,r,Math.max(2,r-1)];return tipo==='o'?O.concat(O).map(q=>[n,q]):
-  [[n+1,M?10:r+2],[n+1,M?10:r+2],[n,M?8:r],[n,M?8:r],[k,M?5:Math.max(2,r-2)],[k,M?5:Math.max(2,r-2)]];};
+// o: onde, ogni settimana meno ripetizioni, due giri. b: blocchi di due settimane, da tante serie a tanto peso (F: scheda di forza)
+const wkNuovo=(tipo,n,r,F)=>{const M=r>7,k=Math.max(M&&!F?3:2,n-1),u=[k,M?F?5:6:Math.max(2,r-2)];const O=M?[12,10,8]:[r+1,r,Math.max(2,r-1)];return tipo==='o'?O.concat(O).map(q=>[n,q]):
+  [[n+1,M?10:r+2],[n+1,M?10:r+2],[n,M?8:r],[n,M?8:r],u,u];};
 // solo gli esercizi grandi con bilanciere o manubri: macchine, cavi e muscoli piccoli restano uguali
 const isGrande=n=>/^(squat (bilanciere|frontale|multipower)|panca (piana|inclinata|declinata)|spinte manubri|stacco (da terra|sumo|rumeno (bilanciere|manubri)|a gambe tese)|military press|lento avanti|rematore|t-bar|hip thrust bilanciere)/i.test(exInfo(n).n||n);
-const summary=ex=>ex.wk?wkTxt(ex.wk):ex.type==='v'?ex.list.join('-'):ex.type==='c'?ex.tm?ex.sets+'×'+ex.tm+' s':ex.sets+'×max'+(ex.zav?' + kg':''):ex.sets+'×'+ex.reps;
+const summary=ex=>ex.wk?wkTxt(ex.wk):ex.type==='v'?ex.list.join('-'):ex.type==='c'?ex.tm?ex.sets+'×'+ex.tm+' s':ex.sets+'×'+(ex.fas||'max')+(ex.zav?' + kg':''):ex.sets+'×'+ex.reps;
 // zavorra: le ripetizioni fatte con un peso addosso valgono di più. Si convertono in ripetizioni a corpo libero (stesso massimale stimato)
 const eqRep=(q,z,bw)=>q<1||!z||!bw?q:Math.floor(30*((bw+z)*(1+q/30)/bw-1)+1e-6);
 const cR=(c,when)=>c.z?eqRep(c.r,c.z,weightAt(when?isoDay(when):today())):c.r;
@@ -1116,8 +1116,9 @@ function pronta(goal,n){
       const [,name,sets,reps,ss]=q.match(/^(.+) (\d+)x(\d+|max)( \+)?$/),c=reps==='max',e={id:uid(),name,type:c?'c':'n',sets:+sets,reps:c?0:+reps,list:null};
       e.rest=suggestRest(e);if(LATO.test(name))e.side=true;if(ss)e.ss=true;return e;})};})};
 }
-// durata stimata dei pesi: 45 secondi a serie, i recuperi scritti, 6 minuti per ogni esercizio con riscaldamento
-const exSec=(e,n=setsOf(e))=>n*(45+(e.ss?0:e.rest))+(warmOn(e)?360:0);
+// durata stimata dei pesi: 45 secondi a serie (il doppio se si fa un lato per volta), i recuperi scritti, 6 minuti per ogni esercizio con riscaldamento
+const DUE=/affondi|bulgaro|step up|a una gamba|rematore manubrio|singol|a un braccio|plank laterale/i;
+const exSec=(e,n=setsOf(e))=>n*((DUE.test(e.name)?90:45)+(e.ss?0:e.rest))+(warmOn(e)?360:0);
 const dayMin=d=>Math.max(5,Math.round(d.exercises.reduce((a,e)=>a+exSec(e),0)/300)*5);
 const dayDur=d=>'circa '+dayMin(d)+' min'+(d.cardio?' + cardio':'');
 /* ---- Disegno del movimento: nomi ~ testa ~ corpo ~ attrezzi (percorsi; D manubrio, V manubrio in piedi, O disco) ---- */
@@ -1265,27 +1266,37 @@ cr=Croci ai cavi,Pectoral machine,Croci manubri panca piana|Croci manubri panca 
 ps=Military press,Lento avanti manubri,Shoulder press machine,Lento avanti multipower,Arnold press|Lento avanti manubri,Arnold press|Piegamenti con piedi rialzati
 al=Alzate laterali manubri,Alzate laterali al cavo,Alzate laterali alla macchina|Alzate laterali manubri|
 dp=Croci inverse alla macchina,Face pull,Alzate posteriori manubri,Croci inverse ai cavi|Alzate posteriori manubri|
-tv=Lat machine presa larga,Trazioni presa larga,Lat machine presa stretta,Trazioni presa supina,Trazioni presa neutra,Lat machine presa inversa|Pullover con manubrio|Trazioni presa larga,Trazioni presa supina,Trazioni presa neutra,Trazioni orizzontali
+tv=Lat machine presa larga,Trazioni presa larga,Lat machine presa stretta,Trazioni presa supina,Trazioni presa neutra,Lat machine presa inversa|Rematore su panca inclinata,Pullover con manubrio|Trazioni presa larga,Trazioni presa supina,Trazioni presa neutra,Trazioni orizzontali
 to=Pulley basso triangolo,Rematore bilanciere,Rematore manubrio,T-bar row,Low row,Pulley presa larga|Rematore manubrio,Rematore su panca inclinata|Trazioni orizzontali
 bi=Curl manubri,Curl EZ,Curl bilanciere,Curl cavo basso,Curl manubri panca inclinata,Panca Scott,Curl martello,Curl machine|Curl manubri,Curl martello,Curl manubri panca inclinata|Trazioni presa supina
 tr=Push down con corda,French press EZ,Push down con sbarra,Estensioni al cavo sopra la testa,French press manubri,Triceps machine|Estensioni manubrio sopra la testa,French press manubri|Dips su panca,Piegamenti presa stretta,Dips busto dritto
 ad=Crunch al cavo,Alzate gambe alla sbarra,Crunch alla macchina,Crunch inverso,Crunch|Crunch,Crunch inverso,Alzate gambe a terra|Crunch,Alzate gambe a terra,Crunch inverso
-SQ=Squat bilanciere|Goblet squat|Squat bulgaro
+SQ=Squat bilanciere|Squat bulgaro|Squat bulgaro
 PP=Panca piana bilanciere|Panca piana manubri|Piegamenti
 ST=Stacco da terra|Stacco rumeno manubri|Stacco rumeno a una gamba`.split('\n').map(l=>{const [k,v]=l.split('=');return [k,v.split('|').map(x=>x.split(',').filter(Boolean))];}));
 // giorni per obiettivo: gli ultimi della riga entrano solo se servono e se c'è tempo
 const AU_GG={m:{2:'Corpo intero 1:sq pp to lc al bi tr po ad|Corpo intero 2:st pi tv le dp bi tr po ad',
-  3:'Gambe:sq st le lc po ad|Petto, dorso e spalle:pp to ps tv al bi tr cr|Corpo intero:sq pi to ht lc al bi tr po ad',
+  3:'Gambe:sq st le lc po ad|Petto, dorso e spalle:pp to ps tv al dp bi tr cr|Corpo intero:sq pi to ht lc al bi tr po ad',
   4:'Petto, dorso e spalle:pp to ps tv al bi tr|Gambe:sq st le lc po ad|Dorso, petto e braccia:tv pi to al cr dp bi tr|Glutei e gambe:ht sq lc af po ad',
   5:'Gambe:sq st le lc po|Petto, spalle e tricipiti:pp ps pi al tr cr|Dorso e bicipiti:tv to dp bi ad|Glutei e femorali:ht sq lc af po ad|Petto, dorso e braccia:pi to tv al bi tr',
-  6:'Gambe:sq st le lc po|Petto, spalle e tricipiti:pp ps pi al tr|Dorso e bicipiti:tv to dp bi ad|Glutei e femorali:ht sq lc af po|Spalle, petto e tricipiti:ps pi cr al tr|Dorso, bicipiti e addome:to tv dp bi ad'},
+  6:'Gambe:sq st le lc po|Petto, spalle e tricipiti:pp ps pi al tr|Dorso e bicipiti:tv to dp bi ad|Glutei e femorali:ht sq lc af po|Spalle, petto e tricipiti:pi al ps cr tr|Dorso, bicipiti e addome:to tv dp bi ad'},
  f:{2:'Squat e panca:SQ PP to lc tr ad|Stacco e panca:ST PP tv le bi po',
-  3:'Squat e panca:SQ PP lc to ad|Panca e spalle:PP ps tv al tr bi|Stacco e squat:ST SQ to le po',
-  4:'Squat:SQ le lc po ad|Panca:PP ps to tr bi|Stacco:ST tv af lc ad|Panca e braccia:PP pi to al tr bi',
-  5:'Squat:SQ le lc po ad|Panca:PP ps to tr|Stacco:ST tv af ad|Panca e braccia:PP pi to al bi tr|Gambe e spalle:SQ ht lc ps al po',
+  3:'Squat e panca:SQ PP lc to ad|Panca e spalle:PP ps tv al dp tr bi|Stacco e squat:ST SQ to le po',
+  4:'Squat:SQ le lc po ad|Panca:PP ps to tr bi|Stacco:ST tv af lc ad|Panca e braccia:PP pi to al dp tr bi',
+  5:'Squat:SQ le lc po ad|Panca:PP ps to dp tr|Stacco:ST tv af ad|Panca e braccia:PP pi to al bi tr|Gambe e spalle:SQ ht lc ps al po',
   6:'Squat:SQ le lc po|Panca:PP ps tr al|Stacco:ST tv af ad|Panca e petto:PP pi cr tr|Squat e glutei:SQ ht lc po|Dorso e braccia:to tv dp bi ad'}};
 // serie a settimana per muscolo secondo il livello (principiante, intermedio, avanzato)
 const AU_SER={forza:[6,8,10],muscolo:[12,14,17],grasso:[10,12,14],ricomp:[12,14,16],solo:[10,12,14]},LIV=['Principiante','Intermedio','Avanzato'];
+// l'esercizio in più per il muscolo da migliorare
+const AU_FOC={petto:'cr',dorso:'to',spalle:'al',bicipiti:'bi',tricipiti:'tr',quadricipiti:'le',femorali:'lc',glutei:'ht',polpacci:'po',addome:'ad'};
+// a corpo libero: quante ripetizioni prima di passare a una variante più difficile
+const FASCIA=/^\d{1,3}(-\d{1,3})?$/,fascia=n=>{const k=exInfo(n).n||n;return /^(trazioni presa|dips busto|nordic)/i.test(k)?'5-10':/^(calf|ponte|crunch)/i.test(k)?'15-25':'8-15';};
+// il titolo del giorno tiene solo i muscoli che ci sono davvero
+function auTitolo(t,l,gi){
+  const ha=m=>l.some(e=>exMain(e).includes(m)),w=(gi===2?t.replace('Panca','Piegamenti').replace('panca','piegamenti'):t).split(/, | e /).map(q=>{
+    const k=q.toLowerCase(),b=['bicipiti','tricipiti'].filter(ha);return k==='braccia'?b.length>1?q:b[0]||'':MUSCLES.some(m=>m[0]===k)&&!ha(k)?'':q;}).filter(Boolean);
+  const x=w.length>1?w.slice(0,-1).join(', ')+' e '+w[w.length-1]:w[0]||'Allenamento';return x[0].toUpperCase()+x.slice(1);
+}
 // il livello dalla forza rispetto al peso, a metà fra i muscoli; null se non ci sono abbastanza dati
 function auLiv(){
   const l=Object.values(muscleData().out).map(x=>x.score).sort((a,b)=>a-b);
@@ -1294,63 +1305,92 @@ function auLiv(){
 // giorni dall'ultimo allenamento, se è passato più di un mese; altrimenti 0
 function auFermo(){const l=db.sessions.filter(trained).map(s=>+new Date(s.start));if(!l.length)return 0;const g=Math.floor((Date.now()-Math.max(...l))/864e5);return g>30?g:0;}
 // muscoli con poche serie nella scheda proposta
-const auPoche=p=>{const st=planStats(p,p.goal);return p.goal==='solo'?[]:MUSCLES.filter(([m])=>m!=='avambracci'&&st.lv(m)==='poche').map(m=>m[1].toLowerCase());};
+const auPoche=p=>{const st=planStats(p,p.goal);return MUSCLES.filter(([m])=>m!=='avambracci'&&(p.goal==='solo'?!AU_PIC.test(m)&&(st.set[m]||0)<5:st.lv(m)==='poche')).map(m=>m[1].toLowerCase());};
+const AU_PIC=/^(bicipiti|tricipiti|polpacci|addome)$/; // muscoli piccoli: vengono dopo gli altri
 // o: {goal, fin, n giorni, gear p|m|c, min, lv, focus, vis: esercizi già proposti e quante volte}. Rende la scheda, il perché e gli esercizi tenuti
 function autoPlan(o){
-  const F=o.goal==='forza',gi='pmc'.indexOf(o.gear),lv=o.fin==='solo'&&o.goal!=='solo'?Math.max(0,o.lv-1):o.lv,ser=(F&&o.fin==='muscolo'?[9,11,13]:AU_SER[o.goal])[lv];
-  const facile=o.gear==='c'&&!o.lv; // chi comincia a corpo libero non parte da Nordic curl, dips e trazioni
-  const T={},c={},fm=o.focus&&o.focus.m||[];
-  MUSCLES.forEach(([m])=>{if(m==='avambracci')return;T[m]=Math.min(20,(m==='addome'||m==='polpacci'?Math.round(ser*.7):ser)+(fm.includes(m)?4:0));c[m]=0;});
+  const F=o.goal==='forza',gi='pmc'.indexOf(o.gear),lv=o.fin==='solo'&&o.goal!=='solo'?Math.max(0,o.lv-1):o.lv,ser=(F&&o.fin==='muscolo'?[9,11,13]:AU_SER[o.goal])[lv],max=o.min*60;
+  const T={},c={},fm=o.focus&&o.focus.m||[],base=fm.length?planStats(autoPlan({...o,focus:null}).p,o.goal).set:{}; // base: le serie che il muscolo da migliorare avrebbe senza chiederlo
+  MUSCLES.forEach(([m])=>{if(m==='avambracci')return;T[m]=m==='addome'||m==='polpacci'?Math.round(ser*.7):ser;if(fm.includes(m))T[m]=Math.min(20,Math.max(T[m],base[m]||0)+4);c[m]=0;});
   // esercizi già fatti: quelli che crescono hanno la precedenza, quelli fermi si cambiano
   const da=Date.now()-120*864e5,H={},ss=db.sessions.filter(s=>s.finished&&!s.skipped&&+new Date(s.start)>da);
   exProg({ss}).forEach(e=>{const k=exInfo(e.name).n;if(k&&!e.odd&&e.p!=null&&!(H[k]&&H[k].p>e.p))H[k]={name:e.name,p:e.p};});
   const mie={};db.plans.forEach(p=>p.days.forEach(d=>d.exercises.forEach(e=>mie[e.name]=e)));
+  const facile=n=>o.lv||H[n]||!/^(Nordic|Sissy|Dips busto|Trazioni presa|Alzate gambe alla sbarra)/.test(n); // chi comincia non parte dai più difficili, se non li fa già
   const usati=new Set(),tenuti=[],S=[];
   const days=AU_GG[F?'f':'m'][o.n].split('|').map(g=>{const [title,l]=g.split(':');return {title,l:l.split(' ')};});
+  fm.forEach(m=>AU_FOC[m]&&days.forEach(d=>{if(!d.l.some(k=>AU_EX[k][gi][0]&&exMain({name:AU_EX[k][gi][0]}).includes(m)))d.l.push(AU_FOC[m]);}));
   const fe=o.focus&&o.focus.e;let posto=null; // l'esercizio da migliorare prende il posto più simile
   if(fe){const g=exMain({name:fe})[0],q=days.flatMap((d,di)=>d.l.map((k,i)=>({di,i,n:AU_EX[k][gi][0]}))).filter(x=>x.n&&exMain({name:x.n})[0]===g);posto=q.find(x=>exKind(x.n)===exKind(fe))||q[0]||null;}
   days.forEach((d,di)=>{
     const oggi=new Set();
     d.l.forEach((k,i)=>{
-      const main=/^[A-Z]/.test(k),foc=posto&&posto.di===di&&posto.i===i,L=AU_EX[k][gi].filter(n=>!oggi.has(n)&&!(facile&&/^(Nordic|Sissy|Dips busto|Trazioni presa)/.test(n)));if(!L.length&&!foc)return;
+      const main=/^[A-Z]/.test(k),foc=posto&&posto.di===di&&posto.i===i,L=AU_EX[k][gi].filter(n=>!oggi.has(n)&&facile(n));if(!L.length&&!foc)return;
       const voto=(n,j)=>j+(H[n]?H[n].p>=2?-10:H[n].p>-2?-2:6:0)+(usati.has(n)?20:0)+(H[n]&&H[n].p>=2?0:(o.vis&&o.vis[n]||0)*8),n=foc?fe:main?L[0]:L.map((n,j)=>[voto(n,j),n]).sort((a,b)=>a[0]-b[0])[0][1];
       if(oggi.has(n))return;oggi.add(n);
-      const h=H[n],e=sugEx(h?h.name:n,o.goal),q=mie[e.name];
+      const h=H[n],e=sugEx(h?h.name:n,o.goal),q=mie[e.name],due=main&&S.some(s=>s.k===k); // la stessa alzata, la seconda volta nella settimana, è più leggera
       if(h&&h.p>=2&&!usati.has(n))tenuti.push(h.name);usati.add(n);
       if(q)['side','bar','warm','mu','mus'].forEach(k=>{if(q[k]!=null)e[k]=q[k];});
       if(o.gear==='c'){e.type='c';e.reps=0;delete e.side;delete e.bar;}
-      if(e.type==='n'&&main)e.reps=[5,4,3][lv];else if(e.type==='n'&&o.fin==='forza'&&!F&&exKind(n)===0)e.reps=6;
+      if(e.type==='c'){if(!e.tm)e.fas=main&&!due?'6-8':fascia(n);}
+      else if(main)e.reps=(gi?7:[5,4,3][lv])+(due?3:0);else if(F&&gi)e.reps=Math.max(8,e.reps);else if(o.fin==='forza'&&!F&&exKind(n)===0)e.reps=6;
       e.rest=suggestRest(e);
-      const P=exMain(e);S.push({di,k,e,n:0,main,foc,max:main?5:4,cr:exMus(e).filter(m=>m in T).map(m=>[m,P.includes(m)?1:.5])});
+      const P=exMain(e);S.push({di,k,e,n:0,main,due,foc,max:main&&!due||gi===2&&!o.lv&&/^t/.test(k)?5:main||o.n<4&&/^(al|dp)$/.test(k)?3:4,cr:exMus(e).filter(m=>m in T).map(m=>[m,P.includes(m)?1:.5])});
     });
   });
-  // bicipiti e tricipiti, leg extension e leg curl vanno in superserie: si guadagna tempo
-  if(o.gear!=='c')S.forEach((s,i)=>{const q=S[i+1];if(q&&q.di===s.di&&/^(bi tr|le lc)$/.test(s.k+' '+q.k))s.duo=q;});
-  // con le serie che cambiano il tempo massimo vale per la settimana più lunga
+  // superserie per guadagnare tempo: bicipiti e tricipiti, leg extension e leg curl alle macchine; petto e dorso solo con 45 minuti e pochi giorni
+  S.forEach((s,i)=>{const q=S[i+1],k=q&&q.di===s.di?s.k+' '+q.k:'';if(gi<2&&k==='bi tr'||!gi&&k==='le lc'||!F&&max<3600&&o.n<4&&/^p[pi] t[ov]$/.test(k))s.duo=q;});
+  // con le serie che cambiano il tempo massimo vale per la settimana più lunga, e le prime dei blocchi hanno una serie in più
   const var_=o.prog==='o'||o.prog==='b';if(var_)S.forEach(s=>s.wk=s.e.type==='n'&&isGrande(s.e.name));
-  const sec=di=>Math.max(...(var_?[1,3,5]:[1]).map(w=>S.filter(s=>s.di===di&&s.n).reduce((a,s)=>a+(s.wk?exSec(wkEx({...s.e,wk:wkNuovo(o.prog,s.n,s.e.reps)},w)):exSec(s.duo&&s.duo.n?{...s.e,ss:true}:s.e,s.n)),0))),add=(s,n)=>{s.n+=n;s.cr.forEach(([m,q])=>c[m]+=q*n);};
-  days.forEach((d,di)=>S.filter(s=>s.di===di).slice(0,2).forEach(s=>add(s,s.main?4:3)));
-  S.filter(s=>s.foc).forEach(s=>add(s,Math.max(0,4-s.n)));
-  for(let k=0;k<400;k++){ // una serie alla volta, dove manca di più e costa meno tempo
-    let best=null,bv=0;
+  const wk=s=>wkNuovo(o.prog,s.n,s.e.reps,F&&!gi).map(q=>[q[0],Math.max(F&&gi?6:1,q[1])]),del=(s,m)=>(s.cr.find(q=>q[0]===m)||[0,0])[1],piu=m=>o.prog==='b'?S.reduce((a,s)=>a+(s.n&&s.wk?del(s,m):0),0):0;
+  const sec=di=>Math.max(...(var_?[1,3,5]:[1]).map(w=>S.filter(s=>s.di===di&&s.n).reduce((a,s)=>a+(s.wk?exSec(wkEx({...s.e,ss:!!(s.duo&&s.duo.n),wk:wk(s)},w)):exSec(s.duo&&s.duo.n?{...s.e,ss:true}:s.e,s.n)),0)));
+  const add=(s,n)=>{s.n+=n;s.cr.forEach(([m,q])=>c[m]+=q*n);},prova=(s,n)=>{s.n+=n;const t=sec(s.di),k=s.cr.some(([m])=>c[m]+del(s,m)*n+piu(m)>20);s.n-=n;return k||t>max?0:t;};
+  const metti=(s,n,forza)=>{if(s.n)return;while(n>3&&!prova(s,n))n--;if(forza||prova(s,n)&&S.filter(q=>q.di===s.di&&q.n).length<8)add(s,n);};
+  // prima la base di ogni giorno: un esercizio che spinge, uno che tira e due per le gambe, se ci sono
+  S.filter(s=>s.foc).forEach(s=>metti(s,4,true));
+  days.forEach((d,di)=>{const g=S.filter(s=>s.di===di),p=(x,n)=>F?[]:g.filter(s=>x.test(s.k)).slice(0,n);
+    g.slice(0,2).forEach(s=>metti(s,s.main&&!s.due?4:3,true));[...p(/^p[pis]$/,1),...p(/^t[ov]$/,1),...p(/^(sq|st|ht|af|le|lc)$/,2)].forEach(s=>metti(s,3));});
+  // da tre giorni in su le spalle hanno anche un'alzata laterale e un esercizio per il dietro
+  if(o.n>2)['al','dp'].forEach(k=>S.filter(s=>s.k===k).sort((a,b)=>sec(a.di)-sec(b.di)).some(s=>{metti(s,3);return s.n;}));
+  // il muscolo da migliorare: fino a 5 serie per esercizio o un esercizio in più, dal giorno più corto
+  fm.forEach(m=>{const l=S.filter(s=>del(s,m)===1);l.forEach(s=>{if(s.max===4)s.max=5;});
+    while(c[m]<Math.min(20,(base[m]||0)+3)){
+      const z=l.map(s=>[s,s.n?1:3,sec(s.di)]).filter(([s,n])=>s.n+n<=s.max&&prova(s,n)&&S.reduce((a,q)=>a+(q.di===s.di?q.n*del(q,m):0),0)+n<=10).sort((a,b)=>a[2]-b[2])[0];
+      if(!z)break;add(z[0],z[1]);
+    }});
+  // il dorso non ha mai meno serie del petto, neanche nelle prime settimane dei blocchi
+  const tira=S.some(s=>del(s,'dorso')===1)&&!fm.includes('petto'),avanti=()=>c.petto+piu('petto')>c.dorso+piu('dorso');if(tira)T.dorso=Math.min(20,T.dorso+1);
+  const lo=planStats({days:[]},o.goal).low; // fino alle serie «giuste» ogni serie vale doppio
+  for(let k=0;k<400;k++){ // una serie alla volta, dove manca di più e costa meno tempo; i muscoli piccoli dopo i grandi
+    let best=null,bv=0;const gr=Object.keys(T).some(m=>!AU_PIC.test(m)&&c[m]<T[m]*.7);
     S.forEach(s=>{
       const n=s.n?1:3;if(s.n+n>s.max||!s.n&&S.filter(q=>q.di===s.di&&q.n).length>7)return;
-      const t0=sec(s.di);s.n+=n;const t1=sec(s.di),t=Math.max(60,t1-t0);s.n-=n;
-      if(t1>o.min*60||s.cr.some(([m,q])=>c[m]+q*n>20))return;
-      const v=s.cr.reduce((a,[m,q])=>a+Math.min(q*n,Math.max(0,T[m]-c[m]))/T[m]*(fm.includes(m)?1.5:1),0)/t;
+      if(tira&&del(s,'petto')){add(s,n);const no=avanti();add(s,-n);if(no)return;}
+      const t0=sec(s.di),t1=prova(s,n);if(!t1)return;
+      const v=s.cr.reduce((a,[m,q])=>a+(Math.min(q*n,Math.max(0,T[m]-c[m]))+Math.min(q*n,Math.max(0,lo(m)-c[m])))/T[m]*(fm.includes(m)?1.5:gr&&AU_PIC.test(m)?.35:1),0)/Math.max(60,t1-t0);
       if(v>bv+1e-9){bv=v;best=[s,n];}
     });
     if(!best)break;add(...best);
   }
-  if(var_)S.forEach(s=>{if(s.n&&s.wk){const a=s.e.rest===suggestRest(s.e);wkMedia(s.e,wkNuovo(o.prog,s.n,s.e.reps));s.n=s.e.sets;if(a)s.e.rest=suggestRest(s.e);}});
+  for(let k=0;tira&&k<20&&avanti();k++){ // se non basta, le serie passano dal petto al dorso
+    const su=S.filter(s=>s.n&&s.n<5&&del(s,'dorso')===1&&!del(s,'petto')&&prova(s,1)).sort((a,b)=>a.n-b.n)[0];if(su){add(su,1);continue;}
+    const giu=S.filter(s=>s.n>3&&!s.foc&&!s.main&&del(s,'petto')===1).sort((a,b)=>b.n-a.n)[0];if(giu){add(giu,-1);continue;}
+    const via=S.filter(s=>s.n&&!s.foc&&!s.main&&del(s,'petto')===1&&S.filter(q=>q.di===s.di&&q.n).length>2).pop();if(!via)break;add(via,-via.n);
+  }
+  if(var_)S.forEach(s=>{if(s.n&&s.wk){const a=s.e.rest===suggestRest(s.e);wkMedia(s.e,wk(s));s.n=s.e.sets;if(a)s.e.rest=suggestRest(s.e);}});
   const card=o.goal==='grasso'||o.fin==='grasso';
-  const p={id:uid(),name:planTip(o.goal),goal:o.goal,focus:o.focus||null,created:new Date().toISOString(),days:days.map((d,di)=>({id:uid(),title:d.title,...(card?{cardio:cardioDi(o.n,di)}:{}),exercises:S.filter(s=>s.di===di&&s.n).map(s=>Object.assign(s.e,{sets:s.n},s.duo&&s.duo.n?{ss:true}:{}))}))};
+  const p={id:uid(),name:planTip(o.goal),goal:o.goal,focus:o.focus||null,created:new Date().toISOString(),days:days.map((d,di)=>{const l=S.filter(s=>s.di===di&&s.n).map(s=>Object.assign(s.e,{sets:s.n},s.duo&&s.duo.n?{ss:true}:{}));return {id:uid(),title:auTitolo(d.title,l,gi),...(card?{cardio:cardioDi(o.n,di)}:{}),exercises:l};})};
   const W=[];
   W.push(LIV[o.lv]+': circa '+ser+' serie a settimana per muscolo, un po’ meno per addome e polpacci.');
-  W.push(F?'Squat, panca e stacco davanti a tutto, con poche ripetizioni; gli altri esercizi li aiutano.':'Prima gli esercizi grandi, poi quelli per un muscolo solo.');
+  W.push(F?gi?'Per squat, panca e stacco pesanti serve il bilanciere: con questi attrezzi le ripetizioni sono 6-8.':'Squat, panca e stacco davanti a tutto, con poche ripetizioni; gli altri esercizi li aiutano.':'Prima gli esercizi grandi, poi quelli per un muscolo solo.');
+  if(S.some(s=>s.due&&s.n))W.push('Quando un esercizio principale torna nella settimana, la seconda volta è più leggero.');
+  if(o.goal==='muscolo'||o.goal==='ricomp')W.push('Per massa e ricomposizione la scheda è quasi la stessa: a cambiare è l’alimentazione.');
+  if(S.some(s=>s.n&&s.e.fas))W.push('A corpo libero fermati 1 o 2 ripetizioni prima del massimo. Se superi la fascia scegli una variante più difficile o aggiungi peso, se non ci arrivi una più facile.');
   if(o.fin&&o.fin!==o.goal){const t={forza:'gli esercizi grandi hanno 6 ripetizioni',grasso:'c’è il cardio a fine allenamento',muscolo:F?'gli esercizi di contorno hanno più serie':'',solo:'le serie sono un po’ meno'}[o.fin];if(t)W.push('Il tuo obiettivo finale è «'+goalName(o.fin)+'»: '+t+'.');}
   if(S.some(s=>s.e.wk))W.push((o.prog==='o'?'A onde: ogni settimana meno ripetizioni e più peso, poi il giro si ripete con più peso':'A blocchi: due settimane con tante serie, due di passaggio, due con poche serie pesanti')+'. Vale per gli esercizi grandi; macchine, cavi e muscoli piccoli restano uguali.');
-  if(o.focus&&focusTx(o.focus))W.push('Più serie per '+focusTx(o.focus)+'.');
+  const ora=fm.length?planStats(p,o.goal).set:{};
+  fm.forEach(m=>{const a=base[m]||0,b=ora[m]||0,n=MUSCLES.find(q=>q[0]===m)[1];W.push(n+(b>a?': '+f1(b)+' serie a settimana invece di '+f1(a)+', perché è il muscolo da migliorare.':a>=18?': le serie sono già tante, aggiungerne altre non serve.':': per dargli più serie serve più tempo o un giorno in più.'));});
+  if(fe)W.push('Più serie per '+focusTx(o.focus)+'.');
   return {p,why:W,ten:tenuti};
 }
 function renderHome(){
@@ -1753,8 +1793,8 @@ function exInfo(name){
 const exDet=e=>!e?{m:[],a:[]}:e.mu?e.mu:Array.isArray(e.mus)?{m:MUSD.filter(m=>m[2]===e.mus[0]).map(m=>m[0]),a:MUSD.filter(m=>e.mus.indexOf(m[2])>0).map(m=>m[0])}:exInfo(e.name);
 const exGr=l=>[...new Set(l.map(k=>MUS_G[k]))];
 const exMain=e=>exGr(exDet(e).m);                                    // gruppi principali
-// tutti, prima i principali. Trapezio alto e lombari che aiutano (alzate, squat) non sono lavoro per il dorso
-const exMus=e=>{const d=exDet(e);return exGr(d.m.concat(d.a.filter(k=>k!=='ta'&&k!=='lo'&&k!=='ss')));};
+// tutti, prima i principali. Trapezio alto e lombari che aiutano (alzate, squat) non sono lavoro per il dorso, il leg curl non lo è per i polpacci
+const exMus=e=>{const d=exDet(e);return exGr(d.m.concat(d.a.filter(k=>!/^(ta|lo|ss|ge)$/.test(k))));};
 const exMuscles=name=>exMus({name});
 const musFill=d=>k=>MUS_T[d.m.includes(k)?3:d.a.includes(k)?1:0];
 // quanto lavora ogni muscolo nel giorno, in serie: il principale conta 1, chi aiuta mezza. I tre toni si leggono rispetto al muscolo più allenato del giorno
@@ -1856,7 +1896,10 @@ const PAUSA=18; // giorni senza un esercizio dopo i quali si riparte più legger
 function consiglio(p,s,ex,i){
   const pc0=prevCell(p,s,ex,i),own=(s.data[ex.id]||[]).slice(0,i).filter(c=>c&&!c.sk).pop(),rip=parseInt(target(ex,i),10)||0,u=lato(ex)?' kg per lato':' kg',onda=ex.ond?prevOnda(p,s,ex,i,u):null,pc=onda?onda.pc:pc0&&!pc0.sk?pc0:null;
   const q=!pc&&!own?lastDone(s,ex):null;
-  if(ex.type==='c'){const c=pc||q&&q.c;return {pc,q,own,tx:c?'Da battere: '+c.r+(ex.tm?' secondi':' ripetizioni')+zTxt(c):''};}
+  if(ex.type==='c'){
+    const c=pc||q&&q.c,[lo,hi=lo]=ex.fas?ex.fas.split('-').map(Number):[]; // con la fascia, alla prima serie dice quando cambiare variante
+    return {pc,q,own,tx:c?'Da battere: '+c.r+(ex.tm?' secondi':' ripetizioni')+zTxt(c)+(!lo||i?'':c.r>=hi?'. Sei in cima alla fascia: passa a una variante più difficile o aggiungi peso.':c.r<lo?'. Sotto le '+lo+' ripetizioni prova una variante più facile.':''):lo&&!i?'Fermati 1 o 2 ripetizioni prima del massimo.':''};
+  }
   const o={pc,q,own,w:null,tx:''},last=pc||q?lastDone(s,ex,true):null,gg=last?Math.floor((Date.parse(s.start)-Date.parse(last.s.start))/864e5):0;
   if(onda){o.w=onda.w;o.tx=onda.tx;}
   else if(pc){
@@ -1938,7 +1981,7 @@ function renderSession(){
   let idx=-1;for(let i=0;i<n;i++){if(!arr[i]){idx=i;break;}}
   const started=s.started[ex.id]||arr.some(Boolean);
   const left=s.restEnd&&idx>=0?Math.ceil((s.restEnd-Date.now())/1000):0;
-  h+='<h2 class="exbig'+(ex.name.length>17?' lg':'')+'">'+esc(ex.name)+'</h2>'+(!started&&exs.length>1?gTip('ex','‹ Scorri di lato per vedere gli altri esercizi ›'):'')+'<div class="exnum"><div><small>'+(ex.tm?'Serie × secondi':ex.type==='c'?'Serie':'Serie × ripetizioni')+'</small><b class="a'+(ex.type==='v'&&ex.list.length>3?' lg':'')+'">'+(ex.type==='v'?ex.list.join('-'):ex.type==='c'?n+' × '+(ex.tm||'max'):n+' × '+ex.reps)+'</b></div><div'+(left>0?' class="run"':'')+'><small>Recupero</small><b class="b" id="timer">'+fmtRest(left>0?left:ex.rest)+'</b></div></div>';
+  h+='<h2 class="exbig'+(ex.name.length>17?' lg':'')+'">'+esc(ex.name)+'</h2>'+(!started&&exs.length>1?gTip('ex','‹ Scorri di lato per vedere gli altri esercizi ›'):'')+'<div class="exnum"><div><small>'+(ex.tm?'Serie × secondi':ex.type==='c'&&!ex.fas?'Serie':'Serie × ripetizioni')+'</small><b class="a'+(ex.type==='v'&&ex.list.length>3?' lg':'')+'">'+(ex.type==='v'?ex.list.join('-'):ex.type==='c'?n+' × '+(ex.tm||ex.fas||'max'):n+' × '+ex.reps)+'</b></div><div'+(left>0?' class="run"':'')+'><small>Recupero</small><b class="b" id="timer">'+fmtRest(left>0?left:ex.rest)+'</b></div></div>';
   const grid=gridHTML(p,s.dayId,s.week,ex,idx,true,s.id),sg=ssGroup(d,s.cur);
   if(sg.length>1)h+='<div class="sstag">Superserie '+'con <b>'+sg.filter(k=>k!==s.cur).map(k=>esc(exs[k].name)).join(' e ')+'</b>'+'</div>';
   const g=!started&&idx>=0?exGoal(ex):null;
@@ -1970,7 +2013,7 @@ function renderSession(){
     if(ui.dk!==key){ui.dk=key;ui.rp=false;ui.draft=initDraft(p,s,ex,idx);ui.zf=!!ex.zav&&!ui.draft.z;}
     const hint=consiglio(p,s,ex,idx).tx;
     const passo=ex.type==='c'?0:ui.rp?2:1;
-    h+=(hint?'<div class="hint">'+esc(hint)+'</div>':'')+'<div class="card serie p'+passo+'" id="serie"><div class="now"><b>Serie '+(idx+1)+' di '+n+'</b><em>'+(ex.tm?ex.tm+' secondi':ex.type==='c'?'massimo':target(ex,idx)+' rep')+'</em></div>'+
+    h+=(hint?'<div class="hint">'+esc(hint)+'</div>':'')+'<div class="card serie p'+passo+'" id="serie"><div class="now"><b>Serie '+(idx+1)+' di '+n+'</b><em>'+(ex.tm?ex.tm+' secondi':ex.type==='c'&&!ex.fas?'massimo':target(ex,idx)+' rep')+'</em></div>'+
        inputBlock(ex,ui.draft,passo)+
        '<div class="row due13"><button data-a="sback" aria-label="Torna indietro">‹</button>'+(passo===1?'<button class="primary" data-a="confw">Conferma peso':'<button class="'+(ex.tm&&!D().r?'':'primary')+'"'+(tmOn(s)?' disabled':'')+' data-a="confirm">Conferma '+(passo?'ripetizioni':'serie'))+'</button></div></div>';
   }
@@ -5291,7 +5334,7 @@ function renderDayView(){
   let h='<button class="bk" data-a="dayback">‹ Indietro</button><h1>'+esc(d.title)+'</h1>';
   if(!d.exercises.length)h+='<p class="muted">Nessun esercizio.</p>';
   d.exercises.concat(subsOf(p,d.id)).forEach(ex=>{
-    h+='<div class="card"><h3>'+esc(ex.name)+' <span class="sxr">'+summary(ex)+'</span></h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × '+(ex.tm?ex.tm+' secondi':'massimo possibile'):ex.wk?'Serie diverse ogni settimana':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,w,ex,-1,ui.dedit?'all':false)+'</div>';
+    h+='<div class="card"><h3>'+esc(ex.name)+' <span class="sxr">'+summary(ex)+'</span></h3><div class="muted">'+(ex.type==='v'?'Serie: '+ex.list.join('-'):ex.type==='c'?ex.sets+' serie × '+(ex.tm?ex.tm+' secondi':ex.fas?ex.fas+' ripetizioni':'massimo possibile'):ex.wk?'Serie diverse ogni settimana':ex.sets+' serie × '+ex.reps+' ripetizioni')+' · recupero '+fmtRest(ex.rest)+'</div>'+gridHTML(p,d.id,w,ex,-1,ui.dedit?'all':false)+'</div>';
   });
   if(d.cardio&&!ui.dedit)h+='<div class="card"><h3>'+esc(d.cardio.name)+'</h3><div class="muted">'+cSum(d.cardio)+'</div>'+(d.cardio.mode==='p'?cProgHTML(d.cardio,cDays(p),cSt(p,d.cardio).k):cBars(cPh(cNow(p,d.cardio)))+cLeg(d.cardio.mode,cPh(cNow(p,d.cardio))))+'</div>';
   h+=ui.dedit?'<button class="big primary" data-a="dedit">Fine modifica dati</button>':'<button class="editbox slim" data-a="emenu"><span class="lb">Modifica</span></button>';
@@ -5350,7 +5393,7 @@ function importPlans(f){
     if(Array.isArray(e.mus))x.mus=e.mus.filter(m=>MUSCLES.some(q=>q[0]===m));
     if(e.mu&&Array.isArray(e.mu.m)&&Array.isArray(e.mu.a)){const ok=l=>l.filter(k=>MUS_G[k]);x.mu={m:ok(e.mu.m),a:ok(e.mu.a)};}
     if(x.type==='n'&&Array.isArray(e.wk)&&e.wk.length===6&&e.wk.every(Array.isArray))x.wk=e.wk.map(q=>[num(q[0],1,20),num(q[1],1,100)]);
-    if(e.zav&&x.type==='c')x.zav=true;if(e.tm&&x.type==='c')x.tm=num(e.tm,5,600);
+    if(e.zav&&x.type==='c')x.zav=true;if(x.type==='c'&&FASCIA.test(e.fas))x.fas=e.fas;if(e.tm&&x.type==='c')x.tm=num(e.tm,5,600);
     return x;})}))}));
   l.forEach((p,i)=>p.days.forEach((d,j)=>{const c=cImport(f.plans[i].days[j].cardio);if(c)d.cardio=c;}));
   if(!ask('Aggiungere '+(l.length===1?'la scheda «'+l[0].name+'»':l.length+' schede')+'? Le tue restano.'))return;
@@ -5458,10 +5501,10 @@ function xMusFig(){
     '<div class="muted">'+(d.m.length||d.a.length?(d.m.length?'<b style="color:var(--act)">Principali:</b> '+nm(d.m):'')+(d.a.length?(d.m.length?'<br>':'')+'<b style="color:var(--mu)">Aiutano:</b> '+nm(d.a):''):'Nessun muscolo scelto')+'</div>'+
     (x.mu||x.mus?'<button data-a="xmusdef">Usa i muscoli riconosciuti dal nome</button>':'');
 }
-const xTipo=()=>{const x=ui.xd;return '<label>Tipo</label>'+segB('xtype',[['n','Normale (peso, serie × rep)'],['c','Corpo libero (massimo possibile)'],['v','Ripetizioni diverse per serie'],['t','A tempo (secondi)']],x.type==='c'&&x.tm?'t':x.type)+
+const xTipo=()=>{const x=ui.xd;return '<label>Tipo</label>'+segB('xtype',[['n','Normale (peso, serie × rep)'],['c','Corpo libero'],['v','Ripetizioni diverse per serie'],['t','A tempo (secondi)']],x.type==='c'&&x.tm?'t':x.type)+
       (x.type==='c'&&!x.tm?'<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ch="xzav" style="width:auto"'+(x.zav?' checked':'')+'> Con zavorra</label>':'')+
       (x.wk&&x.type==='n'?'<label>Serie × ripetizioni, settimana per settimana</label><div class="wkr">'+x.wk.map((q,i)=>'<span>Sett. '+(i+1)+'</span><input data-in="xw:'+i+':0" inputmode="numeric" aria-label="Serie, settimana '+(i+1)+'" value="'+esc(q[0])+'"><i>×</i><input data-in="xw:'+i+':1" inputmode="numeric" aria-label="Ripetizioni, settimana '+(i+1)+'" value="'+esc(q[1])+'">').join('')+'</div><button class="big" data-a="xwno">Uguali tutte le settimane</button>':x.type==='v'?'<label>Ripetizioni per serie (es. 10-8-8-6)</label><input data-in="x:list" value="'+esc(x.list)+'">':'<label>Numero di serie</label><input data-in="x:sets" inputmode="numeric" value="'+esc(x.sets)+'">')+
-      (x.type==='c'&&x.tm?'<label>Secondi per serie</label><input data-in="x:tm" inputmode="numeric" value="'+esc(x.tm)+'">':'')+(x.type==='n'&&!x.wk?'<label>Ripetizioni</label><input data-in="x:reps" inputmode="numeric" value="'+esc(x.reps)+'">':'')+
+      (x.type==='c'&&x.tm?'<label>Secondi per serie</label><input data-in="x:tm" inputmode="numeric" value="'+esc(x.tm)+'">':x.type==='c'?'<label>Ripetizioni (vuoto = massimo possibile)</label><input data-in="x:fas" placeholder="es. 8-15" value="'+esc(x.fas||'')+'">':'')+(x.type==='n'&&!x.wk?'<label>Ripetizioni</label><input data-in="x:reps" inputmode="numeric" value="'+esc(x.reps)+'">':'')+
       (x.type!=='c'?'<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ch="xside" style="width:auto"'+(x.side?' checked':'')+'> Scrivo il peso di un solo lato</label>':'')+
       (x.type!=='c'?'<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ch="xwarm" style="width:auto"'+(warmOn(x)?' checked':'')+'> Con riscaldamento</label>':'')+
       '<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ch="xss" style="width:auto"'+(x.ss?' checked':'')+'> In superserie con l’esercizio dopo</label>'+
@@ -5500,7 +5543,7 @@ function renderModal(){
   }else if(m.t==='cell'){
     const s=db.sessions.find(x=>x.id===m.sid),p=s&&plan(s.planId),d=p&&sessDay(s),ex=d&&d.exercises.find(e=>e.id===m.exId);
     if(!ex){ui.modal=null;el.innerHTML='';return;}
-    b='<h2>'+esc(ex.name)+'</h2><div class="muted">Settimana '+s.week+'</div><div class="now"><b>Serie '+(m.i+1)+' di '+setsOf(ex)+'</b><em>'+(ex.tm?ex.tm+' secondi':ex.type==='c'?'massimo':target(ex,m.i)+' rep')+'</em></div>'+
+    b='<h2>'+esc(ex.name)+'</h2><div class="muted">Settimana '+s.week+'</div><div class="now"><b>Serie '+(m.i+1)+' di '+setsOf(ex)+'</b><em>'+(ex.tm?ex.tm+' secondi':ex.type==='c'&&!ex.fas?'massimo':target(ex,m.i)+' rep')+'</em></div>'+
       '<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" data-ch="mskip" style="width:auto"'+(ui.mdraft.sk?' checked':'')+'> Serie saltata</label>'+
       (ui.mdraft.sk?'':inputBlock(ex,ui.mdraft))+
       '<div class="row"><button class="danger" data-a="clearcell">Svuota</button><button data-a="closemodal">Annulla</button><button class="primary" data-a="savecell">Salva</button></div>';
@@ -5590,11 +5633,19 @@ function renderModal(){
 
 /* ====== azioni ====== */
 const planHTML=(p,tap)=>p.days.map((d,i)=>'<div class="prg"><b>'+(i+1)+'. '+esc(d.title)+'</b><small class="muted"> · '+dayDur(d)+'</small>'+d.exercises.map((e,k,l)=>{const giu=e.ss&&l[k+1],su=k&&l[k-1].ss,c=' class="'+(giu?'ssg ':'')+(su?'sss':'')+'"';return (tap?'<button data-a="npes" data-d="'+i+'" data-i="'+k+'"'+c+'>':'<div'+c+'>')+'<span>'+esc(e.name)+(giu&&!su?' <b class="ssp">superserie</b>':'')+'</span><em>'+summary(e)+(tap?' ›':'')+'</em></'+(tap?'button':'div')+'>';}).join('')+(d.cardio?'<div><span>Cardio: '+esc(d.cardio.name)+'</span><em>'+cSum(d.cardio).toLowerCase()+'</em></div>':'')+'</div>').join('');
+const auOpz=x=>({goal:x.goal,fin:db.person.goal,n:+x.n,gear:x.gear,min:+x.min,lv:+x.lv,focus:x.focus||null,vis:x.vis,prog:x.prog});
+// cosa aspettarsi da giorni e minuti, prima di creare la scheda
+function auPrima(x){
+  if(!x.goal||x.lv==null)return '';
+  const f=min=>autoPlan({...auOpz(x),focus:null,min}).p,p=f(+x.min),q=auPoche(p),m=!q.length&&[45,60,75].find(m=>m<+x.min&&!auPoche(f(m)).length),corte=p.days.some(d=>d.exercises.length<3);
+  return '<p class="muted">'+(q.length?'Con '+x.n+' giorni da '+x.min+' minuti avranno poche serie: '+q.join(', ')+'.':m?'Per questa scheda bastano '+m+' minuti.':'Il tempo basta per tutti i muscoli.')+
+    (+x.n>4&&(!+x.lv||corte)?' Per il tuo livello bastano 4 giorni'+(corte?': con '+x.n+' alcune sedute hanno solo due esercizi':'')+'.':'')+'</p>';
+}
 function autoForm(){
   const x=ui.np,l=auLiv(),f=auFermo();if(x.lv==null&&l!=null)x.lv=f&&l?l-1:l;
   return '<h2>Creala per me</h2><div class="muted">Obiettivo finale: <b>'+goalName()+'</b>. Si cambia in Profilo.</div><label>Obiettivo di questa scheda</label>'+goalBtns(x.goal,'npgoal')+
     '<label>Giorni a settimana</label>'+segB('au:n',[2,3,4,5,6].map(n=>[n,n]),x.n).replace('gpick','gpick cinque')+
-    '<label>Durata massima dei pesi (minuti)</label>'+segB('au:min',[45,60,75,90].map(n=>[n,n]),x.min).replace('gpick','gpick quattro')+
+    '<label>Durata massima dei pesi (minuti)</label>'+segB('au:min',[45,60,75,90].map(n=>[n,n]),x.min).replace('gpick','gpick quattro')+auPrima(x)+
     '<label>Attrezzi</label>'+segB('au:gear',[['p','Palestra'],['m','Manubri e panca'],['c','Corpo libero e sbarra']],x.gear).replace('gpick','gpick tre')+
     '<label>Livello</label>'+segB('au:lv',LIV.map((t,i)=>[i,t]),x.lv==null?'':x.lv).replace('gpick','gpick tre')+'<p class="muted">'+(l==null?'Non ho ancora abbastanza dati per capirlo: sceglilo tu.':'Dai tuoi pesi sembri '+LIV[l].toLowerCase()+(f&&l?', ma non ti alleni da '+f+' giorni: per riprendere parto da '+LIV[l-1].toLowerCase()+'. Se te la senti, scegli tu '+LIV[l].toLowerCase()+'.':'. Se non è così, cambialo.'))+'</p>'+
     (x.gear==='c'?'':'<label>Serie nelle 6 settimane</label>'+segB('au:prog',[['u','Uguali'],['o','A onde'],['b','A blocchi']],x.prog||'u').replace('gpick','gpick tre')+'<p class="muted">'+{u:'Stesse serie e ripetizioni ogni settimana: sale solo il peso.',o:'Ogni settimana meno ripetizioni e più peso (per esempio 12, 10, 8), poi il giro si ripete con più peso. Solo negli esercizi grandi.',b:'Due settimane con tante serie, due di passaggio, due con poche serie pesanti. Solo negli esercizi grandi.'}[x.prog||'u']+'</p>')+
@@ -5620,8 +5671,8 @@ function autoEs(m){
 // recupero consigliato: più lungo per gli esercizi a più articolazioni e per le serie corte
 function suggestRest(x){
   const n=String(x.name||'').toLowerCase();
-  const small=/croci|curl|french|alzate|leg ext|push ?down|estensioni|kick|fly|pec deck/.test(n);
-  const big=!small&&/panca|squat|stacc|press|trazion|rematore|lento|military|affond|\bdip|pulley|\blat\b|pull ?down|pressa/.test(n);
+  const small=!/nordic/.test(n)&&/croci|curl|french|alzate|leg ext|push ?down|estensioni|kick|fly|pec deck/.test(n);
+  const big=!small&&/panca|squat|stacc|press|trazion|rematore|lento|military|affond|\bdip|pulley|\blat\b|pull ?down|pressa|piegament|ponte|thrust|nordic|step ?up/.test(n);
   if(/addom|crunch|plank|polpacc/.test(n))return 60;
   if(x.type==='c')return big?120:60;
   const l=(String(x.type==='v'?x.list:x.reps).match(/\d+/g)||[]).map(Number).filter(v=>v>0);
@@ -5656,6 +5707,7 @@ function subEx(o,name){
   const c=k?k.type==='c':!!exInfo(name).c,e={id:'sub_'+exNorm(name).replace(/[^A-Z0-9]+/gi,'_'),name:k?k.name:name,rest:o.rest,type:c?'c':o.type==='c'?'n':o.type,sets:setsOf(o),reps:c?0:o.type==='c'?10:o.reps,list:!c&&o.type==='v'?o.list.slice():null};
   if(!k&&/^Plank/.test(exInfo(name).n||''))e.tm=45;
   if(k)['side','bar','zav','mus','mu','warm','tm'].forEach(q=>{if(k[q]!=null)e[q]=k[q];});
+  if(c&&!e.tm&&o.fas)e.fas=fascia(name);
   return e;
 }
 // superserie: gli esercizi legati (e.ss = «con quello dopo»), come indici del giorno
@@ -5915,13 +5967,13 @@ function act(a,t){
   case 'npauto':{const x=ui.np;
     if(!x.goal){toast('Scegli l’obiettivo della scheda');break;}if(x.lv==null){toast('Scegli il livello');break;}
     if(!t.v)x.vis={};
-    x.au=autoPlan({goal:x.goal,fin:db.person.goal,n:+x.n,gear:x.gear,min:+x.min,lv:+x.lv,focus:x.focus||null,vis:x.vis,prog:x.prog});ui.modal={t:'newplan',s:'ante',dirty:true};render();break;}
+    x.au=autoPlan(auOpz(x));ui.modal={t:'newplan',s:'ante',dirty:true};render();break;}
   case 'npmin':ui.np.min=+t.v;act('npauto',{v:1});break;
   case 'npvar':{const x=ui.np,nm=()=>x.au.p.days.flatMap(d=>d.exercises.map(e=>e.name)),a=nm(),n0=x.au.p.name;a.forEach(n=>{const k=exInfo(n).n||n;x.vis[k]=(x.vis[k]||0)+1;});
     act('npauto',{v:1});x.au.p.name=n0;renderModal();toast(nm().join()===a.join()?'Con queste scelte non ci sono altri esercizi':'Ecco un’altra versione');break;}
   case 'npante':ui.modal={t:'newplan',s:'ante',dirty:true};renderModal();break;
   case 'npes':ui.modal={t:'newplan',s:'es',d:+t.d,i:+t.i,dirty:true};renderModal();break;
-  case 'npcam':{const m=ui.modal,l=ui.np.au.p.days[m.d].exercises,o=l[m.i];l[m.i]=Object.assign(subEx(o,t.n),{id:o.id},o.ss?{ss:true}:{});if(o.wk&&l[m.i].type==='n'&&isGrande(t.n))l[m.i].wk=o.wk;act('npante',{});toast('Cambiato ✓');break;}
+  case 'npcam':{const m=ui.modal,l=ui.np.au.p.days[m.d].exercises,o=l[m.i];l[m.i]=Object.assign(subEx(o,t.n),{id:o.id},o.ss?{ss:true}:{});const e=l[m.i];if(o.wk&&e.type==='n'&&isGrande(t.n))e.wk=o.wk;if(e.type==='c'&&!e.tm&&!e.fas)e.fas=fascia(t.n);act('npante',{});toast('Cambiato ✓');break;}
   case 'nptogli':{const m=ui.modal,l=ui.np.au.p.days[m.d].exercises;if(l.length<2){toast('È l’unico esercizio del giorno: cambialo');break;}
     if(m.i&&l[m.i-1].ss)delete l[m.i-1].ss;l.splice(m.i,1);act('npante',{});toast('Tolto ✓');break;}
   case 'npuse':{const p=ui.np.au.p;p.name=p.name.trim();if(!p.name){toast('Dai un nome alla scheda');break;}
@@ -5972,7 +6024,7 @@ function act(a,t){
   case 'xmnew':t={d:ui.xm.d,n:ui.xm.q.trim()}; // un nome che non c'è: si scrive come prima
   case 'exnew':{const e=sugEx(t.n||'',xmGoal());ui.xd={name:t.n||'',typed:true,type:'n',sets:String(e.sets),reps:String(e.reps||10),list:'',rest:'1:30',auto:true};ui.modal={t:'ex',dayId:t.d,exId:null,dirty:true};xAuto();render();break;}
   case 'exedit':{const e=findDay(plan(ui.pid),t.d).exercises.find(x=>x.id===t.e);
-    ui.xd={name:e.name,type:e.type,sets:String(e.sets),reps:String(e.reps||''),list:(e.list||[]).join('-'),rest:fmtRest(e.rest),bar:e.bar!=null?fmtW(e.bar):'',side:!!e.side,mus:Array.isArray(e.mus)?e.mus.slice():undefined,mu:e.mu?{m:e.mu.m.slice(),a:e.mu.a.slice()}:undefined,zav:!!e.zav,tm:e.tm?String(e.tm):undefined,tset:true,zset:!!e.zav,warm:e.warm,ss:!!e.ss,wk:e.wk?e.wk.map(q=>q.map(String)):undefined};ui.modal={t:'ex',dayId:t.d,exId:e.id};render();break;}
+    ui.xd={name:e.name,type:e.type,fas:e.fas,sets:String(e.sets),reps:String(e.reps||''),list:(e.list||[]).join('-'),rest:fmtRest(e.rest),bar:e.bar!=null?fmtW(e.bar):'',side:!!e.side,mus:Array.isArray(e.mus)?e.mus.slice():undefined,mu:e.mu?{m:e.mu.m.slice(),a:e.mu.a.slice()}:undefined,zav:!!e.zav,tm:e.tm?String(e.tm):undefined,tset:true,zset:!!e.zav,warm:e.warm,ss:!!e.ss,wk:e.wk?e.wk.map(q=>q.map(String)):undefined};ui.modal={t:'ex',dayId:t.d,exId:e.id};render();break;}
   case 'savex':{
     const x=ui.xd;if(x.auto)x.rest=fmtRest(suggestRest(x));
     const name=x.name.trim(),rest=parseRest(x.rest);
@@ -5989,7 +6041,9 @@ function act(a,t){
     if(!x.mu&&!x.mus&&exInfo(name).ask){toast('Scegli: lombari o glutei');break;}
     if(x.ss)e.ss=true;
     if(x.type==='c'&&x.tm!=null){const n=parseInt(x.tm,10);if(!(n>=5&&n<=600)){toast('Secondi non validi: da 5 a 600');break;}e.tm=n;}
-    else if(x.type==='c'&&x.zav)e.zav=true;
+    else if(x.type==='c'){
+      const f=String(x.fas||'').replace(/\s/g,'').replace('–','-');if(f&&!FASCIA.test(f)){toast('Ripetizioni non valide (es. 8-15)');break;}
+      if(f)e.fas=f;if(x.zav)e.zav=true;}
     if(x.mu)e.mu=x.mu;else if(x.mus)e.mus=x.mus.slice();
     const d=findDay(plan(ui.pid),ui.modal.dayId);
     if(ui.modal.exId){const old=d.exercises.findIndex(q=>q.id===ui.modal.exId);e.id=ui.modal.exId;d.exercises[old]=e;}else{e.id=uid();d.exercises.push(e);}
