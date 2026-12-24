@@ -484,7 +484,7 @@ u em{filter:brightness(.78) saturate(1.5)}
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1';
-const VER=126; // da aumentare insieme a CACHE in sw.js
+const VER=127; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -2492,10 +2492,23 @@ function calc(m){
   return o;
 }
 // l'ultimo peso scritto per un giorno vale come pesata di quel giorno
-function noteWeight(date,peso){
+// t: il test in cui è stato scritto. t.pw ricorda il giorno e il peso che c'era prima (0 = quel peso c'era già)
+function noteWeight(date,peso,t){
+  if(t)t.pw=0;
   if(!date||!peso)return;
-  const m=db.meas.find(q=>q.date===date);
+  const m=db.meas.find(q=>q.date===date),old=m&&m.v.peso||null;if(t&&old!==peso)t.pw={date,old};
   if(m)m.v.peso=peso;else db.meas.push({id:uid(),date,v:{peso}});
+}
+// la pesata nata da questo test, se c'è ancora e non è stata corretta a mano. Test vecchi, senza t.pw: solo se quel giorno c'è il peso e basta
+function testWeight(t){
+  const p=typeof t.peso==='string'?parseW(t.peso):t.peso,m=p&&t.pw!==0&&db.meas.find(q=>q.date===(t.pw?t.pw.date:t.date));
+  return m&&m.v.peso===p&&(t.pw||Object.keys(m.v).length===1)?m:null;
+}
+function dropWeight(t){
+  const m=testWeight(t);if(!m)return;
+  const q=db.tests.find(q=>q!==t&&q.date===m.date&&q.peso===m.v.peso);if(q){q.pw=q.pw||t.pw;return;} // serve a un altro test dello stesso giorno
+  if(t.pw&&t.pw.old)m.v.peso=t.pw.old;else delete m.v.peso;
+  if(!Object.keys(m.v).length)db.meas=db.meas.filter(q=>q!==m);
 }
 function weightAt(date){
   const l=measSorted().filter(m=>m.v.peso);if(!l.length)return null;
@@ -2531,25 +2544,25 @@ function renderMisure(){
   let h='<h1>Misure</h1><div class="stats">'+misTiles().map((k,i)=>{const x=tile(k);return '<button data-a="tilepick" data-i="'+i+'"><b>'+x.v+'</b>'+esc(x.d[1].toLowerCase())+(x.d[2]?' '+x.d[2]:'')+'</button>';}).join('')+'</div>'+
     '<p class="muted">Tocca un riquadro per scegliere cosa mostrare.</p><button class="big primary" data-a="mnew">+ Nuova misurazione</button>';
   if(!db.person.birth||!db.person.height)h+='<button class="hint" data-a="pedit">Per massa grassa e IMC servono data di nascita e altezza. Aggiungile ›</button>';
-  const edb=(on,a)=>'<button class="'+(on?'primary':'')+'" data-a="'+a+'">'+(on?'Annulla':'Modifica')+'</button>';
+  const edb=(k,altro)=>'<div class="row">'+(ui[k]?'<button data-a="medno">Annulla</button><button class="primary" data-a="medok">Salva</button>':'<button data-a="medtog" data-k="'+k+'">Modifica</button>'+altro)+'</div>';
   const ced=(m,k,on)=>on?' class="ed" data-a="mcell" data-id="'+m.id+'" data-k="'+k+'"':'';
   if(full.length){
-    const cols=ui.allM?full:full.slice(-1),calcs=cols.map(calc);
+    const cols=ui.allM||ui.mEd?full:full.slice(-1),calcs=cols.map(calc);
     const row=(lbl,vals,k)=>'<tr><th class="lbl">'+lbl+'</th>'+vals.map((v,i)=>'<td'+(k?ced(cols[i],k,ui.mEd):'')+'>'+(v===''||v==null?'':v)+'</td>').join('')+'</tr>';
     const sec=lbl=>'<tr class="sec"><th class="lbl">'+lbl+'</th><td colspan="'+cols.length+'"></td></tr>';
-    h+='<h2>'+(ui.allM?'Tutte le misurazioni':'Ultima misurazione')+'</h2><div class="gridw" id="mgrid"><table class="grid mt"><thead>'+dateHead(cols,ui.mEd)+'</thead><tbody>'+
+    h+='<h2>'+(ui.allM||ui.mEd?'Tutte le misurazioni':'Ultima misurazione')+'</h2><div class="gridw" id="mgrid"><table class="grid mt"><thead>'+dateHead(cols,ui.mEd)+'</thead><tbody>'+
       row('Peso kg',cols.map(m=>f2(m.v.peso)),'peso')+row('Massa grassa %<button class="info" data-a="info" data-k="bf" aria-label="Come si calcola: massa grassa"><i>i</i></button>',calcs.map(c=>f1(c.bf)))+row('Massa grassa kg',calcs.map(c=>f1(c.fat)))+row('Massa magra kg',calcs.map(c=>f1(c.lean)))+
       row('IMC',calcs.map(c=>f1(c.imc)))+row('Metabolismo basale<button class="info" data-a="info" data-k="bmr" aria-label="Come si calcola: metabolismo basale"><i>i</i></button>',calcs.map(c=>c.bmr?Math.round(c.bmr):''))+
       sec('Pliche mm')+PLICHE.map(p=>row(p[1],cols.map(m=>f2(m.v[p[0]])),p[0])).join('')+
       sec('Circonf. cm')+CIRC.map(p=>row(p[1],cols.map(m=>f2(m.v[p[0]])),p[0])).join('')+
       '</tbody></table></div>'+(ui.mEd?'<p class="muted">Tocca una casella tratteggiata per correggerla, oppure il giorno per cambiare la data o eliminare.</p>':'')+
-      '<div class="row">'+edb(ui.mEd,'medtog')+(full.length>1?'<button data-a="allm">'+(ui.allM?'Solo l’ultima':'Mostra tutte ('+full.length+')')+'</button>':'')+'</div>';
+      edb('mEd',full.length>1?'<button data-a="allm">'+(ui.allM?'Solo l’ultima':'Mostra tutte ('+full.length+')')+'</button>':'');
   }else h+='<p class="muted">Nessuna misurazione completa.</p>';
   if(weighs.length){
-    const cols=ui.allW?weighs:weighs.slice(-1);
-    h+='<h2>'+(ui.allW?'Tutte le pesate':'Ultima pesata')+'</h2><div class="gridw"><table class="grid mt"><thead>'+dateHead(cols,ui.wEd)+'</thead><tbody><tr><th class="lbl">Peso kg</th>'+cols.map(m=>'<td'+ced(m,'peso',ui.wEd)+'>'+f2(m.v.peso)+'</td>').join('')+'</tr></tbody></table></div>'+
+    const cols=ui.allW||ui.wEd?weighs:weighs.slice(-1);
+    h+='<h2>'+(ui.allW||ui.wEd?'Tutte le pesate':'Ultima pesata')+'</h2><div class="gridw"><table class="grid mt"><thead>'+dateHead(cols,ui.wEd)+'</thead><tbody><tr><th class="lbl">Peso kg</th>'+cols.map(m=>'<td'+ced(m,'peso',ui.wEd)+'>'+f2(m.v.peso)+'</td>').join('')+'</tr></tbody></table></div>'+
       (ui.wEd?'<p class="muted">Tocca il peso da correggere, oppure il giorno per cambiare la data o eliminare.</p>':'')+
-      '<div class="row">'+edb(ui.wEd,'wedtog')+(weighs.length>1?'<button data-a="allw">'+(ui.allW?'Solo l’ultima':'Mostra tutte ('+weighs.length+')')+'</button>':'')+'</div>';
+      edb('wEd',weighs.length>1?'<button data-a="allw">'+(ui.allW?'Solo l’ultima':'Mostra tutte ('+weighs.length+')')+'</button>':'');
   }
   return h;
 }
@@ -2563,7 +2576,7 @@ function renderMassimali(){
     h+='<div class="maxes">'+ex.map(e=>{const t=recOf(e);
       return '<div><span>Record '+esc(e.name)+'</span><b>'+(t?f2(t.v[e.id])+' <i>'+um(e.unit)+'</i>':'–')+'</b><small>'+(t?(t.z&&t.z[e.id]?fmtW(t.z[e.id].r)+' con +'+fmtW(t.z[e.id].kg)+' kg · ':'')+dmy(t.date):'mai provato')+'</small></div>';}).join('')+'</div>';
     const weights=list.map(t=>t.peso||weightAt(t.date));
-    h+='<button class="big" data-a="mxtab">'+(ui.mxTab?'Nascondi la tabella dei test':'Mostra la tabella dei test ('+list.length+')')+'</button>';
+    h+='<button class="big" data-a="mxtab">'+(ui.mxTab?'Nascondi la tabella dei test':'Mostra la tabella dei test ('+list.length+')')+'</button><button class="big" data-a="tlist">Elimina un test</button>';
     if(ui.mxTab)h+='<div class="gridw" id="mgrid"><table class="grid mt mx"><thead><tr><th class="lbl">Data</th>'+list.map(t=>'<th class="dt ed" data-a="tedit" data-id="'+t.id+'">'+dmy(t.date)+'</th>').join('')+'</tr></thead><tbody>'+
       '<tr><th class="lbl">Peso</th>'+weights.map(w=>'<td>'+(w?f2(w)+' kg':'')+'</td>').join('')+'</tr>'+
       ex.map(e=>{const top=recOf(e);return '<tr><th class="lbl"'+(e.custom?' data-a="tdelex" data-id="'+e.id+'"':'')+'>'+esc(e.name)+(e.custom?' ✕':'')+'</th>'+
@@ -3027,7 +3040,7 @@ function readNums(f){
 }
 function bodyAct(a,t){
   switch(a){
-  case 'mnew':ui.md={date:today(),f:{},i:0,d:{w:''},anim:true};ui.modal={t:'meas',id:null};render();break;
+  case 'mnew':ui.mEd=ui.wEd=false;ui.md={date:today(),f:{},i:0,d:{w:''},anim:true};ui.modal={t:'meas',id:null};render();break;
   case 'medit':{const m=db.meas.find(q=>q.id===t.id),f={};for(const k in m.v)f[k]=fmtW(m.v[k]);ui.md={date:m.date,f,i:MS.length,d:{w:''}};ui.modal={t:'meas',id:m.id};render();break;}
   case 'mcell':{ // una sola voce, dalla tabella
     const m=db.meas.find(q=>q.id===t.id),f={};for(const k in m.v)f[k]=fmtW(m.v[k]);
@@ -3047,7 +3060,9 @@ function bodyAct(a,t){
     }else if(cur){cur.date=x.date;cur.v=v;}
     else db.meas.push({id:uid(),date:x.date,v});
     const solo=!isFull(same||cur||{v})&&v.peso;
-    ui.mEd=ui.wEd=false;ui.modal=null;save();afterCheck();checkBadges(null,['corpo','mine']);render();toast(solo?'Peso salvato in «Solo peso» ✓':'Misurazione salvata ✓');break;}
+    ui.modal=null;save();afterCheck();checkBadges(null,['corpo','mine']);
+    const gl=ui.mEd||ui.wEd?[...document.querySelectorAll('.gridw')].map(g=>g.scrollLeft):[];render();document.querySelectorAll('.gridw').forEach((g,i)=>{if(gl[i]!=null)g.scrollLeft=gl[i];}); // correggendo, la tabella resta dov'era
+    toast(ui.mEd||ui.wEd?'Corretto ✓':solo?'Peso salvato in «Solo peso» ✓':'Misurazione salvata ✓');break;}
   case 'mdel':if(ask('Eliminare questa misurazione?')){db.meas=db.meas.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
   case 'allw':ui.allW=!ui.allW;renderApp();break;
   case 'allm':ui.allM=!ui.allM;renderApp();break;
@@ -3077,9 +3092,11 @@ function bodyAct(a,t){
     const zs={};db.testEx.forEach(e=>{const k='z_'+e.id,kg=v[k];delete v[k];if(kg&&v[e.id]){zs[e.id]={kg,r:v[e.id]};v[e.id]=eqRep(v[e.id],kg,peso||weightAt(x.date));}});
     if(!Object.keys(v).length){toast('Scrivi almeno un massimale');break;}
     const cur=db.tests.find(q=>q.id===ui.modal.id);
-    const nt=cur||{id:uid()};Object.assign(nt,{date:x.date,peso,v,z:zs});if(!cur)db.tests.push(nt);noteWeight(x.date,peso);
+    const nt=cur||{id:uid()};if(cur)dropWeight(cur);Object.assign(nt,{date:x.date,peso,v,z:zs});if(!cur)db.tests.push(nt);noteWeight(x.date,peso,nt);
     ui.modal=null;newProps();save();afterCheck();checkBadges(cur?[]:testRecords(nt),['forza','mine']);render();toast('Test salvato ✓');break;}
-  case 'tdel':if(ask('Eliminare questo test?')){db.tests=db.tests.filter(q=>q.id!==ui.modal.id);ui.modal=null;save();render();}break;
+  case 'tlist':ui.modal={t:'tlist'};render();break;
+  case 'tdel':{const q=db.tests.find(q=>q.id===(t.id||ui.modal.id));if(!q||!ask('Eliminare il test del '+dmy(q.date)+'?'+(testWeight(q)?' Si cancella anche il peso scritto nel test.':'')))break;
+    dropWeight(q);db.tests=db.tests.filter(o=>o!==q);ui.modal=t.id&&db.tests.length?{t:'tlist'}:null;save();render();toast('Test eliminato ✓');break;}
   case 'taddex':ui.te={name:'',unit:'kg'};ui.modal={t:'testex'};render();break;
   case 'tsaveex':{
     const name=ui.te.name.trim();if(!name){toast('Scrivi il nome');break;}
@@ -3719,7 +3736,7 @@ function goalModal(m){
     const D=' data-d="'+m.d+'" data-e="'+m.e+'"';
     return '<h2>'+esc(l[i].name)+'</h2><button class="big" data-a="exedit"'+D+'>Modifica</button><button class="big" data-a="exdup"'+D+'>Duplica</button><div class="row"><button data-a="exmove" data-dir="-1"'+D+(i?'':' disabled')+'>↑ Sposta su</button><button data-a="exmove" data-dir="1"'+D+(l[i+1]?'':' disabled')+'>↓ Sposta giù</button></div><button class="big danger" data-a="exdel"'+D+'>Elimina</button><button class="big bk" data-a="closemodal">Annulla</button>';
   }
-  if(m.t==='emenu')return '<h2>Modifica</h2>'+((plan(ui.pid)||activePlan()).days.length?'<button class="big" data-a="edata">Correggi i pesi registrati</button>':'')+'<button class="big" data-a="toggleedit">Cambia gli esercizi</button><button class="big" data-a="dupplan">Duplica scheda</button><button class="big danger" data-a="delplan">Elimina scheda</button><button class="big" data-a="closemodal">Annulla</button>';
+  if(m.t==='emenu')return '<h2>Modifica</h2>'+((plan(ui.pid)||activePlan()).days.length?'<button class="big" data-a="edata">Correggi i pesi registrati</button>':'')+'<button class="big" data-a="toggleedit">Cambia gli esercizi</button><button class="big" data-a="pshare" data-p="'+(plan(ui.pid)||activePlan()).id+'">Condividi scheda</button><button class="big" data-a="dupplan">Duplica scheda</button><button class="big danger" data-a="delplan">Elimina scheda</button><button class="big" data-a="closemodal">Annulla</button>';
   if(m.t==='gmenu'){
     const v=pview(),o=(t,h)=>'<label>'+t+'</label>'+h;
     return '<h2>Opzioni dei progressi</h2>'+(gTab()?'<button class="big" data-a="gedit">Ordina e nascondi i grafici</button>':'')+
@@ -5029,7 +5046,7 @@ function trAct(a,t){
   switch(a){
   case 'trmore':ui.trmore=!ui.trmore;renderModal();break;
   case 'trgo':trGo(+t.i);break;
-  case 'trpesook':{const w=parseW(x.d.w);if(w==null||!w){toast('Scrivi quanto pesi');break;}x.peso=fmtW(w);noteWeight(x.date,w);save();trGo(0);break;}
+  case 'trpesook':{const w=parseW(x.d.w);if(w==null||!w){toast('Scrivi quanto pesi');break;}dropWeight(x);x.peso=fmtW(w);noteWeight(x.date,w,x);save();trGo(0);break;}
   case 'trnosafe':x.su.noSafety=!x.su.noSafety;save();renderModal();break;
   case 'trnoset':db.noHeights=true;x.ph=x.back||trPhase(e);x.back=null;save();renderModal();toast('Non lo chiedo più: si riattiva all’inizio del test');break;
   case 'trsetedit':x.edit=true;save();renderModal();break;
@@ -5061,11 +5078,11 @@ function trAct(a,t){
   case 'trsave':{
     if(!Object.keys(x.v).length){toast('Nessun massimale confermato');break;}
     if(!x.date){toast('Scegli la data');break;}
-    const nt={id:uid(),date:x.date,peso:parseW(x.peso),v:x.v,z:x.z||{},tries:x.tries};db.tests.push(nt);noteWeight(x.date,nt.peso);
+    const nt={id:uid(),date:x.date,peso:parseW(x.peso),v:x.v,z:x.z||{},tries:x.tries};dropWeight(x);db.tests.push(nt);noteWeight(x.date,nt.peso,nt);
     db.testRun=null;newProps();save();unwake();ui.modal={t:'trdone',id:nt.id,rec:testRecords(nt)};render();window.scrollTo(0,0);break;}
   case 'trclose':ui.modal=null;ui.flow=false;save();render();break;
-  case 'trkill':if(ask('Annullare il test? I tentativi vanno persi.')){db.testRun=null;ui.modal=null;ui.flow=false;save();render();}break;
-  case 'trman':ui.tdr={date:x.date,f:x.d.w?{peso:x.d.w}:{}};db.testRun=null;ui.modal={t:'test',id:null};save();render();break;
+  case 'trkill':if(ask('Annullare il test? I tentativi vanno persi'+(testWeight(x)?', e si cancella anche il peso che hai scritto.':'.'))){dropWeight(x);db.testRun=null;ui.modal=null;ui.flow=false;save();render();}break;
+  case 'trman':ui.tdr={date:x.date,f:x.d.w?{peso:x.d.w}:{}};dropWeight(x);db.testRun=null;ui.modal={t:'test',id:null};save();render();break;
   }
 }
 
@@ -5135,12 +5152,12 @@ function renderPlanList(){
       '<div class="row"><button data-a="pmove" data-p="'+p.id+'" data-dir="-1"'+(i?'':' disabled')+'>↑ Su</button><button data-a="pmove" data-p="'+p.id+'" data-dir="1"'+(i<db.plans.length-1?'':' disabled')+'>↓ Giù</button></div>'+
       '<div class="row">'+(on?'':'<button class="primary" data-a="setactive" data-p="'+p.id+'">Usa questa</button>')+'<button class="danger" data-a="delplan" data-p="'+p.id+'">Elimina</button></div></div>';
   });
-  if(!ed)h+=(db.plans.length?gTip('sch','Scorri una scheda a sinistra per eliminarla, a destra per usarla o duplicarla.'):'')+'<button class="big" data-a="newplan">+ Nuova scheda</button>';
+  if(!ed)h+=(db.plans.length?gTip('sch','Scorri una scheda a sinistra per eliminarla, a destra per usarla o duplicarla.'):'')+'<button class="big" data-a="newplan">+ Nuova scheda</button>'+(db.plans.length?'<button class="big" data-a="plsh">Condividi una scheda</button>':'');
   else{const k=db.plans.filter(p=>ui.psel&&ui.psel[p.id]).length;h+='<button class="big primary" data-a="pshare"'+(k?'':' disabled')+'>Condividi'+(k?' ('+k+')':' · scegli una scheda')+'</button><p class="muted">Per ricevere una scheda da file: Profilo, «Backup e aggiornamento app», «Riprendi una copia».</p>';}
   return h;
 }
 // condivisione: file da importare nell'app, immagine o testo
-const shared=()=>db.plans.filter(p=>ui.psel&&ui.psel[p.id]);
+const shared=()=>ui.modal&&ui.modal.p?[plan(ui.modal.p)]:db.plans.filter(p=>ui.psel&&ui.psel[p.id]);
 const planText=l=>l.map(p=>p.name+'\n'+p.days.map((d,i)=>'\nGiorno '+(i+1)+' – '+d.title+'\n'+d.exercises.map(e=>'• '+e.name+' '+summary(e)+' · '+fmtRest(e.rest)).join('\n')+(d.cardio?'\n• Cardio: '+d.cardio.name+', '+cSum(d.cardio):'')).join('\n')).join('\n\n');
 async function shareFile(blob,name){
   try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}
@@ -5159,7 +5176,7 @@ function planImage(l){
 function importPlans(f){
   const num=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));
   if(!Array.isArray(f.plans)||!f.plans.length)throw new Error('bad');
-  const l=f.plans.map(p=>({id:uid(),name:String(p.name||'Scheda').slice(0,80),created:new Date().toISOString(),days:p.days.map((d,i)=>({id:uid(),title:String(d.title||'Giorno '+(i+1)).slice(0,80),exercises:d.exercises.map(e=>{
+  const l=f.plans.map(p=>({id:uid(),name:String(p.name||'Scheda').slice(0,80),...(GOALS.some(g=>g[0]===p.goal)?{goal:p.goal}:{}),created:new Date().toISOString(),days:p.days.map((d,i)=>({id:uid(),title:String(d.title||'Giorno '+(i+1)).slice(0,80),exercises:d.exercises.map(e=>{
     const x={id:uid(),name:String(e.name||'Esercizio').slice(0,80),type:['n','v','c'].includes(e.type)?e.type:'n',rest:num(e.rest,0,3600),sets:num(e.sets,1,20),reps:num(e.reps,0,999),list:null};
     if(x.type==='v'){x.list=(Array.isArray(e.list)?e.list:[]).slice(0,20).map(n=>num(n,1,999));if(!x.list.length)x.list=[10];x.sets=x.list.length;}
     if(e.bar!=null&&+e.bar>=0)x.bar=+e.bar;if(e.side)x.side=true;if(e.warm!=null)x.warm=!!e.warm;if(e.ss)x.ss=true;
@@ -5170,7 +5187,7 @@ function importPlans(f){
     return x;})}))}));
   l.forEach((p,i)=>p.days.forEach((d,j)=>{const c=cImport(f.plans[i].days[j].cardio);if(c)d.cardio=c;}));
   if(!ask('Aggiungere '+(l.length===1?'la scheda «'+l[0].name+'»':l.length+' schede')+'? Le tue restano.'))return;
-  db.plans.push(...l);if(!activePlan())db.activePlanId=l[0].id;ui.set=false;ui.tab='plan';ui.sview='list';save();render();toast('Schede aggiunte ✓');
+  db.plans.push(...l);if(!activePlan())db.activePlanId=l[0].id;ui.modal=null;ui.set=false;ui.tab='plan';ui.sview='list';save();render();toast('Schede aggiunte ✓');
 }
 function renderPerson(){
   const p=db.person,r=(a,b)=>'<div class="calt"><span>'+a+'</span><b>'+b+'</b></div>',age=p.birth?ageAt(today()):null;
@@ -5381,19 +5398,23 @@ function renderModal(){
     if(!db.testRun){ui.modal=null;el.innerHTML='';return;}
     b=trunModal();
   }else if(m.t==='trdone'){b=trDone(m);
+  }else if(m.t==='tlist'){
+    b='<h2>Elimina un test</h2><div class="sugl xml">'+testsSorted().reverse().map(t=>'<button data-a="tdel" data-id="'+t.id+'" aria-label="Elimina il test del '+dmy(t.date)+'"><span>'+dmy(t.date)+'<small>'+db.testEx.filter(e=>t.v[e.id]!=null).map(e=>esc(e.name)+' '+f2(t.v[e.id])+' '+um(e.unit)).join(' · ')+'</small></span><i class="xck" style="color:var(--rd)">✕</i></button>').join('')+'</div><button class="big bk" data-a="closemodal">Chiudi</button>';
   }else if(m.t==='test'){b=testModal(m);
   }else if(m.t==='person'){
     b='<h2>Dati personali</h2><label>Sesso</label><div class="row">'+[['m','Maschio'],['f','Femmina']].map(a=>'<button class="'+(ui.pd.sex===a[0]?'primary':'')+'" data-a="pdsex" data-s="'+a[0]+'">'+a[1]+'</button>').join('')+'</div><label>Data di nascita</label>'+dateB('p:birth',ui.pd.birth)+numField('p:height','Altezza (m)',ui.pd.height)+numField('p:wgoal','Peso da raggiungere (kg, facoltativo)',ui.pd.wgoal)+'<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="psave">Salva</button></div>';
   }else if(m.t==='testex'){
     b='<h2>Nuovo esercizio</h2><label>Nome</label><input data-in="te:name" value="'+esc(ui.te.name)+'"><label>Si misura in</label>'+segB('teunit',[['kg','kg'],['rip','ripetizioni']],ui.te.unit)+'<div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="tsaveex">Salva</button></div>';
+  }else if(m.t==='plsh'){
+    b='<h2>Quale scheda condividi?</h2><div class="sugl xml">'+db.plans.map(p=>'<button data-a="pshare" data-p="'+p.id+'"><span>'+esc(p.name)+'<small>'+(p.goal?goalName(p.goal)+' · ':'')+p.days.length+' giorni'+(p.id===db.activePlanId?' · in uso':'')+'</small></span><i class="xck">›</i></button>').join('')+'</div><button class="big bk" data-a="closemodal">Chiudi</button>';
   }else if(m.t==='pshare'){
-    b='<h2>Condividi le schede</h2><button class="big primary" data-a="shfile">File da importare nell’app</button><button class="big" data-a="shimg">Immagine</button><button class="big" data-a="shtext">Testo</button><button class="big" data-a="closemodal">Annulla</button>';
+    b='<h2>'+(m.p?'Condividi «'+esc(plan(m.p).name)+'»':'Condividi le schede')+'</h2><button class="big primary" data-a="shfile">File da importare nell’app</button><p class="muted">Chi la riceve salva il file, apre Metalreps, Schede, «Nuova scheda» e tocca «Importa un file». I tuoi pesi e i tuoi allenamenti non vengono inviati.</p><button class="big" data-a="shimg">Immagine</button><button class="big" data-a="shtext">Testo</button><button class="big" data-a="closemodal">Annulla</button>';
   }else if(m.t==='newplan'){
     if(m.s==='man')b='<h2>Scrivi la tua scheda</h2>'+(ui.np.tips&&ui.np.tips.length?'<div class="hint"><b>Consigli dal resoconto</b><br>'+ui.np.tips.map(x=>'• '+esc(x)).join('<br>')+'</div>':'')+'<label>Obiettivo della scheda</label>'+goalBtns(ui.np.goal,'npgoal')+focusHTML('np',ui.np.focus)+'<label>Nome (obbligatorio)</label><input data-in="np:name" value="'+esc(ui.np.name)+'" placeholder="Dai un nome alla scheda"><button class="big" data-a="nptip">'+(ui.np.tip?'Un altro nome':'Suggeriscimi un nome')+'</button><label>Quanti giorni di allenamento?</label><input data-in="np:days" inputmode="numeric" value="'+esc(ui.np.days)+'"><p class="muted">Durata: 6 settimane. Poi aggiungi titoli ed esercizi. La scheda attuale resta salvata.</p><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="savenp">Crea</button></div>';
     else if(m.s==='auto')b=autoForm();
     else if(m.s==='ante')b=autoAnte();
     else if(m.s==='es')b=autoEs(m);
-    else b='<h2>Nuova scheda</h2>'+(ui.np.tips&&ui.np.tips.length?'<div class="hint"><b>Consigli dal resoconto</b><br>'+ui.np.tips.map(x=>'• '+esc(x)).join('<br>')+'</div>':'')+'<button class="big primary" data-a="npstep" data-s="auto">Creala per me</button><p class="muted">L’app la prepara dai tuoi obiettivi, dai giorni che hai e da come stai andando.</p><button class="big" data-a="pronte">Parti da una scheda pronta</button><button class="big" data-a="npstep" data-s="man">Scrivila tu</button><button class="big bk" data-a="closemodal">Annulla</button>';
+    else b='<h2>Nuova scheda</h2>'+(ui.np.tips&&ui.np.tips.length?'<div class="hint"><b>Consigli dal resoconto</b><br>'+ui.np.tips.map(x=>'• '+esc(x)).join('<br>')+'</div>':'')+'<button class="big primary" data-a="npstep" data-s="auto">Creala per me</button><p class="muted">L’app la prepara dai tuoi obiettivi, dai giorni che hai e da come stai andando.</p><button class="big" data-a="pronte">Parti da una scheda pronta</button><button class="big" data-a="npstep" data-s="man">Scrivila tu</button><button class="big" data-a="import">Importa un file</button><input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden><button class="big bk" data-a="closemodal">Annulla</button>';
   }
   el.innerHTML='<div class="ov'+(m.t==='trun'?' tr':m.t==='trdone'?' tr scr':'')+'" data-a="ovclose"><div class="sh" role="dialog" aria-modal="true">'+b+'</div></div>';
 }
@@ -5505,8 +5526,8 @@ function curEx(){const s=curSession(),p=plan(s.planId),d=sessDay(s);return {s,p,
 
 function act(a,t){
   switch(a){
-  case 'mnew':case 'medit':case 'mcell':case 'mgo':case 'mcat':case 'mskipcat':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'pedit':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
-  case 'tab':ui.reorder=false;ui.set=false;ui.gdet=null;ui.gcat=null;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='list';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
+  case 'mnew':case 'medit':case 'mcell':case 'mgo':case 'mcat':case 'mskipcat':case 'mclose':case 'msave':case 'mdel':case 'allw':case 'allm':case 'showw':case 'person':case 'pedit':case 'psave':case 'tnew':case 'tedit':case 'tsave':case 'tlist':case 'tdel':case 'taddex':case 'tsaveex':case 'tdelex':case 'hl':case 'cmode':bodyAct(a,t);break;
+  case 'tab':ui.mEd=ui.wEd=false;ui.reorder=false;ui.set=false;ui.gdet=null;ui.gcat=null;ui.hday=null;ui.after=null;ui.allM=false;ui.showW=false;ui.calStill=false;ui.mfrom=t.from||null;ui.tab=t.t;if(t.t==='graf')ui.gtab='mx';ui.anim=t.t==='graf';if(t.t==='plan')ui.sview='list';ui.dview=null;ui.dedit=false;render();window.scrollTo(0,0);break;
   case 'start':startSession();break;
   case 'pause':{const s=curSession();s.paused=Date.now();s.restEnd=null;save();unwake();render();window.scrollTo(0,0);toast('In pausa: lo ritrovi qui quando vuoi');break;}
   case 'resume':resumeSession(pausedSession());break;
@@ -5590,8 +5611,11 @@ function act(a,t){
   case 'calback':ui.cm=null;ui.cd=null;renderApp();break;
   case 'msumed':ui.md.ed=!ui.md.ed;renderModal();break;
   case 'mskipv':{const x=ui.md,k=MS[x.i][0],m=ui.modal.id&&db.meas.find(q=>q.id===ui.modal.id);if(m&&m.v[k]!=null)x.f[k]=fmtW(m.v[k]);else delete x.f[k];mdGo(x.i+1);break;}
-  case 'medtog':ui.mEd=!ui.mEd;renderApp();break;
-  case 'wedtog':ui.wEd=!ui.wEd;renderApp();break;
+  // le correzioni si vedono subito; «Annulla» rimette le misure com'erano quando si è premuto «Modifica»
+  case 'medtog':ui.mEd=ui.wEd=false;ui[t.k]=true;ui.mBk=JSON.stringify(db.meas);renderApp();break;
+  case 'medok':ui.mEd=ui.wEd=false;ui.mBk=null;render();toast('Misure salvate ✓');break;
+  case 'medno':if(ui.mBk&&ui.mBk!==JSON.stringify(db.meas)){if(!ask('Annullare le correzioni fatte alle misure?'))break;db.meas=JSON.parse(ui.mBk);save();}
+    ui.mEd=ui.wEd=false;ui.mBk=null;render();break;
   case 'finetest':{const r=ui.modal&&ui.modal.rec;ui.modal=null;afterCheck();checkBadges(r||null,['forza','mine']);render();break;}
   case 'aspetto':ui.modal={t:'aspetto'};renderModal();break;
   case 'askgoal':ui.modal={t:'goal'};renderModal();break;
@@ -5798,8 +5822,9 @@ function act(a,t){
   case 'xwno':delete ui.xd.wk;renderModal();break;
   case 'userest':ui.xd.auto=true;updRest();break;
   case 'export':if(ask(PRIV,{title:'Prima di salvare',ok:'Salva una copia'}))exportData();break;
-  case 'pshare':ui.modal={t:'pshare'};render();break;
-  case 'shfile':shareFile(new Blob([JSON.stringify({type:'palestra-schede',plans:shared()})],{type:'application/json'}),'schede-palestra.json');ui.modal=null;render();break;
+  case 'plsh':ui.modal=db.plans.length===1?{t:'pshare',p:db.plans[0].id}:{t:'plsh'};render();break;
+  case 'pshare':ui.modal={t:'pshare',p:t.p};render();break;
+  case 'shfile':shareFile(new Blob([JSON.stringify({type:'palestra-schede',plans:shared().map(p=>({name:p.name,goal:p.goal,days:p.days}))},(k,v)=>k==='st'?undefined:v)],{type:'application/json'}),'schede-metalreps.json');ui.modal=null;render();break;
   case 'shimg':planImage(shared());ui.modal=null;render();break;
   case 'shtext':{const tx=planText(shared());if(navigator.share)navigator.share({text:tx}).catch(e=>{if(!e||e.name!=='AbortError')copyText(tx);});else copyText(tx);ui.modal=null;render();break;}
   case 'update':updateApp();break;
