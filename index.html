@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#111113">
 <meta name="color-scheme" content="dark light">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icone/rosso-s.png">
 <title>Outlevel</title>
 <style>
 :root{--lb1:var(--lbd1,#fff);--lb2:var(--lbd2,#b9b9c1);--acs:#ff3b30;--ons:#fff;--ac2s:#ffaaa3;--acc:#c4201a;--accp:#c4201a;--onc:#fff;--acl:#c4201a;--bg:#1b1b1b;--card:#2b2b2b;--card2:#3b3b3b;--tx:#f2f2f2;--mu:#a9a9a9;--acps:#d43129;--ac:var(--acs);--acp:var(--acps);--on:var(--ons);--ac2:var(--ac2s);--act:var(--acs);--m0:#4c4c50;--m1:color-mix(in srgb,var(--ac) 36%,var(--m0));--m2:color-mix(in srgb,var(--ac) 62%,var(--m0));--m3:var(--ac);--acd:color-mix(in srgb,var(--ac) 24%,transparent);--wa:#fbbf24;--ok:#4ade80;--rd:#ff7a70;--bd:#4d4d4d;--bar:#d9d9d9;--hf:Futura,'Futura PT','Century Gothic','Trebuchet MS',sans-serif;--sa:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
@@ -660,7 +660,7 @@ body:not(.stampa)::before{height:var(--st);background:#111113;z-index:40;-webkit
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=141; // da aumentare insieme a CACHE in sw.js
+const VER=142; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -844,8 +844,15 @@ const TEMA=[...document.styleSheets].flatMap(x=>[...x.cssRules]).filter(x=>x.med
 function temaSet(){
   const t=db.tema;TEMA.forEach(r=>r.media.mediaText=t==='c'?'all':t==='s'?'not all':'(prefers-color-scheme:light)');
   document.documentElement.style.colorScheme=t==='c'?'light':t==='s'?'dark':'';
-  coloreSet();
+  coloreSet();iconaSet();
 }
+// l'icona per la Home, in colore e tema: l'iPhone la prende quando si aggiunge l'app e poi non la cambia più. ?icona=blu-c nel link ne chiede una precisa
+const DI=matchMedia('(prefers-color-scheme:light)');
+function iconaSet(){
+  const v=/[?&]icona=(\w+)-([sc])\b/.exec(location.search),c=v?v[1]:db.colore,t=v?v[2]:db.tema||(DI.matches?'c':'s');
+  $('link[rel=apple-touch-icon]').href='icone/'+(COLORI.some(k=>k[0]===c)?c:'rosso')+'-'+(t==='c'?'c':'s')+'.png';
+}
+DI.addEventListener('change',iconaSet);
 temaSet();
 const UIK=['tab','gtab','mfrom','set','sview','pid','dview','dpesi','dset','pday','editing','dedit','draft','dk','mdraft','md','tdr','xd','xm','np','sd','pd','te','gf','gt','redit','flow'],UIM=['meas','test','ex','exm','newplan','sess','person','testex','trun','comment','nota','cell','gadd','gth'];
 function keepUI(){
