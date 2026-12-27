@@ -1,6 +1,6 @@
 {
-  "name": "Mythod",
-  "short_name": "Mythod",
+  "name": "Outlevel",
+  "short_name": "Outlevel",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
