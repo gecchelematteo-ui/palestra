@@ -746,7 +746,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=145; // da aumentare insieme a CACHE in sw.js
+const VER=146; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -5435,18 +5435,46 @@ function endOf(p,k=1){
 // quanti cicli sono finiti
 const doneCyc=p=>{let k=0;while(endOf(p,k+1))k++;return k;};
 const cycTxt=k=>'Settimane '+(6*k-5)+'-'+6*k;
-// un test fatto a metà scheda conta: finché manca quello di fine scheda il confronto si fa con lui (tf dice se quello finale c'è)
-// misure e test di una scheda finita. Valgono fino a 2 settimane dopo l'ultimo allenamento delle 6 settimane;
-// lo stesso test chiude una scheda e fa da partenza per quella dopo (fino a 3 settimane dopo il suo inizio). Così ogni resoconto ha un inizio e una fine suoi.
-const LATE=21,DOPO=14,giornoM=(d,q)=>{const n=+d.slice(8);return (q==='al'?/^(8|11)$/.test(n)?'all’':'al ':/^(8|11)$/.test(n)?'l’':'il ')+n+' '+MESI[+d.slice(5,7)-1];},addDays=(d,n)=>isoDay(new Date(stamp(d)+n*864e5).toISOString());
+// misure e test di una scheda finita (regole di Matteo, 28/12/2026).
+// Fine: quelli fatti dall'ultima settimana fino a 2 settimane dopo; se ci sono valgono i primi dopo la fine, altrimenti gli ultimi dell'ultima settimana.
+// Partenza: gli stessi che hanno chiuso la scheda prima; se si rifanno prima di iniziare valgono gli ultimi, se mancano i primi entro 3 settimane dall'inizio, poi gli ultimi della scheda vecchia.
+// In mezzo: sono le tappe. Se manca la fine il confronto arriva all'ultima tappa e si aggiorna da solo quando la fine c'è (tf e b dicono se c'è).
+const LATE=21,DOPO=14,giornoM=(d,q)=>{const n=+d.slice(8);return (q==='al'?/^(8|11)$/.test(n)?'all’':'al ':/^(8|11)$/.test(n)?'l’':'il ')+(n===1?'1°':n)+' '+MESI[+d.slice(5,7)-1];},addDays=(d,n)=>isoDay(new Date(stamp(d)+n*864e5).toISOString());
+// da quando i dati contano come fine del ciclo k: l'inizio della sesta settimana
+const finDa=(p,k)=>{const e=endOf(p,k),s=finishedOf(p.id).find(s=>s.week===6*k);return [s?isoDay(s.start):e,addDays(e,-6)].sort()[0];};
+// più test uniti: per ogni esercizio vale l'ultimo della lista (d = la sua data); la data è quella del test che ha dato più esercizi, al è la più recente
+function uniT(l){
+  if(!l.length)return null;
+  const v={},z={},d={},da={};l.forEach(t=>Object.keys(t.v).forEach(k=>{if(t.v[k]==null)return;v[k]=t.v[k];da[k]=t;d[k]=t.date;if(t.z&&t.z[k]!=null)z[k]=t.z[k];else delete z[k];}));
+  const n=t=>Object.keys(da).filter(k=>da[k]===t).length,u=l.reduce((a,t)=>n(t)>=n(a)?t:a);
+  return {id:u.id,date:u.date,peso:u.peso,v,z,d,al:Object.values(d).sort().pop()||u.date};
+}
+// al massimo 3 tappe: le più complete e meglio distanziate
+function treT(l,x,y){
+  if(l.length<4)return l;
+  const n=q=>Object.keys(q.v).length,mx=Math.max(...l.map(n)),o=[];
+  [.5,.25,.75].forEach(f=>{const t=stamp(x)+f*(stamp(y)-stamp(x)),r=l.filter(q=>!o.includes(q)),p=r.filter(q=>n(q)>=mx/2);o.push((p.length?p:r).sort((a,b)=>Math.abs(stamp(a.date)-t)-Math.abs(stamp(b.date)-t))[0]);});
+  return o.sort((a,b)=>a.date<b.date?-1:1);
+}
 function planRep(p,k=doneCyc(p)){
   const end=k>0&&endOf(p,k);if(!end)return null;
   const mine=finishedOf(p.id),first=mine.find(s=>s.week>6*k-6)||mine[0];
-  const start=isoDay(first.start),next=db.plans.map(q=>q!==p?finishedOf(q.id)[0]:mine.find(s=>s.week>6*k)).filter(Boolean).map(s=>isoDay(s.start)).filter(d=>d>end).sort()[0],lim=end>='2026-12-28'?addDays(end,DOPO):next?addDays(next,LATE):null; // le schede finite prima del 28/12/2026 tengono la regola con cui è nato il loro resoconto
+  const start=isoDay(first.start),next=db.plans.map(q=>q!==p?finishedOf(q.id)[0]:mine.find(s=>s.week>6*k)).filter(Boolean).map(s=>isoDay(s.start)).filter(d=>d>end).sort()[0],nu=end>='2026-12-28',lim=nu?addDays(end,DOPO):next?addDays(next,LATE):null; // le schede finite prima del 28/12/2026 tengono la regola con cui è nato il loro resoconto
+  const ms=measSorted(),ts=testsSorted(),R={p,k,start,end,lim,lost:!!lim&&today()>lim,si:(p.riSi||0)>=k};
+  if(nu){
+    const pr=db.plans.flatMap(q=>Array.from({length:q===p?k-1:doneCyc(q)},(_,i)=>[endOf(q,i+1),q,i+1])).filter(x=>x[0]<=start).sort((a,b)=>a[0]<b[0]?1:-1)[0];
+    const P=pr?finDa(pr[1],pr[2]):addDays(start,-14),fin=[finDa(p,k),addDays(start,1)].sort()[1],tra=(l,x,y)=>l.filter(m=>m.date>=x&&m.date<y),dop=addDays(lim,1),ini=addDays(start,1),pre=l=>tra(l,P,ini),post=l=>tra(l,ini,[addDays(start,LATE+1),fin].sort()[0]),old=l=>l.filter(m=>m.date<P).pop();
+    const mb=f=>{const l=ms.filter(f);return pre(l).pop()||post(l)[0];},of=ms.filter(isFull),oc=ms.filter(isComplete),a=mb(isComplete)||mb(isFull)||old(oc)||old(of)||null;
+    const b=tra(oc,end,dop)[0]||tra(oc,fin,end).pop()||null,mz=l=>l.filter(m=>m.date>start&&(!a||m.date>a.date)&&m.date<dop),bm=b?null:mz(oc).pop()||mz(of).pop()||null;
+    const t0=post(ts).reverse().concat(pre(ts)),ta=uniT(t0.length?t0:[old(ts)].filter(Boolean)),tf=uniT(tra(ts,fin,end).concat(tra(ts,end,dop).reverse())),tz=ts.filter(t=>t.date>start&&(!ta||t.date>ta.date)&&t.date<fin),tb=tf||uniT(tz);
+    if(ta&&tb&&!tf)Object.keys(ta.d).forEach(x=>{if(ta.d[x]===tb.d[x])delete ta.v[x];}); // un esercizio provato una volta sola non si confronta con sé stesso
+    const tg=[...new Set(tz.map(t=>t.date))].filter(d=>tf||d!==tb.al).map(d=>uniT(tz.filter(t=>t.date===d))),mg=mz(of).filter(m=>m!==bm&&m.date<fin),x=b||bm;
+    return Object.assign(R,{nu,a,b,bm,ta,tf,tb,tt:tb?treT(tg,ta?ta.date:start,tb.date):[],mt:x?treT(mg,a?a.date:start,x.date):[]});
+  }
   const near=l=>l.filter(m=>m.date<=addDays(start,LATE)&&m.date<end).sort((a,b)=>Math.abs(stamp(a.date)-stamp(start))-Math.abs(stamp(b.date)-stamp(start)))[0]||null;
-  const after=l=>l.find(m=>m.date>=end&&(!lim||m.date<=lim))||null,ms=measSorted(),ts=testsSorted();
+  const after=l=>l.find(m=>m.date>=end&&(!lim||m.date<=lim))||null;
   const ta=near(ts),tf=after(ts),mid=ts.filter(t=>t!==ta&&t.date>=start&&t.date<end&&(!ta||t.date>ta.date)).pop()||null;
-  return {p,k,start,end,a:near(ms.filter(isFull)),b:after(ms.filter(isComplete)),ta,tf,tb:tf||mid,lim,lost:!!lim&&today()>lim,si:(p.riSi||0)>=k};
+  return Object.assign(R,{a:near(ms.filter(isFull)),b:after(ms.filter(isComplete)),ta,tf,tb:tf||mid});
 }
 const planReps=()=>db.plans.flatMap(p=>Array.from({length:doneCyc(p)},(_,i)=>planRep(p,i+1))).sort((a,b)=>a.end<b.end?1:-1);
 const repMiss=q=>[!q.b&&'le misure',!q.tf&&'i test massimali'].filter(Boolean).join(' e ');
@@ -5679,7 +5707,8 @@ function riCtx(pl,k){
   if(q){
     // scheda continuata: si confronta con le 6 settimane prima
     const all=finishedOf(pl.id),ss=all.filter(s=>s.week>6*q.k-6&&isoDay(s.start)<=q.end),prev=q.k>1?all.filter(s=>s.week>6*q.k-12&&s.week<=6*q.k-6):null;
-    return {p:pl,k:q.k,prev,a:q.b?q.a:null,b:q.b||{date:q.end,v:{}},real:q.b,ta:q.tb?q.ta:null,tb:q.tb,from:q.start,to:q.end,end:[q.end,q.b&&q.b.date,q.tb&&q.tb.date].filter(Boolean).sort().pop(),ss,goal:pl.goal||'',focus:pl.focus||null,miss:noMis(q)?'':repMiss(q),lost:q.lost};
+    const B=q.b||q.bm,wk=d=>'settimana '+(((all.filter(s=>isoDay(s.start)<=d).pop()||ss[0]).week-1)%6+1)+' di 6';
+    return {p:pl,k:q.k,prev,a:B?q.a:null,b:B||{date:q.end,v:{}},real:B,ta:q.tb?q.ta:null,tb:q.tb,bm:q.bm,tm:q.tb&&!q.tf,tt:q.tt,mt:q.mt,wk,from:q.start,to:q.end,end:[q.end,B&&B.date,q.tb&&(q.tb.al||q.tb.date)].filter(Boolean).sort().pop(),ss,goal:pl.goal||'',focus:pl.focus||null,miss:noMis(q)?'':repMiss(q),lost:q.lost};
   }
   const {a,b}=riMeas(),from=a?a.date:'',end=today(),tests=testsSorted().filter(t=>t.date<=end),tb=tests[tests.length-1]||null;
   const ss=from?db.sessions.filter(s=>{const d=isoDay(s.start);return s.finished&&d>from&&d<=end;}):[];
@@ -5835,9 +5864,9 @@ function riLin(S,W,H,da,a){
 }
 /* i test di un esercizio, col valore sopra ogni punto */
 function riMini(l){
-  if(l.length<2)return '';l=l.slice(-5);
-  const v=l.map(q=>q[1]),lo=Math.min(...v),hi=Math.max(...v),P=l.map((q,i)=>[10+i*206/(l.length-1),32-(q[1]-lo)/(hi-lo||1)*17]),an=i=>i?i===l.length-1?'end':'middle':'start',ax=(p,i)=>p[0]+(i?i===l.length-1?6:0:-6);
-  return '<svg viewBox="0 0 224 50"><path d="'+cvP(P)+'" fill="none" stroke="#ff4a3d" stroke-width="1.8"/>'+P.map((p,i)=>{const u=i===l.length-1;return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(u?3.8:2.2)+'" fill="'+(u?'#0d0d10':'#ff4a3d')+'" stroke="#ff4a3d" stroke-width="'+(u?2.2:0)+'"/><text x="'+ax(p,i)+'" y="'+(p[1]-7)+'" font-size="10" fill="'+(u?'#fff':'#a5a5ae')+'" text-anchor="'+an(i)+'">'+f2(l[i][1])+'</text><text x="'+ax(p,i)+'" y="49" font-size="9" fill="#74747e" text-anchor="'+an(i)+'">'+MESI[+l[i][0].slice(5,7)-1].slice(0,3).toUpperCase()+' '+l[i][0].slice(2,4)+'</text>';}).join('')+'</svg>';
+  if(l.length<2)return '';l=l.slice(-8);
+  const v=l.map(q=>q[1]),lo=Math.min(...v),hi=Math.max(...v),P=l.map((q,i)=>[10+i*206/(l.length-1),32-(q[1]-lo)/(hi-lo||1)*17]),ms=i=>MESI[+l[i][0].slice(5,7)-1].slice(0,3).toUpperCase()+' '+l[i][0].slice(2,4),K=l.length>5?2:1,an=i=>i?i===l.length-1?'end':'middle':'start',ax=(p,i)=>p[0]+(i?i===l.length-1?6:0:-6);
+  return '<svg viewBox="0 0 224 50"><path d="'+cvP(P)+'" fill="none" stroke="#ff4a3d" stroke-width="1.8"/>'+P.map((p,i)=>{const u=i===l.length-1;return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(u?3.8:2.2)+'" fill="'+(u?'#0d0d10':'#ff4a3d')+'" stroke="#ff4a3d" stroke-width="'+(u?2.2:0)+'"/><text x="'+ax(p,i)+'" y="'+(p[1]-7)+'" font-size="10" fill="'+(u?'#fff':'#a5a5ae')+'" text-anchor="'+an(i)+'">'+f2(l[i][1])+'</text><text x="'+ax(p,i)+'" y="49" font-size="9" fill="#74747e" text-anchor="'+an(i)+'">'+((l.length-1-i)%K||l[i+K]&&ms(i)===ms(i+K)?'':ms(i))+'</text>';}).join('')+'</svg>';
 }
 /* impagina da solo. S = sezioni, ognuna un elenco di blocchi (testo, oppure [testo, intestazione da ripetere a pagina nuova]): se una sezione non ci sta tutta e la pagina è già piena oltre metà, si va alla prossima */
 function riPag(cover,S,h,ft){
@@ -5882,9 +5911,10 @@ function riHTML(){
   const h2=(t,s)=>'<h2>'+t+'</h2>'+(s?'<p class="su">'+s+'</p>':'<div style="height:9px"></div>'),h3=t=>'<h3>'+t+'</h3>',li=([q,t])=>'<div class="li'+(q>0?' ok':q<0?' ko':'')+'">'+esc(t)+'</div>',mean=l=>l&&l.length?[h3('Cosa significa')+l.map(li).join('')]:[];
   const kk=(l,g)=>'<div class="kk" style="grid-template-columns:'+(g||'repeat('+l.length+',1fr)')+'">'+l.map(q=>'<div><small>'+q[0]+'</small><b>'+q[1]+'</b>'+(q[2]?'<em'+(q[3]?' style="color:'+q[3]+';font-weight:600"':'')+'>'+q[2]+'</em>':'')+'</div>').join('')+'</div>';
   const td=(t,c)=>'<td'+(c?' class="'+c+'"':'')+'>'+t+'</td>',col=(d,g)=>!d||!g?GR_:d*g>0?G:R;
-  // copertina
+  // copertina; ult = fino a quando arrivano i dati se mancano quelli di fine scheda
+  const ult=[C.bm&&C.bm.date,C.tm&&C.wk&&(tb.al||tb.date)].filter(Boolean).sort().pop(),manc=(d,t)=>' <span style="color:'+Y+'">'+C.wk(d)[0].toUpperCase()+C.wk(d).slice(1)+': mancano '+t+' di fine scheda.</span>';
   const GR=C.goal?goalRes(C):null,fig=MUSCLES.filter(m=>mp[m[0]]).map(m=>m[0]+':'+riRo(mp[m[0]])+':'+(sign(mp[m[0]].v)||'0')+'%').join(';'),vt=E.votes.filter(q=>q.v!=null),nm=n=>esc(n.replace('Il tuo punto: ','')),used=[...new Set(MUSCLES.map(m=>riRo(mp[m[0]])))].sort();
-  const cover='<h1>'+esc(name)+'</h1><p class="su" style="margin-top:6px;font-size:15px">'+(FR?'Dal '+long(from)+' '+from.slice(0,4)+' al '+long(to)+' '+to.slice(0,4)+', '+weeks+(weeks===1?' settimana':' settimane')+'.':'Obiettivo: '+esc(goalName(C.goal)).toLowerCase()+'. '+(C.k>1?cycTxt(C.k)+', a confronto con le 6 prima.':'Scheda di 6 settimane.'))+(C.miss?(C.lost?' Senza ':' Provvisorio: mancano ')+C.miss+'.':'')+'</p>'+
+  const cover='<h1>'+esc(name)+'</h1><p class="su" style="margin-top:6px;font-size:15px">'+(FR?'Dal '+long(from)+' '+from.slice(0,4)+' al '+long(to)+' '+to.slice(0,4)+', '+weeks+(weeks===1?' settimana':' settimane')+'.':'Obiettivo: '+esc(goalName(C.goal)).toLowerCase()+'. '+(C.k>1?cycTxt(C.k)+', a confronto con le 6 prima.':'Scheda di 6 settimane.'))+(C.miss?(C.lost?' Senza ':' Provvisorio: mancano ')+C.miss+(ult?' di fine scheda. Il voto si basa sugli ultimi fatti, fino '+giornoM(ult,'al')+' ('+C.wk(ult)+').':'.'):'')+'</p>'+
     (from&&fig?'<div data-fig="'+fig+'"></div><div class="leg" style="margin-top:4px">'+used.map(i=>'<span><i style="background:'+RI_ROS[i]+'"></i>'+RI_LEG[i]+'</span>').join('')+'</div>'+((MSRC[C.goal]||[])[0]==='mis'&&MUSCLES.some(m=>mp[m[0]]&&mp[m[0]].giu)?'<p class="su" style="font-size:12px;text-align:center;margin:3px 0 0">Dove la misura è scesa con il grasso ma la forza è salita, conta la forza.</p>':''):'')+
     (GR||E.fin?'<div class="es">'+(E.fin?'<b>'+E.fin+'<i>/10</i></b>':'')+'<div><small style="margin-bottom:2px">'+(FR?'Giudizio sul periodo':GR[0]==null?'Dati non ancora completi':['Obiettivo non raggiunto','Obiettivo raggiunto in parte','Obiettivo raggiunto'][GR[0]])+'</small><p>'+esc(FR?E.frase+riPD(E.votes):GR[1])+'</p></div></div>':'')+
     (vt.length>1?'<div style="margin-top:-1px">'+kk(vt.slice(0,5).map(q=>[nm(q.n).replace(/ mantenut[oa]/,''),q.v+'<i>/10</i>']))+'</div>':'');
@@ -5900,7 +5930,7 @@ function riHTML(){
   if(K.length&&(a||C.real||ta||tb)){
     const g1=riLin([[ORO,se(m=>calc(m).bf)]],234,88,from,to),g2=riLin([['#c9c9d1',se(m=>m.v.peso)],['#ff4a3d',se(m=>calc(m).lean)]],234,88,from,to),d1=FR&&b.comp?b.comp.date:b.date||to,d0=FR&&a&&a.comp?a.comp.date:a&&a.date;
     const area=from?'<span><i class="ar"></i>'+(FR?'Fra le due date':C.k>1?'Queste 6 settimane':'Durata della scheda')+': '+(from.slice(0,4)===to.slice(0,4)?br(from)+' – '+br(to):br(from)+' '+from.slice(0,4)+' – '+br(to)+' '+to.slice(0,4))+'</span>':'';
-    S_.corpo=[h2('Corpo',d0&&d0<d1&&cn?'Misurazioni del '+long(d0)+(d0.slice(0,4)!==d1.slice(0,4)?' '+d0.slice(0,4):'')+' e del '+long(d1)+' '+d1.slice(0,4)+'.':'Misurazione del '+long(d1)+' '+d1.slice(0,4)+'.')+riPt(cb.bf==null?'':(ca.bf!=null?'<span><i class="z0"></i>Prima</span><span><i class="z1"></i>Dopo</span>':'')+'<span><i class="zz"></i>Zona consigliata: '+(sexNow()==='f'?'14-30':'6-20')+'%</span>'),...riComp(K,C),
+    S_.corpo=[h2('Corpo',d0&&d0<d1&&cn?'Misurazioni del '+long(d0)+(d0.slice(0,4)!==d1.slice(0,4)?' '+d0.slice(0,4):'')+' e del '+long(d1)+' '+d1.slice(0,4)+'.':'Misurazione del '+long(d1)+' '+d1.slice(0,4)+'.')+(C.bm?'<p class="su">'+manc(C.bm.date,'le misure')+'</p>':'')+riPt(cb.bf==null?'':(ca.bf!=null?'<span><i class="z0"></i>Prima</span><span><i class="z1"></i>Dopo</span>':'')+'<span><i class="zz"></i>Zona consigliata: '+(sexNow()==='f'?'14-30':'6-20')+'%</span>'),...riComp(K,C),
       (g1&&g2?'<div class="due"><div>'+h3('Grasso corporeo, %')+g1+'</div><div>'+h3('Peso e massa magra, kg')+g2+'</div></div><div class="leg"><span><i style="background:#c9c9d1"></i>Peso</span><span><i style="background:#ff4a3d"></i>Massa magra</span>'+area+'</div>':g1||g2?h3(g1?'Grasso corporeo, %':'Peso, kg')+riLin([[g1?ORO:'#c9c9d1',se(g1?m=>calc(m).bf:m=>m.v.peso)]],488,120,from,to)+'<div class="leg">'+area+'</div>':''),...mean(E.tx.comp)].filter(Boolean);
   }
   // circonferenze: per la vita è bene scendere
@@ -5912,13 +5942,24 @@ function riHTML(){
   }
   const FT=fotoRi(from,to);if(FT.length)S_.foto=[h2('Prima e dopo')].concat(FT.map(([p,t,x,y])=>h3(t)+'<div class="fcmp">'+fotoFig(x,p)+fotoFig(y,p)+'</div>'));
   // forza: massimali con la loro storia, livelli, esercizi della scheda
-  const L=tb?db.testEx.filter(e=>tb.v[e.id]!=null):[],bw=t=>t&&(t.peso||weightAt(t.date)),TS=testsSorted().filter(t=>t.date<=tb?.date);
+  const L=tb?db.testEx.filter(e=>tb.v[e.id]!=null):[],bw=t=>t&&(t.peso||weightAt(t.date)),TS=testsSorted();
   if(L.length){
     const cel=L.map(e=>{const v=+tb.v[e.id],o=ta&&ta.v[e.id]!=null?+ta.v[e.id]:null,d=o==null?null:Math.round((v-o)*10)/10,q=t=>e.unit==='kg'&&bw(t)?Math.round(t.v[e.id]/bw(t)*100):null,r=q(tb);
-      return '<div><small>'+esc(e.name)+'</small><div style="display:flex;align-items:baseline;gap:9px"><b style="font:700 25px/1.16 var(--rf)">'+f2(v)+' <i>'+um(e.unit)+'</i></b>'+(d==null?'':'<span style="font-weight:600;font-size:13px;color:'+col(d,1)+'">'+(sign(d)||'uguale')+'</span>')+(r?'<span class="mu" style="margin-left:auto;font-size:11.5px">'+r+'% del tuo peso</span>':'')+'</div>'+riMini(TS.filter(t=>t.v[e.id]!=null).map(t=>[t.date,+t.v[e.id]]))+'</div>';}),two=[];
+      return '<div><small>'+esc(e.name)+'</small><div style="display:flex;align-items:baseline;gap:9px"><b style="font:700 25px/1.16 var(--rf)">'+f2(v)+' <i>'+um(e.unit)+'</i></b>'+(d==null?'':'<span style="font-weight:600;font-size:13px;color:'+col(d,1)+'">'+(sign(d)||'uguale')+'</span>')+(r?'<span class="mu" style="margin-left:auto;font-size:11.5px">'+r+'% del tuo peso</span>':'')+'</div>'+riMini(TS.filter(t=>t.v[e.id]!=null&&t.date<=(tb.d?tb.d[e.id]:tb.date)).map(t=>[t.date,+t.v[e.id]]))+'</div>';}),two=[];
     for(let i=0;i<cel.length;i+=2)two.push('<div class="due" style="border-top:1px solid #33333b;padding:8px 0 5px">'+cel[i]+(cel[i+1]||'')+'</div>');
     const lv=L.map(e=>{const k=tKey(e),w=bw(tb);if(!k||!w)return '';const n=stdNext(k,+tb.v[e.id],w),i=Math.floor(n.score);return '<div class="vo" style="grid-template-columns:120px 1fr 212px"><span>'+esc(e.name)+'</span><div class="sg">'+[1,2,3,4,5,6].map(j=>'<i><u style="width:'+clamp((n.score-j+1)*100,0,100)+'%"></u></i>').join('')+'</div><div><b style="font-size:14px">'+STD_LV[i]+'</b><small>'+(n.next||'livello più alto')+'</small></div></div>';}).filter(Boolean);
-    S_.forza=[h2(C.goal==='grasso'&&!FR?'Forza: è rimasta?':'Forza e massimali',(C.p&&stamp(tb.date)<stamp(to)?'Test di metà scheda del ':'Test del ')+long(tb.date)+' '+tb.date.slice(0,4)+(ta?', rispetto al '+long(ta.date)+' '+ta.date.slice(0,4):'')+'.'),...two,...(lv.length?[h3('Livello di forza')+lv.join('')]:[]),...mean(E.tx.forza)];
+    S_.forza=[h2(C.goal==='grasso'&&!FR?'Forza: è rimasta?':'Forza e massimali',(C.tm?'Ultimi test: ':'Test del ')+long(tb.date)+' '+tb.date.slice(0,4)+(ta?', rispetto al '+long(ta.date)+' '+ta.date.slice(0,4):'')+'.'+(C.tm?'<br>'+manc(tb.al||tb.date,'i test'):'')),...two,...(lv.length?[h3('Livello di forza')+lv.join('')]:[]),...mean(E.tx.forza)];
+  }
+  // le tappe: test e misure fatti fra l'inizio e la fine della scheda
+  const tapT=(tit,A,T,B,mz,R)=>{
+    const l=(A?[A]:[]).concat(T,B),n=l.length,w=Math.floor(54/n),q=R.map(([nm_,f,u,g])=>{const x=l.map(f);if(!T.some((_,i)=>x[i+(A?1:0)]!=null))return '';const d=A&&x[0]!=null&&x[n-1]!=null?Math.round((x[n-1]-x[0])*100)/100:null;
+      return '<tr>'+td(nm_,'wr')+x.map((v,i)=>td(v==null?'–':i===n-1?'<b>'+f2(v)+'</b>':f2(v),'n'+(i===n-1?'':' mu'))).join('')+'<td class="n" style="font-weight:600;color:'+(g?col(d,g):'#c9c9d1')+'">'+(d==null?'':(d?(d>0?'+':'−')+f2(Math.abs(d)):'0')+' '+u)+'</td></tr>';}).filter(Boolean);
+    return T.length&&q.length?riTab([100-18-w*n+'%',...l.map(()=>w+'%'),'18%'],[tit,...l.map((m,i)=>'>'+(A&&!i?'Inizio<br>':i===n-1?(mz?'Ultimi<br>':'Fine<br>'):'')+br(m.date)),mz?'>Finora':'>In tutto'],q):[];};
+  if(C.tt){
+    const oT=tb?tapT('Massimali',ta,C.tt,tb,C.tm,L.map(e=>[esc(e.name),t=>t.v[e.id]!=null?+t.v[e.id]:null,um(e.unit),1])):[],oM=C.real?tapT('Corpo',a,C.mt,b,C.bm,[['Peso',m=>m.v.peso,'kg'],['Massa magra',m=>calc(m).lean,'kg',10],['Grasso corporeo',m=>calc(m).bf,'%',10],...CIRC.map(c=>[c[1],m=>m.v[c[0]],'cm'])].map(([n,f,u,k=100])=>[n,m=>{const v=f(m);return v==null?null:Math.round(v*k)/k;},u])):[];
+    // in quale tratto ogni massimale è salito di più
+    const TR={};if(oT.length)L.forEach(e=>{const s=[ta,...C.tt,tb].filter(t=>t&&t.v[e.id]!=null);if(s.length<3||+tb.v[e.id]<=+s[0].v[e.id])return;const g=s.slice(1).map((t,i)=>t.v[e.id]-s[i].v[e.id]),M_=Math.max(...g);if(g.filter(x=>x===M_).length>1)return;const i=g.indexOf(M_),k='d'+(s[i]===ta?'all’inizio':giornoM(s[i].date,'al'))+' '+(s[i+1]===tb?C.tm?giornoM(tb.date,'al'):'alla fine':giornoM(s[i+1].date,'al'));(TR[k]=TR[k]||[]).push(e.name.toLowerCase());});
+    if(oT.length||oM.length)S_.tappe=[h2('Le tappe','Test e misure fatti durante la scheda.'),...oT,...mean(Object.keys(TR).map(k=>[1,elenco(TR[k])[0].toUpperCase()+elenco(TR[k]).slice(1)+': il tratto migliore è stato '+k+'.'])),...(oT.length&&oM.length?['<div style="height:12px"></div>']:[]),...oM];
   }
   const X=exProg(C).sort((x,y)=>x.odd-y.odd||y.p-x.p),mxp=Math.max(1,...X.filter(e=>!e.odd).map(e=>Math.abs(e.p)));
   if(X.length)S_.eser=[h2('Esercizi',FR?'La serie migliore dell’ultimo allenamento fino a ogni data.':C.k>1?'La serie migliore di queste 6 settimane e delle 6 prima.':'La serie migliore, la prima e l’ultima volta.'),...riTab(['38%','20%','21%','21%'],['Esercizio','Prima','Dopo','Forza stimata'],X.map(e=>'<tr>'+td(esc(e.name)+(C.p&&X.some(q=>q!==e&&q.name===e.name)?' <span class="mu">giorno '+(C.p.days.findIndex(d=>d.id===e.g)+1)+'</span>':''),'wr')+td(e.ta,'mu')+td('<b>'+e.tb+'</b>')+(e.odd?td('altro attrezzo?','mu'):td('<u style="width:'+(Math.abs(e.p)/mxp*48).toFixed(1)+'px;background:'+(e.p>=0?G:R)+'"></u><b style="color:'+(Math.round(e.p)?e.p>0?G:R:GR_)+'">'+(Math.round(e.p)?(e.p>0?'+':'−')+Math.abs(Math.round(e.p)):'0')+'%</b>','bv'))+'</tr>')),...(X.some(e=>e.odd)?['<p class="su" style="font-size:12.5px;margin:6px 0 0">«Altro attrezzo?»: il carico è cambiato troppo per essere forza, quindi non conta.</p>']:[])];
@@ -5965,7 +6006,7 @@ function riHTML(){
   if(FR){if(voti.length)S_.fine=[h2('Giudizio sul periodo','Non dipende dagli obiettivi delle schede che hai usato.'),...voti];}
   else S_.fine=[h2('Cosa fare adesso'),...E.next.map((t,i)=>'<div class="st"><i>'+(i+1)+'</i><p>'+esc(t)+'</p></div>'),...(E.votes.length?[h3('I tuoi voti')+voti[0],...voti.slice(1)]:[])];
   // l'ordine segue l'obiettivo
-  const ord={forza:['punto','forza','eser','corpo','circ','alle'],solo:['alle','eser','forza','corpo','circ']}[C.goal]||['punto','corpo','circ','forza','eser','alle'];
+  const ord={forza:['punto','forza','eser','corpo','circ','tappe','alle'],solo:['alle','eser','forza','corpo','circ','tappe']}[C.goal]||['punto','corpo','circ','forza','eser','tappe','alle'];
   ui.riRes={title:name,sub:(C.k>1||C.p&&doneCyc(C.p)>1?cycTxt(C.k)+' · ':'')+(from?dmy(from)+' – ':'')+dmy(to),goal:goalName(C.goal),fin:E.fin||null,key:C.p?C.p.id+':'+C.k:from+':'+to};
   return riPag(cover,ord.concat('scheda','sser','cardio','foto','ob','fine').filter(k=>S_[k]).map(k=>S_[k]),'<header><img src="logo.png"><span>'+(FR?'Confronto fra due date':'Resoconto della scheda')+'</span><span>'+(from?br(from)+(from.slice(0,4)!==to.slice(0,4)?' '+from.slice(0,4):'')+' – ':'')+br(to)+' '+to.slice(0,4)+'</span></header>',esc(name));
 }
@@ -6090,7 +6131,7 @@ function riAuto(){
     const key=q.p.id+':'+q.k;if((db.riNo||[]).includes(key))return;
     const old=db.reports.findIndex(x=>x.key===key&&x.html),o=db.reports[old],mis=riMis(q);
     if(!o&&mis&&!q.si&&!q.lost)return;
-    let h=5381;for(const c of JSON.stringify([3,mis,q.a,q.b,q.ta,q.tb,finishedOf(q.p.id).filter(s=>s.week>6*q.k-6&&s.week<=6*q.k).map(s=>s.data)].concat(fotoRi(q.start,q.end))))h=(h*33^c.charCodeAt(0))>>>0;
+    let h=5381;for(const c of JSON.stringify([3,mis,q.a,q.b,q.ta,q.tb].concat(q.nu?[q.bm,q.tt,q.mt]:[],[finishedOf(q.p.id).filter(s=>s.week>6*q.k-6&&s.week<=6*q.k).map(s=>s.data)],fotoRi(q.start,q.end))))h=(h*33^c.charCodeAt(0))>>>0;
     if(o&&o.of===h)return;
     const ri=ui.ri,res=ui.riRes;let html;ui.ri={plan:q.p.id,c:q.k};
     try{html=riHTML();}catch(e){ui.ri=ri;ui.riRes=res;return;}
