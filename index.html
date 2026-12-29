@@ -755,7 +755,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=149; // da aumentare insieme a CACHE in sw.js
+const VER=150; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -853,7 +853,7 @@ const focusTx=f=>!f?'':f.m.map(k=>MUSCLES.find(m=>m[0]===k)[1]).join(' e ');
 // fino alla v130 si poteva scegliere un esercizio: al suo posto va il muscolo che allena di più
 const focFix=()=>db.plans.forEach(p=>{if(p.focus&&!p.focus.m){const m=exMain({name:p.focus.e}).slice(0,1);p.focus=m.length?{m}:null;}p.days.forEach(d=>d.exercises.forEach(e=>{if(e.zav&&!zavOk(e))delete e.zav;}));});
 // il muscolo da migliorare: si tocca sulla figura o nell'elenco
-const muscPick=(w,f)=>'<div class="mpick">'+bodySVG({},null,k=>f&&f.m.includes(MUS_G[k])?'var(--ac)':MUS_T[0],1).replace(/data-a="xmus" data-m="(\w+)"/g,(_,k)=>'data-a="fmus" data-w="'+w+'" data-m="'+MUS_G[k]+'"')+'</div><div class="fchips">'+MUSCLES.map(m=>'<button class="'+(f&&f.m.includes(m[0])?'primary':'')+'" data-a="fmus" data-w="'+w+'" data-m="'+m[0]+'" aria-pressed="'+!!(f&&f.m.includes(m[0]))+'">'+m[1]+'</button>').join('')+'</div>';
+const muscPick=(w,f)=>'<div class="mpick">'+bodySVG({},null,k=>f&&f.m.includes(MUS_F[k])?'var(--ac)':MUS_T[0],1).replace(/data-a="xmus" data-m="(\w+)"/g,(_,k)=>'data-a="fmus" data-w="'+w+'" data-m="'+MUS_G[k]+'"')+'</div><div class="fchips">'+MUSCLES.map(m=>'<button class="'+(f&&f.m.includes(m[0])?'primary':'')+'" data-a="fmus" data-w="'+w+'" data-m="'+m[0]+'" aria-pressed="'+!!(f&&f.m.includes(m[0]))+'">'+m[1]+'</button>').join('')+'</div>';
 const focusHTML=(w,f)=>'<label>Punto da migliorare (facoltativo)</label>'+muscPick(w,f);
 const gF=k=>k==='street'?'forza':k,goalName=k=>{const g=GOALS.find(g=>g[0]===k);return g?g[1]:'';};
 // intervalli leggeri da 20 minuti. Hanno preso il posto di «a incrementazione» (tipo p, tolto nella v131), che resta solo negli allenamenti già fatti
@@ -2267,9 +2267,11 @@ function renderHome(){
    (f.length&&(never||old)?'<button class="hint" data-a="settings">'+(never?'Non hai mai salvato una copia dei tuoi dati':'Non salvi una copia dei tuoi dati da più di due settimane')+'. Salvala ora ›</button>':'')+libB();
 }
 /* ---- Muscoli nel dettaglio: [sigla, nome, gruppo dei resoconti e delle tabelle] ---- */
-const MUSD=[["pa","Petto alto","petto"],["pb","Petto medio e basso","petto"],["da","Deltoide anteriore","spalle"],["dl","Deltoide laterale","spalle"],["dp","Deltoide posteriore","spalle"],["ss","Sottospinato","spalle"],["ta","Trapezio alto","dorso"],["tm","Trapezio medio e basso","dorso"],["gd","Gran dorsale","dorso"],["gr","Grande rotondo","dorso"],["lo","Lombari","dorso"],["bi","Bicipiti","bicipiti"],["tl","Tricipiti (capo lungo)","tricipiti"],["tt","Tricipiti (capi laterale e mediale)","tricipiti"],["af","Avambracci (flessori)","avambracci"],["ae","Avambracci (estensori)","avambracci"],["aa","Addome alto","addome"],["ab","Addome basso","addome"],["ob","Obliqui","addome"],["rf","Retto femorale","quadricipiti"],["va","Vasti (quadricipiti)","quadricipiti"],["ad","Adduttori","quadricipiti"],["gl","Grande gluteo","glutei"],["gm","Medio gluteo","glutei"],["fe","Femorali","femorali"],["ge","Gemelli (polpacci)","polpacci"],["so","Soleo (polpacci)","polpacci"],["ti","Tibiale anteriore","polpacci"]],MUS_G=Object.fromEntries(MUSD.map(m=>[m[0],m[2]])),MUS_N=Object.fromEntries(MUSD.map(m=>[m[0],m[1]]));
+const MUSD=[["pa","Petto alto","petto"],["pb","Petto medio e basso","petto"],["dn","Dentato anteriore","petto"],["da","Deltoide anteriore","spalle"],["dl","Deltoide laterale","spalle"],["dp","Deltoide posteriore","spalle"],["ss","Sottospinato","spalle"],["pr","Piccolo rotondo","spalle"],["ta","Trapezio alto","dorso"],["tm","Trapezio medio e basso","dorso"],["gd","Gran dorsale","dorso"],["gr","Grande rotondo","dorso"],["lo","Lombari","dorso"],["bi","Bicipiti","bicipiti"],["br","Brachiale","bicipiti"],["tl","Tricipiti (capo lungo)","tricipiti"],["tt","Tricipiti (capi laterale e mediale)","tricipiti"],["bd","Brachioradiale","avambracci"],["af","Avambracci (flessori)","avambracci"],["ae","Avambracci (estensori)","avambracci"],["aa","Addome alto","addome"],["ab","Addome basso","addome"],["ob","Obliqui","addome"],["fl","Flessori dell’anca","addome"],["rf","Retto femorale","quadricipiti"],["va","Vasti (quadricipiti)","quadricipiti"],["ad","Adduttori","quadricipiti"],["gl","Grande gluteo","glutei"],["gm","Medio gluteo","glutei"],["tf","Tensore della fascia lata","glutei"],["fe","Femorali","femorali"],["ge","Gemelli (polpacci)","polpacci"],["so","Soleo (polpacci)","polpacci"],["ti","Tibiale anteriore","polpacci"]],MUS_G=Object.fromEntries(MUSD.map(m=>[m[0],m[2]])),MUS_N=Object.fromEntries(MUSD.map(m=>[m[0],m[1]]));
+// MUS_F: il gruppo che colora il pezzo nelle figure per gruppi (tibiale e tensore non si accendono con polpacci e glutei). MUS_P: pezzi piccoli, solo per la figura: non contano nelle serie dei gruppi né nelle sostituzioni
+const MUS_F={...MUS_G,ti:'',tf:''},MUS_P=/^(dn|br|bd|fl|pr|tf)$/,musDi=f=>MUSD.filter(m=>f(m[2])&&!/^(ti|dn|fl|tf)$/.test(m[0])).map(m=>m[0]); // musDi: i muscoli dei gruppi scelti interi
 const MUS_T=['var(--m0)','var(--m1)','var(--m2)','var(--m3)']; // fermo, poco, medio, molto
-// elenco degli esercizi: nome | c = a corpo libero, C = lo stesso ma al posto di uno coi pesi è l'ultima scelta | muscoli principali | muscoli che aiutano
+// elenco degli esercizi: nome | c = a corpo libero, C = lo stesso ma al posto di uno coi pesi è l'ultima scelta | muscoli principali | muscoli che aiutano | aiutano poco: si colorano ma non contano nelle serie
 const EXL=Object.fromEntries(`
 Panca piana bilanciere||pb|pa da tt
 Panca piana manubri||pb|pa da tt
@@ -2286,86 +2288,86 @@ Pectoral machine||pb|pa da
 Croci ai cavi||pb|pa da
 Croci ai cavi dal basso||pa|pb da
 Croci ai cavi dall’alto||pb|da
-Piegamenti|c|pb|pa da tt aa
-Piegamenti mani rialzate|C|pb|pa da tt aa
-Piegamenti ad arco|C|pb|pa da tt aa
-Piegamenti con piedi rialzati|c|pa|pb da tt aa
+Piegamenti|c|pb|pa da tt aa dn
+Piegamenti mani rialzate|C|pb|pa da tt aa dn
+Piegamenti ad arco|C|pb|pa da tt aa dn
+Piegamenti con piedi rialzati|c|pa|pb da tt aa dn
 Dips busto in avanti|c|pb|da tt tl
 Pullover con manubrio||pb gd|tl gr
-Pike push-up|C|da dl|tt pa ta
-Pike push-up piedi rialzati|C|da dl|tt pa ta
-Piegamenti in verticale al muro|C|da dl|tt ta pa
-Verticale al muro|C|da dl|ta tt aa
-Military press||dl|da pa tt ta
-Lento avanti manubri||dl|da tt ta
-Lento avanti multipower||dl|da tt ta
-Shoulder press machine||dl|da tt
-Arnold press||da dl|tt ta
+Pike push-up|C|da dl|tt pa ta dn
+Pike push-up piedi rialzati|C|da dl|tt pa ta dn
+Piegamenti in verticale al muro|C|da dl|tt ta pa dn
+Verticale al muro|C|da dl|ta tt aa dn
+Military press||dl da|pa tt ta dn
+Lento avanti manubri||dl da|tt ta dn|pa
+Lento avanti multipower||dl da|tt ta dn|pa
+Shoulder press machine||dl da|tt ta dn|pa
+Arnold press||da dl|tt ta dn|pa
 Alzate laterali manubri||dl|da ta
 Alzate laterali al cavo||dl|da ta
-Alzate laterali alla macchina||dl|ta
+Alzate laterali alla macchina||dl|da ta
 Alzate frontali||da|dl pa
 Alzate frontali al cavo||da|dl pa
-Alzate posteriori manubri||dp|tm gr ss
-Croci inverse alla macchina||dp|tm gr ss
-Croci inverse ai cavi||dp|tm gr ss
-Alzata posteriore singola al cavo||dp|tm gr ss
-Face pull||dp|tm gr ta ss
-Tirate al mento||dl ta|da bi
-Extrarotazioni al cavo||ss|dp
-Extrarotazioni con manubrio||ss|dp
+Alzate posteriori manubri||dp|tm gr ss pr
+Croci inverse alla macchina||dp|tm gr ss pr
+Croci inverse ai cavi||dp|tm gr ss pr
+Alzata posteriore singola al cavo||dp|tm gr ss pr
+Face pull||dp|tm gr ta ss pr
+Tirate al mento||dl ta|da bi br bd
+Extrarotazioni al cavo||ss pr|dp
+Extrarotazioni con manubrio||ss pr|dp
 Scrollate manubri||ta|tm af
 Scrollate bilanciere||ta|tm af
 Scrollate alla macchina||ta|tm af
 Alzate a Y su panca inclinata||tm|dl dp
-Trazioni presa larga|c|gd gr|tm bi af ss
-Trazioni presa supina|c|gd bi gr|tm af ss
-Trazioni presa neutra|c|gd gr|bi tm af ss
-Trazioni al petto|c|gd gr|tm bi af ss dp
-Muscle-up|c|gd gr|tt pb tm bi af ss
-Discese lente del muscle-up|c|gd gr|tt pb tm bi af ss
-Trazioni assistite||gd gr|bi tm af ss
-Trazioni orizzontali|c|tm gd|dp bi af gr
-Trazioni orizzontali presa supina|C|gd bi|tm dp af gr
-Rematore con asciugamano alla porta|C|tm gd|dp bi af gr
+Trazioni presa larga|c|gd gr|tm bi af ss br pr bd
+Trazioni presa supina|c|gd bi gr|tm af ss br pr bd
+Trazioni presa neutra|c|gd gr|bi tm af ss br pr bd
+Trazioni al petto|c|gd gr|tm bi af ss dp br pr bd
+Muscle-up|c|gd gr|tt pb da tm bi af ss br pr bd
+Discese lente del muscle-up|c|gd gr|tt pb da tm bi af ss br pr bd
+Trazioni assistite||gd gr|bi tm af ss br pr bd
+Trazioni orizzontali|c|tm gd|dp bi af gr br bd
+Trazioni orizzontali presa supina|C|gd bi|tm dp af gr br bd
+Rematore con asciugamano alla porta|C|tm gd|dp bi af gr br bd
 Scapole alla sbarra|C|tm|gd af
-Y-T-W a terra|C|dp tm|ss ta
+Y-T-W a terra|C|dp tm|ss ta pr
 Superman|C|lo|gl tm
-Lat machine presa larga||gd gr|tm bi ss
-Lat machine presa stretta||gd gr|bi tm ss
-Lat machine presa inversa||gd gr|bi tm ss
-Pulldown a un braccio||gd gr|bi ss
+Lat machine presa larga||gd gr|tm bi af ss br pr bd
+Lat machine presa stretta||gd gr|bi tm af ss br pr bd
+Lat machine presa inversa||gd gr|bi tm af ss br pr bd
+Pulldown a un braccio||gd gr|bi tm af ss br pr bd
 Pulldown a braccia tese||gd gr|tl
 Pullover machine||gd gr|tl pb
-Pulley basso triangolo||gd tm|dp bi af gr
-Pulley presa larga||tm|gd dp bi gr
-Low row||gd|tm dp bi gr
-High row||gd tm|dp bi gr
-T-bar row||gd tm|dp bi lo gr
-Rematore bilanciere||gd tm|dp bi lo af gr
-Rematore manubrio||gd|tm dp bi af gr
-Rematore su panca inclinata||tm gd|dp bi gr
+Pulley basso triangolo||gd tm|dp bi af gr br bd
+Pulley presa larga||tm|gd dp bi af gr br bd
+Low row||gd|tm dp bi af gr br bd
+High row||gd tm|dp bi af gr br bd
+T-bar row||gd tm|dp bi lo af gr br bd
+Rematore bilanciere||gd tm|dp bi lo af gr br bd
+Rematore manubrio||gd|tm dp bi af gr br bd
+Rematore su panca inclinata||tm gd|dp bi af gr br bd
 Hyperextension lombari|c|lo|gl fe
 Hyperextension glutei|c|gl|fe lo
 Lombari alla macchina||lo|gl
 Good morning||fe lo|gl ad
-Stacco da terra||gl lo|fe va ta tm gd af gr
-Stacco sumo||gl ad|va fe lo ta af
-Curl bilanciere||bi|
-Curl EZ||bi|
-Curl manubri||bi|
-Curl manubri panca inclinata||bi|
-Curl martello||bi|ae af
-Curl martello al cavo||bi|ae af
-African curl||bi|ae af
-Curl concentrato||bi|
-Panca Scott||bi|
-Curl machine||bi|
-Spider curl||bi|
-Curl cavo basso||bi|
-Curl bayesian||bi|
-Curl ai cavi alti||bi|
-Curl inverso||ae|bi
+Stacco da terra||gl lo|fe ad va ta tm gd af gr
+Stacco sumo||gl ad|va fe lo ta tm gd af gr
+Curl bilanciere||bi|af ae br bd
+Curl EZ||bi|af ae br bd
+Curl manubri||bi|af ae br bd
+Curl manubri panca inclinata||bi|af ae br bd
+Curl martello||bi br bd|ae af
+Curl martello al cavo||bi br bd|ae af
+African curl||bi br bd|ae af
+Curl concentrato||bi|af ae br bd
+Panca Scott||bi|af ae br bd
+Curl machine||bi|af ae br bd
+Spider curl||bi|af ae br bd
+Curl cavo basso||bi|af ae br bd
+Curl bayesian||bi|af ae br bd
+Curl ai cavi alti||bi|af ae br bd
+Curl inverso||ae bd|bi br
 Push down con corda||tt|tl
 Push down con sbarra||tt|tl
 Push down a un braccio||tt|tl
@@ -2375,34 +2377,34 @@ French press EZ||tl|tt
 French press manubri||tl|tt
 Kick back tricipiti||tt tl|
 Triceps machine||tt|tl
-Panca presa stretta||tt|tl pb da
+Panca presa stretta||tt|tl pb pa da
 Dips busto dritto|c|tt|tl pb da
 Dip machine||tt|tl pb da
 Dips su panca|c|tt|tl da pb
 Estensioni tricipiti a corpo libero|C|tl tt|aa
-Piegamenti presa stretta|c|tt|tl pb da aa
+Piegamenti presa stretta|c|tt|tl pb pa da aa dn
 Curl polsi||af|
 Curl polsi inverso||ae|
 Wrist roller||af ae|
 Farmer walk||af|ae ta ob
 Dead hang|c|af|gd
 Crunch|c|aa|ab ob
-Crunch a V|C|aa ab|rf ob
+Crunch a V|C|aa ab|rf ob fl
 Crunch al cavo||aa|ab ob
 Crunch alla macchina||aa|ab ob
 Crunch inverso|c|ab|aa ob
-Sit up|c|aa ab|ob rf
-Alzate gambe alla sbarra|c|ab|aa ob rf af
-Alzate gambe alle parallele|c|ab|aa ob rf
-Alzate gambe a terra|c|ab|aa rf
+Sit up|c|aa ab|ob rf fl
+Alzate gambe alla sbarra|c|ab|aa ob rf af fl
+Alzate gambe alle parallele|c|ab|aa ob rf fl
+Alzate gambe a terra|c|ab|aa ob rf fl
 Ab wheel||aa ab|ob gd
 Plank|c|aa ab|ob
-Plank con tocco spalle|C|aa ob|ab da
-Hollow hold|C|aa ab|ob rf
-Mountain climber|C|aa ab|ob rf da
-L-sit|C|ab aa|rf tt
+Plank con tocco spalle|C|aa ob|ab da dn
+Hollow hold|C|aa ab|ob rf fl
+Mountain climber|C|aa ab|ob rf da fl
+L-sit|C|ab aa|rf tt fl
 Plank laterale|c|ob|aa gm
-Crunch bicicletta|c|ob|aa ab
+Crunch bicicletta|c|ob|aa ab rf fl
 Russian twist|c|ob|aa ab
 Torsioni al cavo||ob|aa
 Torso machine||ob|
@@ -2424,7 +2426,7 @@ Squat a corpo libero|C|va gl|ad rf
 Pistol squat|C|va gl|ad gm rf
 Sedia al muro|C|va|gl ad rf
 Affondi inversi|C|va gl|ad gm rf
-Affondi laterali|C|va gl ad|gm
+Affondi laterali|C|va gl ad|gm rf
 Affondi||va gl|ad gm rf
 Affondi camminati||va gl|ad gm rf
 Squat bulgaro||va gl|ad gm rf
@@ -2436,7 +2438,7 @@ Nordic curl|c|fe|ge
 Leg curl scivolato|C|fe|gl ge
 Stacco rumeno bilanciere||fe gl|lo ad af
 Stacco rumeno manubri||fe gl|lo ad af
-Stacco rumeno a una gamba||fe gl|gm lo ad
+Stacco rumeno a una gamba||fe gl|gm lo ad af
 Stacco a gambe tese||fe|gl lo ad af
 Hip thrust bilanciere||gl|fe va ad
 Hip thrust machine||gl|fe va ad
@@ -2445,9 +2447,9 @@ Ponte a una gamba|C|gl|fe gm
 Glute machine||gl|fe
 Slanci dietro al cavo||gl|fe gm
 Pull through al cavo||gl|fe lo
-Squat sumo con manubrio||gl ad|va
-Abductor machine||gm|gl
-Abduzioni al cavo||gm|gl
+Squat sumo con manubrio||gl va ad|rf
+Abductor machine||gm|gl tf
+Abduzioni al cavo||gm|gl tf
 Adductor machine||ad|
 Adduzioni al cavo||ad|
 Calf in piedi||ge|so
@@ -2458,7 +2460,7 @@ Calf a una gamba|C|ge|so
 Donkey calf||ge|so
 Calf seduto||so|ge
 Tibialis raise|c|ti|
-`.trim().split('\n').map(l=>{const [n,c,m,a]=l.split('|');return [n,{c:!!c,C:c==='C',m:m?m.split(' '):[],a:a?a.split(' '):[]}];}));
+`.trim().split('\n').map(l=>{const [n,c,m,a,f]=l.split('|');return [n,{c:!!c,C:c==='C',m:m?m.split(' '):[],a:(a||'').concat(' ',f||'').split(' ').filter(Boolean),f:f||''}];}));
 // macchinari della palestra: gruppi con «sigla|nome|esercizi che lo usano». Chi non c'è si fa senza attrezzi
 const GYM=`Pesi liberi
 bb|Bilanciere e rack|Squat bilanciere,Squat frontale,Panca piana bilanciere,Panca inclinata bilanciere,Panca declinata,Panca presa stretta,Military press,Rematore bilanciere,Stacco da terra,Stacco sumo,Stacco rumeno bilanciere,Stacco a gambe tese,Good morning,Hip thrust bilanciere,Curl bilanciere,Curl inverso,Tirate al mento,Scrollate bilanciere
@@ -2765,16 +2767,16 @@ const EX_IPER='?iper',exSeen=new Map(); // «hyperextension» da sola: si chiede
 function exInfo(name){
   let r=exSeen.get(name);if(r)return r;
   const f=exFind(name),ask=f===EX_IPER,x=EXL[ask?'Hyperextension lombari':f];
-  if(x)r={m:x.m,a:x.a,c:x.c,C:x.C,n:ask?'Hyperextension':f,ask};
-  else{const n=exNorm(name),g=MUSCLES.filter(m=>n.includes(m[0].slice(0,-1))||n.includes({dorso:'schiena',femorali:'femoral',addome:'core',tricipiti:'triceps',bicipiti:'biceps'}[m[0]]||m[0])).map(m=>m[0]);r={m:MUSD.filter(m=>g.includes(m[2])).map(m=>m[0]),a:[],n:null};}
+  if(x)r={m:x.m,a:x.a,f:x.f,c:x.c,C:x.C,n:ask?'Hyperextension':f,ask};
+  else{const n=exNorm(name),g=MUSCLES.filter(m=>n.includes(m[0].slice(0,-1))||n.includes({dorso:'schiena',femorali:'femoral',addome:'core',tricipiti:'triceps',bicipiti:'biceps'}[m[0]]||m[0])).map(m=>m[0]);r={m:musDi(x=>g.includes(x)),a:[],n:null};}
   exSeen.set(name,r);return r;
 }
 // i muscoli di un esercizio: quelli scelti a mano sull'omino, altrimenti dal nome. «mus» è il formato vecchio, per gruppi
-const exDet=e=>!e?{m:[],a:[]}:e.mu?e.mu:Array.isArray(e.mus)?{m:MUSD.filter(m=>m[2]===e.mus[0]).map(m=>m[0]),a:MUSD.filter(m=>e.mus.indexOf(m[2])>0).map(m=>m[0])}:exInfo(e.name);
+const exDet=e=>!e?{m:[],a:[]}:e.mu?e.mu:Array.isArray(e.mus)?{m:musDi(g=>g===e.mus[0]),a:musDi(g=>e.mus.indexOf(g)>0)}:exInfo(e.name);
 const exGr=l=>[...new Set(l.map(k=>MUS_G[k]))];
-const exMain=e=>exGr(exDet(e).m);                                    // gruppi principali
+const exMain=e=>{const m=exDet(e).m,n=m.filter(k=>!MUS_P.test(k));return exGr(n.length?n:m);};                                    // gruppi principali
 // tutti, prima i principali. Trapezio alto e lombari che aiutano (alzate, squat) non sono lavoro per il dorso, il leg curl non lo è per i polpacci
-const exMus=e=>{const d=exDet(e);return exGr(d.m.concat(d.a.filter(k=>!/^(ta|lo|ss|ge)$/.test(k))));};
+const exMus=e=>{const d=exDet(e);return exGr(d.m.concat(d.a.filter(k=>!/^(ta|lo|ss|ge)$/.test(k)&&!MUS_P.test(k)&&!(d.f||'').includes(k))));};
 const exMuscles=name=>exMus({name});
 const musFill=d=>k=>MUS_T[d.m.includes(k)?3:d.a.includes(k)?1:0];
 // quanto lavora ogni muscolo nel giorno, in serie: il principale conta 1, chi aiuta mezza. I tre toni si leggono rispetto al muscolo più allenato del giorno
@@ -4106,7 +4108,7 @@ function stimaZ(e){
 function renderMassimali(){
   const list=testsSorted(),ex=db.testEx,recOf=e=>list.reduce((m,t)=>t.v[e.id]!=null&&(!m||+t.v[e.id]>+m.v[e.id])?t:m,null); // il test del record
   const mu=muscleData(true),lt=list[list.length-1];
-  let h=(inCasa()?'':'<h1>Massimali</h1>')+copA({d:dotsM('mxmod',{},'Massimali'),su:lt?'Ultimo test: '+dmy(lt.date):'Ancora nessun test',t:'Test massimali',f:bodySVG(mu.out),
+  let h=(inCasa()?'':'<h1>Massimali</h1>')+copA({d:dotsM('mxmod',{},'Massimali'),su:lt?'Ultimo test: '+dmy(lt.date):'Ancora nessun test',t:'Test massimali',f:bodySVG(mu.mu),
     l:mu.bw?'<div class="lvmx">'+['Sotto'].concat(LV_SHORT).map((n,i)=>'<span><i style="background:'+STD_COL[i]+'"></i>'+n+'</span>').join('')+'</div>':'<small>Per i colori serve il tuo peso: segnalo in Misure.</small>',
     a:'tnew',n:'1RM',go:db.testRun?db.testRun.gara?'Riprendi la prova':'Riprendi il test':'Inizia test massimali',s:ex.map(e=>esc(e.name)).join(', ')})+(db.testRun?'<button class="big danger" data-a="trkill">'+(db.testRun.gara?'Annulla la prova':'Annulla test')+'</button>':'');
   {
@@ -4681,7 +4683,7 @@ STD['push-ups'][2]='1 4 14 27 44 54;1 5 15 29 45 56;1 5 15 27 42 52;1 6 14 26 39
   return T.map((r,i)=>{const w=p0+i*5;let a=0;return R[z].map((v,n)=>z?Math.round((w+v*q(i,n)*w/w0)*10)/10:a=Math.max(a+1,Math.round(v*q(i,n)))).join(' ');}).join(';');})));
 STD.plank=['s','20 60 120 180 300 420','15 45 90 150 240 360'].map((r,s)=>s?Array(s===1?19:17).fill(r).join(';'):r);
 /* ---- Mappa dei muscoli: per ogni muscolo un esercizio principale e le riserve ---- */
-const STD_MUS={petto:['bench-press','chest-press','incline-dumbbell-bench-press','incline-dumbbell-fly','dumbbell-fly','incline-bench','push-ups'],dorso:['pull-ups','seated-cable-row','lat-pulldown','weighted-pull-ups','barbell-row','muscle-ups','weighted-muscle-ups'],spalle:['military-press','dumbbell-lateral-raise','seated-dumbbell-shoulder-press','machine-lateral-raise','dumbbell-front-raise','dumbbell-reverse-fly'],bicipiti:['dumbbell-curl','ez-bar-curl','cable-bicep-curl'],tricipiti:['lying-tricep-extension','dips','weighted-dips'],addome:['hanging-leg-raise','crunches','sit-ups','plank'],quadricipiti:['leg-extension','squat','hack-squat'],femorali:['seated-leg-curl','deadlift'],glutei:['squat','sled-leg-press','deadlift'],polpacci:['machine-calf-raise']};
+const STD_MUS={petto:['bench-press','chest-press','incline-dumbbell-bench-press','incline-dumbbell-fly','dumbbell-fly','incline-bench','push-ups'],dorso:['pull-ups','seated-cable-row','lat-pulldown','weighted-pull-ups','barbell-row','muscle-ups','weighted-muscle-ups'],spalle:['military-press','dumbbell-lateral-raise','seated-dumbbell-shoulder-press','machine-lateral-raise','dumbbell-front-raise','dumbbell-reverse-fly'],bicipiti:['dumbbell-curl','ez-bar-curl','cable-bicep-curl'],tricipiti:['lying-tricep-extension','dips','weighted-dips'],addome:['hanging-leg-raise','crunches','sit-ups','plank'],quadricipiti:['leg-extension','squat','hack-squat','sled-leg-press'],femorali:['seated-leg-curl','deadlift'],glutei:['squat','sled-leg-press','deadlift'],polpacci:['machine-calf-raise']};
 const STD_NAMES=[[/^(?!.*(disces|negativ|lent|assist|elastic)).*muscle.?up/,'muscle-ups'],[/croci.*(30|45|incl)/,'incline-dumbbell-fly'],[/^(?!.*(cav|machine|macchina)).*croci/,'dumbbell-fly'],[/spinte.*(30|45|incl)/,'incline-dumbbell-bench-press'],[/lento avanti.*(panca|manubr|\d)/,'seated-dumbbell-shoulder-press'],[/hack/,'hack-squat'],[/alzate frontali/,'dumbbell-front-raise'],[/^(?!.*(cav|machine|macchina)).*rear delt/,'dumbbell-reverse-fly'],[/delts? machine|alzate laterali.*(machine|macchina)/,'machine-lateral-raise'],[/iliac|lat ?machine|lat pulldown/,'lat-pulldown'],[/^addominal/,'crunches'],[/african curl/,'dumbbell-curl'],[/french/,'lying-tricep-extension'],[/leg curl/,'seated-leg-curl'],[/leg ext/,'leg-extension'],[/curl.*\bez\b|\bez\b.*curl/,'ez-bar-curl'],[/curl.*cavo|cavo.*curl/,'cable-bicep-curl'],[/gambe.*parall|parall.*gambe|alzat\w* (di |delle )?gambe|leg raise/,'hanging-leg-raise'],[/^(?!.*hack).*(pressa|leg press)/,'sled-leg-press'],[/^squat( (con )?bilanciere)?$/,'squat'],[/^panca( piana)?( (con )?bilanciere)?$/,'bench-press'],[/chest press/,'chest-press'],[/trazion/,'pull-ups'],[/\bdips?\b/,'dips'],[/military/,'military-press'],[/alzate laterali/,'dumbbell-lateral-raise'],[/pulley|low row/,'seated-cable-row'],[/polpacc|calf/,'machine-calf-raise'],[/crunch/,'crunches'],[/sit ?up/,'sit-ups']];
 // le tabelle di forza partono dai nomi di sempre; se non basta, dall'esercizio riconosciuto (inglese, gradi della panca)
 const STD_EX={"Muscle-up":"muscle-ups","Panca piana bilanciere":"bench-press","Chest press":"chest-press","Spinte manubri panca inclinata":"incline-dumbbell-bench-press","Croci manubri panca inclinata":"incline-dumbbell-fly","Croci manubri panca piana":"dumbbell-fly","Lento avanti manubri":"seated-dumbbell-shoulder-press","Military press":"military-press","Alzate laterali manubri":"dumbbell-lateral-raise","Alzate laterali alla macchina":"machine-lateral-raise","Alzate frontali":"dumbbell-front-raise","Alzate posteriori manubri":"dumbbell-reverse-fly","Trazioni presa larga":"pull-ups","Lat machine presa larga":"lat-pulldown","Pulley basso triangolo":"seated-cable-row","Curl manubri":"dumbbell-curl","Curl EZ":"ez-bar-curl","Curl cavo basso":"cable-bicep-curl","French press EZ":"lying-tricep-extension","Dips busto dritto":"dips","Alzate gambe alla sbarra":"hanging-leg-raise","Crunch":"crunches","Sit up":"sit-ups","Squat bilanciere":"squat","Hack squat":"hack-squat","Pressa 45°":"sled-leg-press","Leg extension":"leg-extension","Leg extension singola":"leg-extension","Leg curl seduto":"seated-leg-curl","Calf in piedi":"machine-calf-raise"};
@@ -4719,7 +4721,7 @@ function stdNext(key,val,bw){
 const muscleData=(only,all)=>ricorda('m'+!!only+!!all,()=>muscleCalc(only,all));
 function muscleCalc(only,all){ // only: solo i test massimali; all: da sempre, con tutti i valori in pts
   const bw=weightAt(today()),best={},out={},pts={};
-  const add=(name,load,reps,bodyweight,when,bar,side,tk)=>{
+  const add=(name,load,reps,bodyweight,when,bar,side,tk,d)=>{
     const n=name.toLowerCase().trim(),m=tk?[0,tk]:stdOf(n);if(!m)return;
     const key=m[1],rip=STD[key][0]!=='kg';
     if(rip&&!load)bodyweight=true; // a corpo libero anche se l'esercizio è di tipo normale
@@ -4734,38 +4736,41 @@ function muscleCalc(only,all){ // only: solo i test massimali; all: da sempre, c
       val=load*(1+(reps>1?reps:0)/30);txt=fmtW(load)+' kg'+(PER_DB.includes(key)?' per manubrio':'')+(reps?' × '+reps:'');
     }
     if(all)(pts[key]=pts[key]||[]).push({d:isoDay(when),v:Math.round(val*2)/2});
-    if(!best[key]||val>best[key].val)best[key]={val,name,txt,when,reps:bodyweight?0:reps};
+    if(!best[key]||val>best[key].val)best[key]={val,name,txt,when,reps:bodyweight?0:reps,d};
   };
   const from=all?'':isoDay(new Date(Date.now()-90*864e5).toISOString());
   if(!only)db.sessions.filter(s=>isoDay(s.start)>=from).forEach(s=>{
     const p=plan(s.planId),d=p&&sessDay(s);if(!d)return;
     d.exercises.forEach(ex=>Array.from((s.data[ex.id]||[]).slice(0,setsOf(ex))).forEach((c,i)=>{
       if(!c||c.sk)return;
-      if(ex.type==='c')add(ex.name,0,cR(c,s.start),true,s.start);
-      else add(ex.name,c.w,Math.max(1,(parseInt(target(ex,i),10)||1)+(c.d||0)),false,s.start,ex.bar,ex.side);
+      if(ex.type==='c')add(ex.name,0,cR(c,s.start),true,s.start,null,null,null,exDet(ex));
+      else add(ex.name,c.w,Math.max(1,(parseInt(target(ex,i),10)||1)+(c.d||0)),false,s.start,ex.bar,ex.side,null,exDet(ex));
     }));
   });
   // dei massimali conta l'ultimo test di ogni esercizio
   db.testEx.forEach(e=>{
     const l=testsSorted().filter(t=>t.v[e.id]!=null);if(!l.length)return;
-    const k=tKey(e);if(k)(all?l:l.slice(-1)).forEach(t=>{if(e.unit!=='kg')add(e.name,0,parseInt(t.v[e.id],10),true,t.date,null,null,k);else add(e.name,t.v[e.id],0,false,t.date,null,null,k);});
+    const k=tKey(e),d=exInfo(tDef(e)[4]||e.name);if(k)(all?l:l.slice(-1)).forEach(t=>{if(e.unit!=='kg')add(e.name,0,parseInt(t.v[e.id],10),true,t.date,null,null,k,d);else add(e.name,t.v[e.id],0,false,t.date,null,null,k,d);});
   });
   Object.keys(STD_MUS).forEach(m=>{
     const key=STD_MUS[m].find(k=>best[k]);if(!key||!bw)return;
     const b=best[key];
     out[m]=Object.assign({key,val:b.val,reps:b.reps,name:b.name,txt:b.txt,when:b.when},stdNext(key,b.val,bw));
   });
-  return {bw,out,pts};
+  // mu: sigla del muscolo -> [livello, 1 se è principale]. Vale prima l'esercizio che lo allena, nell'ordine di STD_MUS; se nessuno lo allena, il migliore di quelli dove aiuta
+  const mu={},L=bw?Object.keys(best).map(k=>({k,s:stdNext(k,best[k].val,bw).score,...best[k].d})).sort((a,b)=>b.s-a.s):[];
+  MUSD.forEach(([q,,g])=>{const p=x=>(STD_MUS[g]||[]).indexOf(x.k)+1||99,m=L.filter(x=>x.m.includes(q)).sort((a,b)=>p(a)-p(b))[0],x=m||L.find(x=>x.a.includes(q));if(x)mu[q]=[Math.floor(x.s),m?1:0];});
+  return {bw,out,pts,mu};
 }
 // grigio senza dati, poi il colore del livello raggiunto
-function muscleColor(id,out){const d=out[id];return d?STD_COL[Math.floor(d.score)]:MUS_T[0];}
-const stdLegend=()=>'<div class="calleg lvleg">'+[['Nessun dato',MUS_T[0]]].concat(STD_LV.map((n,i)=>[n,STD_COL[i]])).map(a=>'<span><i style="background:'+a[1]+'"></i>'+a[0]+'</span>').join('')+'</div>';
+function muscleColor(id,mu){const d=mu[id];return !d?MUS_T[0]:d[1]?STD_COL[d[0]]:'color-mix(in srgb,'+STD_COL[d[0]]+' 66%,'+MUS_T[0]+')';}
+const stdLegend=()=>'<div class="calleg lvleg">'+[['Nessun dato',MUS_T[0]]].concat(STD_LV.map((n,i)=>[n,STD_COL[i]])).map(a=>'<span><i style="background:'+a[1]+'"></i>'+a[0]+'</span>').join('')+'</div><div class="muted">Più spento: il muscolo aiuta soltanto.</div>';
 const MUSCLES=[['petto','Petto',4],['spalle','Spalle',32],['dorso','Dorso',210],['bicipiti','Bicipiti',275],['tricipiti','Tricipiti',320],['addome','Addome',52],['quadricipiti','Quadricipiti',130],['femorali','Femorali',172],['glutei','Glutei',345],['polpacci','Polpacci',95],['avambracci','Avambracci',300]];
 // la figura: di ogni parte si disegna la metà destra e si specchia
 const BODY_SIL=["M0 -8.7 C12.1 -8.7 19.5 -1.3 19.5 11.4 C19.9 16.8 19.4 22.2 18.3 26.9 C17.5 32.3 15.9 36.3 13.4 39.7 C10.1 44.4 6 48.4 0 48.8 Z","M18.3 16.8 C21.5 14.4 24.6 16.3 23.9 20.8 C23.4 25.7 21 30.8 17.5 29.7 Z","M 0.0 46.0 L 10.7 45.0 C 10.8 56.0 15.1 60.0 25.9 62.0 C 36.8 64.0 47.7 66.0 49.9 76.0 C 47.6 88.0 45.3 96.0 43.0 106.0 C 40.4 118.0 35.4 134.0 32.6 150.0 C 30.2 162.0 33.5 174.0 36.9 186.0 C 41.5 200.0 41.6 225.0 38.6 250.0 C 36.5 262.0 33.4 272.0 32.4 282.0 C 35.4 292.0 37.4 302.0 36.3 316.0 C 34.1 336.0 27.8 352.0 24.6 366.0 C 23.6 374.0 25.6 378.0 28.6 383.0 C 33.7 391.0 28.6 394.0 20.4 393.0 L 12.2 392.0 C 10.2 386.0 12.3 380.0 12.3 374.0 C 11.3 360.0 8.3 340.0 8.3 322.0 C 7.3 308.0 9.4 296.0 11.5 284.0 C 9.4 272.0 8.3 262.0 7.3 250.0 C 5.2 232.0 3.1 214.0 0.0 204.0 Z","M 39.0 64.0 C 52.0 64.0 61.9 74.0 62.6 94.0 C 62.5 100.0 63.5 104.0 63.5 106.0 C 67.2 116.0 66.1 128.0 64.2 138.0 C 70.5 148.0 74.6 158.0 77.0 170.0 C 80.9 184.0 82.6 194.0 83.0 202.0 C 89.3 208.0 92.5 220.0 88.4 229.0 C 85.3 235.0 77.0 232.0 75.9 222.0 C 73.8 216.0 74.8 208.0 74.7 206.0 C 69.1 192.0 62.2 178.0 56.6 166.0 C 50.5 156.0 49.2 146.0 47.8 136.0 C 45.3 126.0 43.7 116.0 43.1 104.0 C 43.2 92.0 43.4 76.0 39.0 64.0 Z"];
-const BODY_FRONT=[["ta","M 11.8 50.0 C 14.0 58.0 19.4 61.0 30.3 63.0 C 23.9 66.0 17.3 66.0 10.8 66.0 Z"],["da","M 57.3 102.8 C 57.2 102.9 57.2 102.9 57.1 103.0 C 53.0 92.0 45.5 81.0 30.4 73.0 L 32.5 65.0 C 37.0 64.4 41.3 64.8 45.0 66.0 Z"],["dl","M 45.0 66.0 C 53.9 69.0 60.0 76.8 60.6 88.0 C 60.4 95.8 59.4 99.8 57.3 102.8 Z"],["pb","M 44.5 82.3 C 46.9 87.0 47.7 92.0 46.4 96.0 C 39.8 106.0 25.7 112.0 12.9 110.0 C 5.4 109.0 2.2 106.0 2.2 100.0 L 2.2 84.9 Z"],["pa","M 2.2 84.9 L 2.2 70.0 C 15.2 65.0 29.3 67.0 36.9 73.0 C 40.1 75.6 42.8 78.9 44.5 82.3 Z"],["aa","M 2.1 115.0 C 7.5 113.0 13.9 114.0 16.0 116.0 C 17.0 121.0 16.9 125.0 15.7 128.0 C 11.5 130.0 6.3 130.0 2.1 129.0 Z"],["aa","M 2.1 132.0 C 7.3 131.0 12.5 131.0 15.6 133.0 C 16.6 138.0 15.5 142.0 15.4 145.0 C 11.3 147.0 6.1 147.0 2.0 146.0 Z"],["ab","M 2.0 149.0 C 7.2 148.0 12.3 148.0 14.3 150.0 C 15.2 154.0 15.1 159.0 14.1 162.0 C 10.1 164.0 6.0 164.0 2.0 163.0 Z"],["ab","M 2.0 166.0 C 6.1 165.0 11.1 165.0 14.1 167.0 C 13.3 178.0 8.2 190.0 2.1 196.0 Z"],["ob","M 20.3 116.0 C 28.7 119.0 36.4 113.0 42.0 106.0 C 39.0 124.0 33.1 140.0 30.5 152.0 C 30.2 164.0 32.5 174.0 34.8 182.0 C 27.6 180.0 21.3 172.0 18.1 162.0 C 17.4 146.0 18.9 128.0 20.3 116.0 Z"],["bi","M 51.8 98.0 C 59.3 102.0 62.2 112.0 61.2 124.0 C 60.6 131.0 58.1 137.0 54.8 139.0 C 49.1 132.0 45.6 120.0 46.3 108.0 C 47.4 103.0 49.6 100.0 51.8 98.0 Z"],["af","M 55.5 144.0 C 63.9 142.0 69.2 151.0 72.5 163.0 C 77.4 176.0 80.3 190.0 80.9 200.0 L 76.8 202.0 C 71.0 190.0 63.1 176.0 58.6 166.0 C 54.4 158.0 54.0 150.0 55.5 144.0 Z"],["rf","M 19.7 198.0 C 26.9 198.0 30.1 214.0 29.1 232.0 C 28.1 250.0 25.0 264.0 20.9 270.0 C 15.6 258.0 13.5 236.0 14.5 218.0 C 14.5 208.0 16.6 202.0 19.7 198.0 Z"],["va","M 32.0 193.0 C 38.4 205.0 40.6 224.0 37.5 244.0 C 35.5 258.0 31.3 268.0 28.2 272.0 C 28.2 260.0 32.3 244.0 32.2 228.0 C 32.2 214.0 30.1 202.0 27.9 196.0 Z"],["va","M 11.5 240.0 C 15.6 248.0 19.8 262.0 18.8 274.0 C 14.6 278.0 9.4 272.0 9.4 262.0 C 9.4 254.0 9.4 246.0 11.5 240.0 Z"],["ad","M 3.1 206.0 C 9.3 208.0 12.5 216.0 12.5 226.0 C 11.4 234.0 10.4 238.0 9.4 242.0 C 6.2 230.0 4.2 219.0 3.1 206.0 Z"]];
-// Il terzo valore, se c'è, è la forma per la figura femminile. Il tibiale (ti) non ha un pezzo, è una scelta
-const BODY_BACK=[["tm","M 29.3 66.6 C 19.6 74.8 10.4 87.8 6.5 104.0 L 1.1 122.0 L 0.0 122.0 L 0.0 70.0 Z"],["ta","M 0.0 70.0 L 0.0 46.0 L 10.7 47.0 C 11.8 56.0 19.4 61.0 32.5 64.0 C 31.4 64.8 30.4 65.6 29.3 66.6 Z"],["dp","M 57.2 102.8 C 57.2 102.9 57.1 102.9 57.1 103.0 C 50.8 92.0 43.4 82.0 28.2 74.0 L 32.5 65.0 C 37.5 64.3 42.1 64.9 46.1 66.4 Z"],["dl","M 46.1 66.4 C 54.4 69.7 60.1 77.3 60.6 88.0 C 60.4 95.8 59.3 99.8 57.2 102.8 Z"],["ss","M 30 75.2 C 36.5 78 41 81.5 43.6 85.5 C 36 89 27 92 17.5 95 C 14 96 11.6 95.5 10.6 94 C 13.5 86 20.5 79.5 30 75.2 Z"],["gr","M 21 97 C 28 94 37 91.5 45.6 87.8 C 47 90 47 92.6 46 95 C 38 98 30 100.5 23 101.5 C 19 101.7 18.3 98.5 21 97 Z"],["gd","M 9 99.5 C 12 103 17 105 22.5 104.6 C 31 103.8 39 101 45.4 98.2 C 44.2 112 38 130 31.8 149 C 27 155 17 162 9.9 177 C 10.6 160 9.8 142 4.8 125 C 6.8 117 8.3 108 9 99.5 Z"],["lo","M 2.1 130.0 C 7.2 140.0 8.0 160.0 8.1 176.0 L 2.0 182.0 Z"],["gl","M 2 187 C 6 181.5 13 182 19 185.5 C 27 190 36.8 196 38.5 205 C 38.5 211.5 33 214.5 26 216 C 17 218 6.5 219.5 2.5 212.5 Z","M 2.3 194 C 3.5 185 11 179.2 21.5 180.3 C 34 181.7 43 190 42.6 200 C 42 209 32.5 213.7 23.5 216.3 C 14.5 218.6 4.8 217.5 2.5 211 Z"],["gm","M 7.5 179.5 C 12.5 171 25.5 168.5 32.8 174.5 C 37 182 39.8 191 40 201 C 36 194.5 29.5 188.5 22 184 C 17 181.2 12 179.8 7.5 179.5 Z","M 6.5 177.7 C 12 170 25 168 31 173 C 38 179.5 42.5 187.5 44.2 197 C 41 186.5 33.5 179.3 22.5 177.9 C 16.5 177.2 11 177.2 6.5 177.7 Z"],["fe","M 26.0 221.0 C 34.3 219.0 37.4 225.0 36.4 241.0 C 35.5 255.0 31.3 268.0 28.2 274.0 C 25.0 262.0 22.9 240.0 26.0 221.0 Z"],["fe","M 6.2 221.0 C 14.5 216.0 20.8 220.0 21.9 232.0 C 22.9 248.0 18.8 264.0 14.6 272.0 C 9.4 258.0 6.2 238.0 6.2 221.0 Z"],["ge","M 21.7 291 C 17 284.5 10.6 288.5 9.7 300 C 9.1 313.5 11.5 326 17 334.5 C 19.8 330 21.5 324 21.7 317 Z"],["ge","M 23.3 291 C 28.5 284.5 35.3 290 36 302 C 36 314.5 32.5 324.5 27.6 331 C 24.9 327 23.4 322.5 23.3 317 Z"],["so","M 22.5 325 C 23.7 329.5 25.3 333 27.6 335 C 31 331.5 33.3 327 34.8 321 C 33 336 28.7 352 24.3 366 L 19.5 366 C 15.5 353 11.5 339 10.5 325.5 C 12 331.5 14.3 336 17 338.5 C 19.5 335 21.5 330.5 22.5 325 Z"],["tl","M 56.4 137.6 C 55.9 137.9 55.4 138.0 54.9 138.0 C 54.4 130.0 52.6 126.0 49.7 122.0 C 47.1 114.0 46.3 104.0 49.7 96.0 C 51.5 96.0 53.1 96.5 54.6 97.4 Z"],["tt","M 54.6 97.4 C 60.5 101.0 64.3 111.3 63.3 124.0 C 61.8 131.5 59.1 136.3 56.4 137.6 Z"],["ae","M 55.5 144.0 C 63.9 142.0 69.2 151.0 72.5 163.0 C 77.4 176.0 80.3 190.0 80.9 200.0 L 76.8 202.0 C 71.0 190.0 63.1 176.0 58.6 166.0 C 54.4 158.0 54.0 150.0 55.5 144.0 Z"]];
+const BODY_FRONT=[["ta","M 11.8 50.0 C 14.0 58.0 19.4 61.0 30.3 63.0 C 23.9 66.0 17.3 66.0 10.8 66.0 Z"],["da","M 57.3 102.8 C 57.2 102.9 57.2 102.9 57.1 103.0 C 53.0 92.0 45.5 81.0 30.4 73.0 L 32.5 65.0 C 37.0 64.4 41.3 64.8 45.0 66.0 Z"],["dl","M 45.0 66.0 C 53.9 69.0 60.0 76.8 60.6 88.0 C 60.4 95.8 59.4 99.8 57.3 102.8 Z"],["pb","M 44.5 82.3 C 46.9 87.0 47.7 92.0 46.4 96.0 C 39.8 106.0 25.7 112.0 12.9 110.0 C 5.4 109.0 2.2 106.0 2.2 100.0 L 2.2 84.9 Z"],["pa","M 2.2 84.9 L 2.2 70.0 C 15.2 65.0 29.3 67.0 36.9 73.0 C 40.1 75.6 42.8 78.9 44.5 82.3 Z"],["aa","M 2.1 115.0 C 7.5 113.0 13.9 114.0 16.0 116.0 C 17.0 121.0 16.9 125.0 15.7 128.0 C 11.5 130.0 6.3 130.0 2.1 129.0 Z"],["aa","M 2.1 132.0 C 7.3 131.0 12.5 131.0 15.6 133.0 C 16.6 138.0 15.5 142.0 15.4 145.0 C 11.3 147.0 6.1 147.0 2.0 146.0 Z"],["ab","M 2.0 149.0 C 7.2 148.0 12.3 148.0 14.3 150.0 C 15.2 154.0 15.1 159.0 14.1 162.0 C 10.1 164.0 6.0 164.0 2.0 163.0 Z"],["ab","M 2.0 166.0 C 6.1 165.0 11.1 165.0 14.1 167.0 C 13.3 178.0 8.2 190.0 2.1 196.0 Z"],["ob","M 20.3 116 C 22.4 116.7 24.4 116.8 26 116.5 C 26.4 122 27.4 127.5 29 133 C 31.6 134.8 34.6 134.8 37 133.4 C 34.6 140 31.8 146 30.5 152 C 30.2 164 32.5 174 34.8 182 C 27.6 180 21.3 172 18.1 162 C 17.4 146 18.9 128 20.3 116 Z"],["dn","M 43 101.5 C 38.6 107.6 33.4 111.4 27.6 113.6 C 32.6 116.4 38.4 114.6 41.9 110.6 Z"],["dn","M 41.5 112.8 C 37.6 117.2 33.2 119.8 28.4 121 C 32.4 124 37 122.8 40.1 119.6 Z"],["dn","M 39.7 121.8 C 36.6 125.4 33.4 127.4 29.8 128.4 C 32.6 131.6 36 131 38.2 128.6 Z"],["fl","M 30 187.2 C 23.4 184.6 17.4 187.4 13.2 192.4 C 9.6 196.8 7.2 200.8 6 205 C 9.4 205.4 12 203.8 13.8 201 C 16.8 196.4 22 194.8 30 187.2 Z"],["br","M 63.6 111 C 66.3 119 66 130 63.2 139 C 61.6 141.6 59 141.6 57.6 140 C 61.4 134.6 63.6 124 63.6 111 Z"],["ti","M 21.5 289 C 27.5 288 32.3 296 32.6 309 C 32.7 326 27.8 345 21.8 367 C 20.3 368.6 18.6 368 18.4 366 C 20 345 18.8 322 18.6 304 C 18.7 296 19.6 291 21.5 289 Z"],["bi","M 51.8 98.0 C 59.3 102.0 62.2 112.0 61.2 124.0 C 60.6 131.0 58.1 137.0 54.8 139.0 C 49.1 132.0 45.6 120.0 46.3 108.0 C 47.4 103.0 49.6 100.0 51.8 98.0 Z"],["af","M 55.5 144 C 56.6 143.5 57.6 143.2 58.4 143.2 C 59.4 148.8 61.8 154.8 64.4 161.6 C 68 170.6 73 178.8 78.6 186.2 C 79.8 191.4 80.6 196 80.9 200 L 76.8 202 C 71 190 63.1 176 58.6 166 C 54.4 158 54 150 55.5 144 Z"],["bd","M 60.6 142.8 C 66 142.8 70 151.5 72.5 163 C 74.6 169 76.4 175.5 77.8 181.5 C 73.6 176 69.6 168.5 66.4 160 C 64 153.6 61.6 147.6 60.6 142.8 Z"],["rf","M 19.7 198.0 C 26.9 198.0 30.1 214.0 29.1 232.0 C 28.1 250.0 25.0 264.0 20.9 270.0 C 15.6 258.0 13.5 236.0 14.5 218.0 C 14.5 208.0 16.6 202.0 19.7 198.0 Z"],["va","M 30.6 199 C 36.6 208 39.4 224 37.2 244 C 35.5 258 31.3 268 28.2 272 C 28.2 260 32.3 244 32.2 228 C 32.2 215 30.6 205.5 28.8 199.6 Z"],["tf","M 32.6 189.2 C 34.6 186.6 36.2 186.6 37 188.6 C 39.8 198 40.8 209 40.2 221 C 38.8 212 36 203.6 31.8 196.4 C 31.2 194 31.6 191.4 32.6 189.2 Z"],["va","M 11.5 240.0 C 15.6 248.0 19.8 262.0 18.8 274.0 C 14.6 278.0 9.4 272.0 9.4 262.0 C 9.4 254.0 9.4 246.0 11.5 240.0 Z"],["ad","M 3.1 206.0 C 9.3 208.0 12.5 216.0 12.5 226.0 C 11.4 234.0 10.4 238.0 9.4 242.0 C 6.2 230.0 4.2 219.0 3.1 206.0 Z"]];
+// Il terzo valore, se c'è, è la forma per la figura femminile.
+const BODY_BACK=[["tm","M 29.3 66.6 C 19.6 74.8 10.4 87.8 6.5 104.0 L 1.1 122.0 L 0.0 122.0 L 0.0 70.0 Z"],["ta","M 0.0 70.0 L 0.0 46.0 L 10.7 47.0 C 11.8 56.0 19.4 61.0 32.5 64.0 C 31.4 64.8 30.4 65.6 29.3 66.6 Z"],["dp","M 57.2 102.8 C 57.2 102.9 57.1 102.9 57.1 103.0 C 50.8 92.0 43.4 82.0 28.2 74.0 L 32.5 65.0 C 37.5 64.3 42.1 64.9 46.1 66.4 Z"],["dl","M 46.1 66.4 C 54.4 69.7 60.1 77.3 60.6 88.0 C 60.4 95.8 59.3 99.8 57.2 102.8 Z"],["ss","M 30 75.2 C 35.2 77.2 38.9 79.7 41.4 82.4 C 34.6 85.4 26.6 88.4 17.6 91 C 14.6 91.9 12.6 92.2 11.4 91.8 C 14.6 84.8 21.2 79 30 75.2 Z"],["pr","M 42.6 83.8 C 44 85 44.8 86 45.2 86.9 C 37.4 90.4 29 93.2 19.6 95.4 C 16.4 95.8 15.6 93.8 18.6 92.8 C 27.4 90.2 35.6 87 42.6 83.8 Z"],["gr","M 21 97 C 28 94 37 91.5 45.6 87.8 C 47 90 47 92.6 46 95 C 38 98 30 100.5 23 101.5 C 19 101.7 18.3 98.5 21 97 Z"],["gd","M 9 99.5 C 12 103 17 105 22.5 104.6 C 31 103.8 39 101 45.4 98.2 C 44.2 112 38 130 31.8 149 C 27 155 17 162 9.9 177 C 10.6 160 9.8 142 4.8 125 C 6.8 117 8.3 108 9 99.5 Z"],["lo","M 2.1 130.0 C 7.2 140.0 8.0 160.0 8.1 176.0 L 2.0 182.0 Z"],["gl","M 2 187 C 6 181.5 13 182 19 185.5 C 27 190 36.8 196 38.5 205 C 38.5 211.5 33 214.5 26 216 C 17 218 6.5 219.5 2.5 212.5 Z","M 2.3 194 C 3.5 185 11 179.2 21.5 180.3 C 34 181.7 43 190 42.6 200 C 42 209 32.5 213.7 23.5 216.3 C 14.5 218.6 4.8 217.5 2.5 211 Z"],["gm","M 7.5 179.5 C 12.5 171 25.5 168.5 32.8 174.5 C 37 182 39.8 191 40 201 C 36 194.5 29.5 188.5 22 184 C 17 181.2 12 179.8 7.5 179.5 Z","M 6.5 177.7 C 12 170 25 168 31 173 C 38 179.5 42.5 187.5 44.2 197 C 41 186.5 33.5 179.3 22.5 177.9 C 16.5 177.2 11 177.2 6.5 177.7 Z"],["fe","M 26.0 221.0 C 34.3 219.0 37.4 225.0 36.4 241.0 C 35.5 255.0 31.3 268.0 28.2 274.0 C 25.0 262.0 22.9 240.0 26.0 221.0 Z"],["fe","M 6.2 221.0 C 14.5 216.0 20.8 220.0 21.9 232.0 C 22.9 248.0 18.8 264.0 14.6 272.0 C 9.4 258.0 6.2 238.0 6.2 221.0 Z"],["ge","M 21.7 291 C 17 284.5 10.6 288.5 9.7 300 C 9.1 313.5 11.5 326 17 334.5 C 19.8 330 21.5 324 21.7 317 Z"],["ge","M 23.3 291 C 28.5 284.5 35.3 290 36 302 C 36 314.5 32.5 324.5 27.6 331 C 24.9 327 23.4 322.5 23.3 317 Z"],["so","M 22.5 325 C 23.7 329.5 25.3 333 27.6 335 C 31 331.5 33.3 327 34.8 321 C 33 336 28.7 352 24.3 366 L 19.5 366 C 15.5 353 11.5 339 10.5 325.5 C 12 331.5 14.3 336 17 338.5 C 19.5 335 21.5 330.5 22.5 325 Z"],["tl","M 56.4 137.6 C 55.9 137.9 55.4 138.0 54.9 138.0 C 54.4 130.0 52.6 126.0 49.7 122.0 C 47.1 114.0 46.3 104.0 49.7 96.0 C 51.5 96.0 53.1 96.5 54.6 97.4 Z"],["tt","M 54.6 97.4 C 60.5 101.0 64.3 111.3 63.3 124.0 C 61.8 131.5 59.1 136.3 56.4 137.6 Z"],["ae","M 55.5 144.0 C 63.9 142.0 69.2 151.0 72.5 163.0 C 77.4 176.0 80.3 190.0 80.9 200.0 L 76.8 202.0 C 71.0 190.0 63.1 176.0 58.6 166.0 C 54.4 158.0 54.0 150.0 55.5 144.0 Z"]];
 // orecchie e collo (metà destra)
 const HEAD_FRONT='<path d="M0 51.5 C3.5 51.5 7 50 11 46.5 C10.5 51 8.5 55 6 58 C4 56.5 2 56 0 56 Z" fill="#29292b"/><path d="M17.6 29 C17 36 15 41.5 11.5 46 C8 50 4 51.8 0 51.8" fill="none" stroke="#85858c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 18.8 C22.3 18.8 22 23.5 19.6 26.9 M11 48.5 C9.5 53 6 58 2 62" fill="none" stroke="#6c6c72" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>';
 const HEAD_BACK='<path d="M19.6 18.8 C22.3 18.8 22 23.5 19.6 26.9 M7 44 C7 50 4 55 1.5 58" fill="none" stroke="#6c6c72" stroke-width="1.2" stroke-linecap="round"/>';
@@ -4788,8 +4793,8 @@ function bodySVG(out,sex,color,tap){
   const sil=silD.map(d=>'<path d="'+d+'" fill="none" stroke="#5c5c60" stroke-width="2"/>').join(''),
     fill=silD.map(d=>'<path d="'+d+'" fill="#3d3d3f"/>').join('');
   const cs=[],mus=list=>list.map(x=>{
-    const c=color?color(x[0]):muscleColor(MUS_G[x[0]],out),l=tap?0:color?+(/(?:--m|#oro)([123])\)$/.exec(c)||[])[1]||0:Math.min(3,Math.ceil((STD_COL.indexOf(c)+1)/2));cs.push(c);
-    const P=(c,k)=>'<path'+k+' d="'+(f?x[2]||femPath(x[1],x[0]!=='ss'&&FEM_ARM.includes(MUS_G[x[0]])):x[1])+'" fill="'+c+'" stroke="#2a0b0b" stroke-width="1.4" stroke-linejoin="round"/>';
+    const c=color?color(x[0]):muscleColor(x[0],out),l=tap?0:color?+(/(?:--m|#oro)([123])\)$/.exec(c)||[])[1]||0:out[x[0]]?Math.min(3,Math.ceil((out[x[0]][0]+1)/2)):0;cs.push(c);
+    const P=(c,k)=>'<path'+k+' d="'+(f?x[2]||femPath(x[1],!/^(ss|pr)$/.test(x[0])&&FEM_ARM.includes(MUS_G[x[0]])):x[1])+'" fill="'+c+'" stroke="#2a0b0b" stroke-width="1.4" stroke-linejoin="round"/>';
     return (l?P(MUS_T[0],''):'')+P(c,(l?' class="l'+l+'"':'')+(tap?' data-a="xmus" data-m="'+x[0]+'"':''));}).join('');
   const both=g=>'<g>'+g+'</g><g transform="scale(-1,1)">'+g+'</g>';
   const fig=(x,list,head,extra,lbl)=>'<g transform="translate('+x+',16)">'+both(sil)+both(fill)+both(head+mus(list)+extra)+'<text x="0" y="412" fill="#a9a9a9" font-size="13" text-anchor="middle">'+lbl+'</text></g>';
@@ -4798,8 +4803,8 @@ function bodySVG(out,sex,color,tap){
 }
 // in Progressi solo il disegno: toccandolo si apre l'analisi
 function renderMuscoli(){
-  const max=(ui.gtab||'mx')==='mx',{bw,out}=muscleData(max);
-  let h='<div class="card"><h2>Forza corporea '+(max?'MASSIMALI':'ESERCIZI')+'</h2>'+bodySVG(out)+stdLegend()+'<div class="muted">'+(max?'Il colore è il livello di forza, calcolato solo dai test massimali.':'Il colore è il tuo livello di forza.')+'</div></div>';
+  const max=(ui.gtab||'mx')==='mx',{bw,mu}=muscleData(max);
+  let h='<div class="card"><h2>Forza corporea '+(max?'MASSIMALI':'ESERCIZI')+'</h2>'+bodySVG(mu)+stdLegend()+'<div class="muted">'+(max?'Il colore è il livello di forza, calcolato solo dai test massimali.':'Il colore è il tuo livello di forza.')+'</div></div>';
   if(!bw)h+='<div class="hint">Serve il tuo peso corporeo: segnalo in Misure.</div>';
   return '<div class="gblock" data-k="Forza corporea e livelli">'+h+renderMuscleTable(max)+'</div>';
 }
@@ -6137,7 +6142,7 @@ function riFig(om,sex){
     const q=o[m]||[m,0,''],sg=s?1:-1,lx=s?472:-72,a=s?'end':'start',y=62+i*310/(l.length-1),px=(s?300:100)+sg*P[m][0]*(f&&P[m][1]<200?.85:1),py=P[m][1];
     return '<path d="M'+lx+' '+(y+6)+'H'+(s?402:-2)+'L'+px+' '+py+'" fill="none" stroke="#7d7d87" stroke-width=".8"/><circle cx="'+px+'" cy="'+py+'" r="2.4" fill="#fff" stroke="#0d0d10"/>'+tx(lx,y+1,9.5,'#a5a5ae',MUSCLES.find(x=>x[0]===m)[1].toUpperCase(),a,600)+tx(lx,y+22,17,!q[2]?'#74747e':+q[1]===1?RO[1]==='#4a5f7a'?'#8fb0d8':'#e2b85c':'#fff',q[2]||'–',a,700);
   }).join('')).join('');
-  return bodySVG({},sex,id=>RO[+(o[MUS_G[id]]||[])[1]||0]).replace(/viewBox="[^"]*"/,'viewBox="-74 8 548 400"').replace(/<text[^>]*>(davanti|dietro)<\/text>/g,'').replace(/#3d3d3f/g,'#26262b').replace(/#5c5c60/g,'#4a4a52').replace(/#2a0b0b/g,'#0d0d10').replace('</svg>',lab+'</svg>');
+  return bodySVG({},sex,id=>RO[+(o[MUS_F[id]]||[])[1]||0]).replace(/viewBox="[^"]*"/,'viewBox="-74 8 548 400"').replace(/<text[^>]*>(davanti|dietro)<\/text>/g,'').replace(/#3d3d3f/g,'#26262b').replace(/#5c5c60/g,'#4a4a52').replace(/#2a0b0b/g,'#0d0d10').replace('</svg>',lab+'</svg>');
 }
 /* linee nel tempo: S = [[colore, [[giorno, valore]…]]…], da-a = periodo messo in evidenza */
 function riLin(S,W,H,da,a){
@@ -6330,7 +6335,7 @@ function riDom(html){
   const d=new DOMParser().parseFromString('<div class="pages">'+html+'</div>','text/html').body.firstChild;
   d.querySelectorAll('script,iframe,object,embed,link,style,foreignObject,form').forEach(e=>e.remove());
   d.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^(href|xlink:href|srcdoc|data-a)$/i.test(a.name)||a.name==='style'&&/url\(/i.test(a.value)||a.name==='src'&&!/^(logo\.png|logo-nome\.png|medaglie\/\w+\.webp)$/.test(a.value))e.removeAttribute(a.name);}));
-  d.querySelectorAll('[data-om]').forEach(e=>{const o=Object.fromEntries(e.dataset.om.split(',').map(x=>x.split(':')));e.innerHTML=bodySVG({},e.dataset.sex,id=>RI_COL[+o[MUS_G[id]]]||RI_COL[0]);});
+  d.querySelectorAll('[data-om]').forEach(e=>{const o=Object.fromEntries(e.dataset.om.split(',').map(x=>x.split(':')));e.innerHTML=bodySVG({},e.dataset.sex,id=>RI_COL[+o[MUS_F[id]]]||RI_COL[0]);});
   d.querySelectorAll('[data-fig]').forEach(e=>{e.innerHTML=riFig(e.dataset.fig,e.dataset.sex);const l=e.nextElementSibling;if(l&&l.matches('.leg'))l.querySelectorAll('i').forEach(i=>{const k=RI_ROS.findIndex(c=>(i.getAttribute('style')||'').includes(c));if(k>=0)i.style.background=riRos()[k];});});
   return document.adoptNode(d);
 }
@@ -6640,7 +6645,7 @@ const pagDi=l=>w.s.find(q=>q[0]===l),dato=l=>{const s=pagDi(l);return s&&s[3]&&t
 const A='#f00',B='#0f0',FC='"Avenir Next Condensed","DIN Condensed",Impact,sans-serif';
 const rr=(x,a,b,w,h,r,c=A)=>{x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill();},ci=(x,a,b,r,c=A)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,TAU);x.fill();},an=(x,a,b,r,w,c=A,f=0,t=TAU)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(a,b,r,f,t);x.stroke();},po=(x,q,c=A)=>{x.fillStyle=c;x.beginPath();q.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fill();},li=(x,q,w,c=A)=>{x.strokeStyle=c;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();q.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();},via=(x,f)=>{x.globalCompositeOperation='destination-out';f();x.globalCompositeOperation='source-over';};
 const scr=(x,s,a,b,w,h,c=A)=>{x.save();x.translate(a,b);x.scale(.01,.01);x.textAlign='center';x.textBaseline='middle';x.font='900 100px '+FC;const z=Math.min(100*w*100/x.measureText(s).width,h*138);x.font='900 '+z+'px '+FC;x.fillStyle=c;x.fillText(s,0,z*.04);x.restore();};
-const corpo=(x,l)=>{const mus=l.split(','),f=sexNow()==='f',L=mus.some(m=>BODY_FRONT.some(q=>MUS_G[q[0]]===m)&&m!=='tricipiti')?BODY_FRONT:BODY_BACK,OM=BODY_SIL.map((d,i)=>['',f?femPath(d,i===3):d]).concat(L.map(q=>[MUS_G[q[0]],f?q[2]||femPath(q[1],q[0]!=='ss'&&FEM_ARM.includes(MUS_G[q[0]])):q[1]]));
+const corpo=(x,l)=>{const mus=l.split(','),f=sexNow()==='f',L=mus.some(m=>BODY_FRONT.some(q=>MUS_F[q[0]]===m)&&!/^(tricipiti|dorso)$/.test(m))?BODY_FRONT:BODY_BACK,OM=BODY_SIL.map((d,i)=>['',f?femPath(d,i===3):d]).concat(L.map(q=>[MUS_F[q[0]],f?q[2]||femPath(q[1],!/^(ss|pr)$/.test(q[0])&&FEM_ARM.includes(MUS_G[q[0]])):q[1]]));
   [1,-1].forEach(s=>{x.save();const k=1.88/403;x.scale(k*s,k);x.translate(0,-192);OM.forEach(([m,d])=>{const p=new Path2D(d);x.fillStyle=mus.includes(m)?B:A;x.fill(p);if(m)via(x,()=>{x.lineWidth=2.7;x.stroke(p);});});x.restore();});};
 const FIG={
   oltr:x=>{po(x,[[0,-.96],[.56,-.32],[.25,-.32],[.25,.94],[-.25,.94],[-.25,-.32],[-.56,-.32]]);[-1,1].forEach(s=>{x.save();x.translate(s*.36,.3);x.rotate(s*-.3);rr(x,s>0?0:-.62,-.1,.62,.2,.05,B);x.restore();});po(x,[[-.42,-.02],[-.3,-.12],[-.34,.06]],B);po(x,[[.44,-.06],[.34,-.18],[.33,.02]],B);},
@@ -7081,7 +7086,7 @@ function riCop(x,st){
   const [pid,k]=x.key.split(':'),p=plan(pid);
   try{const C=p&&riCtx(p,+k),a=C&&C.a&&calc(C.a),b=C&&C.real&&calc(C.b),s=v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v));if(a&&b){if(a.bf!=null&&b.bf!=null)T.push([s(b.bf-a.bf),'punti di massa grassa']);if(a.lean!=null&&b.lean!=null)T.push([s(b.lean-a.lean)+' kg','di massa magra']);}}catch(e){}
   return '<div class="loc rh" data-m="rimenu" data-lp="'+esc(x.id)+'">'+dotsM('rimenu',{id:x.id},x.title)+'<small>Ultimo resoconto</small><h2>'+esc(x.title)+'</h2><small>'+esc(x.sub)+'</small>'+(x.goal?'<small>'+esc(x.goal)+'</small>':'')+
-    '<div class="vt">'+(x.fin?'<b>'+ +x.fin+'</b><i>/10</i>':'')+'</div>'+(F?'<div class="fg">'+bodySVG({},null,k=>MUS_T[[0,0,0,1,2,3][lv[MUS_G[k]]||0]]).replace('0 0 400 436','4 10 392 404')+'</div>':'')+'<button class="rhgo" data-a="riopen" data-id="'+esc(x.id)+'">Apri resoconto</button></div>'+
+    '<div class="vt">'+(x.fin?'<b>'+ +x.fin+'</b><i>/10</i>':'')+'</div>'+(F?'<div class="fg">'+bodySVG({},null,k=>MUS_T[[0,0,0,1,2,3][lv[MUS_F[k]]||0]]).replace('0 0 400 436','4 10 392 404')+'</div>':'')+'<button class="rhgo" data-a="riopen" data-id="'+esc(x.id)+'">Apri resoconto</button></div>'+
     (x.mis?'<div class="card rimis">'+st(x)+'</div>':'')+(T.length?'<div class="tl" style="--n:'+T.length+'">'+T.map(q=>'<div><b>'+q[0]+'</b><span>'+q[1]+'</span></div>').join('')+'</div>':'');
 }
 // il prossimo: finito e in attesa di misure e test, oppure quante settimane mancano
@@ -7472,7 +7477,7 @@ function trDone(m){
   return '<button class="trx" data-a="finetest" aria-label="Chiudi">✕</button><h2>'+(t.gara?'Prova salvata ✓':'Test salvato ✓')+'</h2>'+(t.gara?'<div class="tot"><b>'+fmtW(gTot(t).kg)+' <small>kg</small></b><p>Totale streetlifting'+(gParz(t)?' '+gParz(t):'')+'</p></div>':'')+'<p class="muted">'+longDate(t.date)+(t.peso?' · peso '+f2(t.peso)+' kg':'')+'</p>'+
     (gl.length?'<h3>Le tue coppe</h3><div class="cups">'+gl.map(g=>'<div>'+gMedal(g,72)+'<b>'+esc(g.name)+'</b><small>'+'Coppa '+gLevel(g)+(g.val!=null?' · '+gNum(g.val,g.unit):'')+'</small></div>').join('')+'</div>':'')+
     trCmp(t,gl)+(cv?'<h3>Forza stimata</h3>'+cv:'')+
-    '<h3>Forza dai test</h3>'+bodySVG(mu.out)+stdLegend()+(mu.bw?'':'<div class="hint">Serve il tuo peso corporeo per colorare i muscoli.</div>')+lostCard()+
+    '<h3>Forza dai test</h3>'+bodySVG(mu.mu)+stdLegend()+(mu.bw?'':'<div class="hint">Serve il tuo peso corporeo per colorare i muscoli.</div>')+lostCard()+
     '<button class="big primary" data-a="finetest">Fatto</button>';
 }
 // finito un tentativo: sei minuti, poi il prossimo; dopo il terzo si passa all'alzata dopo
@@ -8298,10 +8303,10 @@ function subsOf(p,dayId){const o={};db.sessions.forEach(s=>{if(s.planId===p.id&&
 // l: esercizi già in quel giorno; ok: quali nomi si possono proporre
 // lg: se non c'è niente di simile, 1 stesso gruppo di muscoli, 2 esercizi dove quel muscolo aiuta
 function subList(l,o,ok=gymOk,lg=0){
-  const w=exDet(o),nm=n=>exInfo(n).n||n.toLowerCase().trim(),no=new Set(l.concat(o).map(e=>nm(e.name))),mine=new Set();
+  const gr=x=>({...x,m:x.m.some(k=>!MUS_P.test(k))?x.m.filter(k=>!MUS_P.test(k)):x.m,a:x.a.filter(k=>!MUS_P.test(k)&&!(x.f||'').includes(k))}),w=gr(exDet(o)),nm=n=>exInfo(n).n||n.toLowerCase().trim(),no=new Set(l.concat(o).map(e=>nm(e.name))),mine=new Set();
   db.plans.forEach(p=>p.days.forEach(d=>d.exercises.concat(subsOf(p,d.id)).forEach(e=>mine.add(e.name))));
   const g=MUS_G[w.m[0]],si=q=>!lg?q.m.includes(w.m[0]):!!g&&q[lg>1?'a':'m'].some(k=>MUS_G[k]===g);
-  const v=n=>{const q=exInfo(n);return si(q)?q.m.filter(k=>w.m.includes(k)).length*3-q.m.filter(k=>!w.m.includes(k)).length*2+q.a.filter(k=>w.a.includes(k)).length+(o.type==='c'?q.c?3:0:q.C?-5:0):-99;};
+  const v=n=>{const q=gr(exInfo(n));return si(q)?q.m.filter(k=>w.m.includes(k)).length*3-q.m.filter(k=>!w.m.includes(k)).length*2+q.a.filter(k=>w.a.includes(k)).length+(o.type==='c'?q.c?3:0:q.C?-5:0):-99;};
   const seen=new Set();
   return [...mine].map(n=>[n,v(n)+3]).concat(Object.keys(EXL).map(n=>[n,v(n)])).filter(([n,k])=>k>-50&&ok(n)&&!no.has(nm(n))&&!seen.has(nm(n))&&seen.add(nm(n))).sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]);
 }
