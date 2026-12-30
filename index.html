@@ -111,7 +111,7 @@ h1 .gear{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px
 .gunit,.grow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.grow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 10px;margin:8px 0}.grow span{flex:1}.grow .grip{touch-action:none;cursor:grab;font-style:normal;font-size:26px;padding:4px 10px}.grow button{min-width:44px}
 .rvoti{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0}.rvoti div{text-align:center;width:36px}.rvoti i{display:block;background:var(--ac);border-radius:6px 6px 0 0}.rvoti b{font-size:12px}.rvoti small{display:block;font-size:11px;color:var(--mu)}
 .mrow svg{width:22px;height:22px;flex:0 0 22px;color:var(--wa)}
-.daybody{max-width:300px;margin:10px auto 0}
+.daybody{max-width:300px;margin:10px auto 0}.daybody:has(.piu){display:grid}.daybody>svg{grid-area:1/1}.piu{fill:var(--batt,#fff);pointer-events:none}.pq{position:relative}.pq::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--batt,#fff)}.piu,.pq::after{opacity:.3;animation:batt 2.4s ease-in-out 1.2s infinite backwards}@keyframes batt{0%,45%,100%{opacity:0}10%,30%{opacity:.38}20%{opacity:.05}}
 /* la copertina di Allenati e di Test massimali: sempre alta uguale, così cambiando giorno l'omino non si muove e il tasto resta in vista */
 .loc{--g:var(--acp);--t:var(--on);--f:#0d0b0e;--ft:#fff;--H:clamp(292px,calc(100svh/var(--tz,1) - 378px),430px);position:relative;overflow:hidden;box-sizing:border-box;height:var(--H);display:flex;flex-direction:column;border-radius:28px;padding:16px 14px 14px;margin:0 0 12px;text-align:left;color:var(--t);background:linear-gradient(to top,var(--f) 74px,transparent 150px),linear-gradient(130deg,var(--g) 42%,var(--f) 74%);box-shadow:inset 0 1px .5px #ffffff66,0 12px 32px color-mix(in srgb,var(--g) 30%,transparent)}
 .loc.mx{height:calc(var(--H) + 30px)}.locf+small{margin:-4px 0 10px;text-align:center}
@@ -545,7 +545,7 @@ button.on small{opacity:1!important}.ptabs .on b i{color:var(--on)!important}
 #modal .prow{background:var(--bg)}
 /* ---- tema chiaro: segue l'aspetto scelto su iPhone. Restano scuri il PDF, i premi e il racconto dell'anno ---- */
 @media (prefers-color-scheme:light){
-:root{--lb1:var(--lbl1,#77777f);--lb2:var(--lbl2,#46464c);--bg:#f2f2f6;--card:#fff;--card2:#ececf1;--tx:#1b1b1e;--mu:#62626a;--ac:var(--acc);--acp:var(--accp);--on:var(--onc);--act:var(--acl);--m0:#dadae0;--m1:var(--lm1);--m2:var(--lm2);--m3:var(--lm3);--wa:#7a4e00;--rd:#b81d15;--ok:#116b2f;--bd:#d3d3da;--bar:#55555c;--gm:55%}
+:root{--batt:#000;--lb1:var(--lbl1,#77777f);--lb2:var(--lbl2,#46464c);--bg:#f2f2f6;--card:#fff;--card2:#ececf1;--tx:#1b1b1e;--mu:#62626a;--ac:var(--acc);--acp:var(--accp);--on:var(--onc);--act:var(--acl);--m0:#dadae0;--m1:var(--lm1);--m2:var(--lm2);--m3:var(--lm3);--wa:#7a4e00;--rd:#b81d15;--ok:#116b2f;--bd:#d3d3da;--bar:#55555c;--gm:55%}
 .mdays i.test:not(.on){color:#fff;text-shadow:0 0 3px #000}
 html,body{background:#e9e9ee}body .dpr>div small.su{color:#8a6100}
 button.big:not(.primary),.row>button:not(.primary),.gear,.sgear,.tophead button:not(.primary){background:#fff;border:1.5px solid #c3c3cd}table.mt:not(.mx) thead th{background:#e4e4ea}button.bk{background:#fff!important}.info{color:var(--mu)}
@@ -776,7 +776,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=153; // da aumentare insieme a CACHE in sw.js
+const VER=154; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -3631,7 +3631,7 @@ function renderAfter(){
   return '<h1>Ben fatto!</h1><div class="card"><b>'+esc(d.title)+'</b><div class="muted">Settimana '+s.week+' · '+esc(fmtDate(s.start))+'</div>'+(s.comment?'<p>'+esc(s.comment)+'</p>':'')+'</div>'+
     dopoAll(s,d,list)+'<h2>Andamento degli esercizi</h2><p class="muted">I grafici con l’allenamento di oggi in evidenza.</p>'+inGym(gymDi(s),()=>exCards(d,list))+(s.cd&&s.cd.done?cCharts(finishedOf(p.id)):'')+lostCard()+done;
 }
-// oggi e l'ultima volta che si è fatto quel giorno: muscoli (oro = più forte dell'ultima volta), esercizi, chili, serie per muscolo
+// oggi e l'ultima volta che si è fatto quel giorno: muscoli (battono = più forti dell'ultima volta), esercizi, chili, serie per muscolo
 function dopoAll(s,d,list){
   const val=(x,e)=>(x.s.data[e.id]||[]).slice(0,setsOf(e)).map((c,i)=>{
     if(!c||c.sk)return null;
@@ -3654,10 +3654,11 @@ function dopoAll(s,d,list){
   if(!righe)return '';
   const pesi=fatti.filter(e=>!e.cl),spiega='<p class="muted">'+(pesi.length?'Le barre sono la <b>forza stimata</b>: quanto potresti sollevare una volta sola, calcolato da peso e ripetizioni. Per questo 17,5 kg × 10 vale più di 15 kg × 13, anche se i chili in totale sono meno.'+(pesi.some(lato)?' I due lati sono sommati.':''):'')+(pesi.length<fatti.length?(pesi.length?' A corpo libero contano':'Le barre sono')+' le ripetizioni.':'')+'</p>';
   const w=dayWork({exercises:fatti}),MS={};fatti.forEach(e=>{const P=exMain(e);exMus(e).forEach(m=>MS[m]=(MS[m]||0)+e.sets*(P.includes(m)?1:.5));});
-  const body=bodySVG({},null,k=>su.has(k)&&w(k)?'url(#oro'+w(k)+')':MUS_T[w(k)]).replace('>','><defs>'+[1,2,3].map(i=>'<linearGradient id="oro'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#ffd54a"/><stop offset=".95" style="stop-color:'+MUS_T[i]+'"/></linearGradient>').join('')+'</defs>');
+  // il velo che batte sui muscoli più forti: un disegno a parte, così si anima solo la trasparenza e sotto resta il colore del livello
+  const body=bodySVG({},null,k=>MUS_T[w(k)])+(su.size?'<svg class="musc piu" viewBox="0 0 400 436">'+[0,1].map(i=>{const g=omi().m[i].filter(x=>su.has(x[0])&&w(x[0])).map(x=>'<path d="'+x[1]+'"/>').join('');return '<g transform="translate('+(i?300:100)+',16)">'+g+'<g transform="scale(-1,1)">'+g+'</g></g>';}).join('')+'</svg>':'');
   const mus=MUSCLES.filter(m=>MS[m[0]]).map(m=>[m[1],MS[m[0]]]).sort((a,b)=>b[1]-a[1]),mt=mus[0][1];
   const kg=prima.slice(-7).concat(oggi).map(x=>({d:x.s.start,o:x===oggi,v:x.d.exercises.reduce((t,e)=>t+(e.type==='c'?0:sum(val(x,e))),0)})),kt=Math.max(...kg.map(q=>q.v));
-  return '<div class="card"><h2>Muscoli allenati</h2><div class="daybody">'+body+'</div><div class="trleg">'+['poco','medio','molto'].map((t,i)=>'<span><i style="background:'+MUS_T[i+1]+'"></i>'+t+'</span>').join('')+(su.size?'<span><i style="background:#ffd54a"></i>più forte dell’ultima volta</span>':'')+'</div></div>'+
+  return '<div class="card"><h2>Muscoli allenati</h2><div class="daybody">'+body+'</div><div class="trleg">'+['poco','medio','molto'].map((t,i)=>'<span><i style="background:'+MUS_T[i+1]+'"></i>'+t+'</span>').join('')+(su.size?'<span><i class="pq" style="background:var(--m3)"></i>più forte dell’ultima volta</span>':'')+'</div></div>'+
     '<div class="card anim"><h2>Oggi e l’ultima volta</h2>'+spiega+'<div class="trleg"><span><i style="background:var(--mu)"></i>ultima volta</span><span><i style="background:var(--ac)"></i>oggi</span>'+(su.size?'<span><i style="background:#ffd54a"></i>oggi, più forte</span>':'')+'</div>'+righe+'</div>'+
     d.exercises.map((e,i)=>ssGroup(d,i)[0]===i?specchio(ssGroup(d,i).map(k=>d.exercises[k]),s):'').join('')+
     (kg.length>1&&kt?'<div class="card anim"><h2>Chili sollevati in questo giorno</h2><div class="dpk">'+kg.map((q,i)=>'<div class="'+(q.o?'og':'')+'"><b>'+(Math.round(q.v/100)/10).toLocaleString('it-IT')+'</b><i class="su" style="--t:'+i*.08+'s;height:'+Math.max(2,q.v/kt*110)+'px"></i><small>'+(q.o?'oggi':shortDate(q.d))+'</small></div>').join('')+'</div><p class="muted">In migliaia di chili.</p></div>':'')+
@@ -4801,7 +4802,7 @@ const OMI={m:{s:["M0 -9 C20.7 -8.9 19.5 13.3 16.4 28 C15.8 30.7 14 33.6 13.7 36.
 const omi=s=>OMI[(s||sexNow())==='f'?'f':'m'];
 function bodySVG(out,sex,color,tap){
   const o=omi(sex),cs=[],mus=list=>list.map(x=>{
-    const c=color?color(x[0]):muscleColor(x[0],out),l=tap?0:color?+(/(?:--m|#oro)([123])\)$/.exec(c)||[])[1]||0:out[x[0]]?Math.min(3,Math.ceil((out[x[0]][0]+1)/2)):0;cs.push(c);
+    const c=color?color(x[0]):muscleColor(x[0],out),l=tap?0:color?+(/--m([123])\)$/.exec(c)||[])[1]||0:out[x[0]]?Math.min(3,Math.ceil((out[x[0]][0]+1)/2)):0;cs.push(c);
     const P=(c,k)=>'<path'+k+' d="'+x[1]+'" fill="'+c+'" stroke="#1d1d1f" stroke-width=".9" stroke-linejoin="round"/>';
     return (l?P(MUS_T[0],''):'')+P(c,(l?' class="l'+l+'"':'')+(tap?' data-a="xmus" data-m="'+x[0]+'"':''));}).join('');
   const both=g=>'<g>'+g+'</g><g transform="scale(-1,1)">'+g+'</g>';
