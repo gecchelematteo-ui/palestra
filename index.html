@@ -463,6 +463,10 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .cp{position:relative;display:block;overflow:hidden;border:1px solid #ffffff2a;border-radius:28px;padding:0;color:#fff;text-align:left;background:linear-gradient(160deg,var(--cp),#17171f)}.cv .cp{flex:none;width:84%;height:clamp(300px,calc(100dvh - 400px),440px);scroll-snap-align:start}.cv .cp:only-child{width:100%}
 .cp .musc{position:absolute;right:6px;top:10px;width:auto;height:60%;margin:0;opacity:.9}.cp .tx{position:absolute;left:18px;right:18px;bottom:16px}.cp .tx b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:29px;line-height:1.17;padding-bottom:3px;font-weight:800;margin-bottom:2px;text-shadow:0 2px 8px #000}.cp small{display:block;font-size:14px;color:#fff;opacity:.92;text-shadow:0 1px 4px #000}
 .cp .badge{position:absolute;left:16px;top:16px;margin:0;background:#123d22;color:#4ade80}.wkb{display:flex;gap:4px;margin:9px 0 5px;text-decoration:none}.wkb i{flex:1;height:7px;border-radius:4px;background:#ffffff3b;overflow:hidden}.wkb em{display:block;height:100%;border-radius:4px;background:#fff}
+.cp .cyo{position:absolute!important;inset:0;width:100%;height:100%;margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;background:none!important;box-shadow:none!important;transform:none!important}.cp .badge.nx{background:#3d3212;color:#fbbf24}.nmb{margin:6px 0 10px}
+.cyt{margin:14px 2px 5px;font-size:13.5px;color:var(--mu)}.cyt b{color:var(--tx);font-size:15px;margin-right:4px}.cyb{display:flex;gap:3px}.cyb span{min-width:0;overflow:hidden;white-space:nowrap;text-align:center;color:#fff;font-weight:700;font-size:13.5px;padding:8px 0;border-radius:9px}.cyb .on{box-shadow:inset 0 0 0 2px #fbbf24}
+.cyg{position:relative}.cyg svg{display:block;width:100%;height:auto}.cyg>div:not(.lgf){position:absolute;inset:0 0 auto;aspect-ratio:344/156;display:flex}.cyg button{flex:1;min-width:0;min-height:0;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;background:none!important;box-shadow:none!important}.cyg button.on{box-shadow:inset 0 0 0 2px #fbbf24!important}
+.cyd{background:var(--card2);border-radius:18px;padding:12px 14px;margin:10px 0}.cyd p{margin:4px 0 0}.cyd h3{margin:12px 0 2px;font-size:15px}.cyd h3 small{font-weight:500;color:var(--mu)}.cyd em{font-style:normal;font-size:12px;background:#fbbf24;color:#1b1b1b;border-radius:99px;padding:2px 8px;margin-left:4px}
 /* schermata Schede a scaffali */
 .skf{display:flex;gap:7px;overflow-x:auto;margin:0 -14px 14px;padding:2px 14px;scrollbar-width:none}.skf::-webkit-scrollbar,.scl::-webkit-scrollbar{display:none}.skf button{flex:none;width:auto;min-height:44px;margin:0;padding:0 16px;border-radius:99px;font-size:15px;font-weight:650;display:flex;align-items:center;gap:5px;background:var(--v-luce),var(--card2);border-color:transparent;box-shadow:var(--v-bordo);color:var(--tx)}.skf button.on{background:linear-gradient(180deg,#ffffff24,#ffffff00 60%),var(--acp);color:var(--on)}
 .ste{width:18px;height:18px;fill:#ffc93d;flex:none}.cp>.ste{position:absolute;left:18px;top:18px;width:24px;height:24px;filter:drop-shadow(0 1px 2px #0009)}.cp>.badge+.ste{left:92px}.cp.mc>.ste{left:9px;top:9px;width:18px;height:18px}.cp.rig>.ste{position:static;width:20px;height:20px}
@@ -801,7 +805,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=156; // da aumentare insieme a CACHE in sw.js
+const VER=157; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1093,6 +1097,7 @@ function sano(d){
   ['person','goals','pview','gym','gord','ghid','gs','exn','wraps','testRun'].forEach(k=>{if(d[k]!=null&&!ob(d[k]))delete d[k];});if(d.person&&d.person.cal!=null)d.person.cal=calPul(d.person.cal);
   ['testEx','testOff','nomi','misTiles','riNo','gyms'].forEach(k=>{if(d[k]!=null&&!Array.isArray(d[k]))delete d[k];});
   if(!d.plans.some(p=>p.id===d.activePlanId))d.activePlanId=d.plans.length?d.plans[d.plans.length-1].id:null;
+  if(!d.plans.some(p=>p.id===d.next))delete d.next;
   if(!d.sessions.some(s=>s.id===d.currentSessionId))d.currentSessionId=null;
   if(!(Number.isInteger(d.corda)&&d.corda>=0&&d.corda<=6))delete d.corda;
   return persi;
@@ -1259,6 +1264,11 @@ function animOmini(tutto){
   OMS=k;OMC=l.map(e=>e.dataset.c);if(!tutto&&n.length)animCharts(null,n);
 }
 // le copertine: il puntino segue lo scorrimento
+const nextPlan=()=>db.next&&db.next!==db.activePlanId&&plan(db.next)||null;
+const nxB=p=>!activePlan()||p.id===db.activePlanId||!p.days.some(d=>d.exercises.length)?'':'<button class="big fa" data-a="nxset" data-p="'+p.id+'">'+(p===nextPlan()?'Parte dopo quella in uso ✓<small>Tocca per annullare</small>':'Falla partire dopo quella in uso')+'</button>';
+// a fine scheda: la prossima già scelta, da confermare, o un'altra delle proprie
+const nxFine=()=>{const p=activePlan(),n=nextPlan(),al=db.plans.some(q=>q!==p&&q.days.some(d=>d.exercises.length));return !p||weekNow(p)<=totW(p)||!al?'':n?'<div class="hint"><b>La prossima scheda</b><p>Avevi scelto «'+esc(n.name)+'». La faccio partire?</p><button class="big primary" data-a="nxgo" data-p="'+n.id+'">Sì, fai partire «'+esc(n.name)+'»</button><button class="big" data-a="nxsel">Scegli un’altra</button></div>':'<button class="big" data-a="nxsel">Passa a un’altra delle tue schede</button>';};
+const nxSel=()=>'<h2>Quale scheda parte adesso?</h2><div class="sugl xml">'+db.plans.filter(p=>p.id!==db.activePlanId&&p.days.some(d=>d.exercises.length)).map(p=>'<button data-a="nxgo" data-p="'+p.id+'"><span>'+esc(p.name)+'<small>'+tipoN(p)+' · '+obP(p)+' · '+gioN(p.days.length)+'</small></span></button>').join('')+'</div><button class="big bk" data-a="closemodal">Annulla</button>';
 const usaB=p=>p.id===db.activePlanId?'<button class="big" disabled>In uso</button>':'<button class="big primary" data-a="setactive" data-p="'+p.id+'">Usa</button>';
 const cvDots=cv=>{const l=[...cv.children],x=cv.scrollLeft+l[0]?.offsetLeft,i=l.reduce((b,c,k)=>Math.abs(c.offsetLeft-x)<Math.abs(l[b].offsetLeft-x)?k:b,0);document.querySelectorAll('.cvd i').forEach((d,k)=>d.classList.toggle('on',k===i));const u=$('.cvu'),p=db.plans[i];if(u&&p&&u.dataset.p!==p.id){u.dataset.p=p.id;u.innerHTML=usaB(p);}return i;};
 document.addEventListener('scroll',e=>{const c=e.target;if(c.className==='cv')ui.cvi=cvDots(c);},{capture:true,passive:true});
@@ -2499,7 +2509,7 @@ function renderHome(){
   const p=activePlan();
   if(!p||!p.days.length)return homeHead()+'<div class="card"><h2>Ti serve una scheda</h2><p class="muted">Per allenarti serve una scheda. L’app può crearla per te dai tuoi obiettivi e dai giorni che hai.</p><button class="big primary" data-a="newplan" data-s="auto">Creala per me</button><button class="big" data-a="pronte">Scheda pronta</button><button class="big" data-a="newplan" data-s="man">Scrivila tu</button><button class="big" data-a="impa">Importa una scheda</button></div>'+libB();
   const w=weekNow(p);
-  if(w>totW(p))return homeHead()+banner()+'<div class="card"><h2>Scheda completata 🎉</h2><p class="muted">Le '+totW(p)+' settimane di «'+esc(p.name)+'» sono finite. Puoi aggiornarla in base a com’è andata, continuare così o crearne una nuova dalla sezione Schede.</p><button class="big primary" data-a="upd" data-p="'+p.id+'">Aggiorna questa scheda</button><button class="big" data-a="pcont">Continua per altre '+wksOf(p)+' settimane</button></div>'+libB();
+  if(w>totW(p))return homeHead()+banner()+'<div class="card"><h2>Scheda completata 🎉</h2><p class="muted">Le '+totW(p)+' settimane di «'+esc(p.name)+'» sono finite. Puoi aggiornarla in base a com’è andata, continuare così o crearne una nuova dalla sezione Schede.</p>'+nxFine()+'<button class="big'+(nextPlan()?'':' primary')+'" data-a="upd" data-p="'+p.id+'">Aggiorna questa scheda</button><button class="big" data-a="pcont">Continua per altre '+wksOf(p)+' settimane</button></div>'+libB();
   const di=nextDayIdx(p),d=p.days[di];
   const f=finishedOf(p.id).filter(x=>!x.skipped),last=f[f.length-1];
   const never=!db.lastExport,old=db.lastExport&&(Date.now()-new Date(db.lastExport))>14*864e5;
@@ -5701,11 +5711,13 @@ function goalModal(m){
     const b=(a,t,c)=>'<button class="big '+c+'" data-a="'+a+'" data-id="'+esc(x.id)+'">'+t+'</button>';
     return '<h2>'+esc(x.title)+'</h2><p class="muted">'+esc(x.sub)+'</p>'+b('riopen','Apri','primary')+b('rishare','Condividi il PDF','')+b('rdel','Elimina','danger')+'<button class="big bk" data-a="closemodal">Annulla</button>';
   }
+  if(m.t==='cicli')return cicliM(m);
+  if(m.t==='nxsel')return nxSel();
   if(m.t==='plmenu'||m.t==='plren'){
     const p=plan(m.id);if(!p)return '<button class="big" data-a="closemodal">Chiudi</button>';
-    if(m.t==='plren')return '<h2>Rinomina la scheda</h2><input data-ch="pren:'+p.id+'" value="'+esc(p.name)+'" aria-label="Nome scheda"><button class="big primary" data-a="closemodal">Fatto</button>';
+    if(m.t==='plren')return '<h2>Rinomina la scheda</h2><input data-ch="pren:'+p.id+'" value="'+esc(p.name)+'" aria-label="Nome scheda">'+nomeB(m,p)+'<button class="big primary" data-a="closemodal">Fatto</button>';
     const c=colP(p),ha=p.days.some(d=>d.exercises.length),b=(a,t,c='')=>'<button class="'+c+'" data-a="'+a+'" data-p="'+p.id+'">'+t+'</button>';
-    return (p.id===db.activePlanId?'':b('setactive','Usa questa scheda'))+b('pledit','Cambia gli esercizi')+(ha?b('edata','Correggi i pesi registrati')+b('pshare','Condividi'):'')+b('dupplan','Duplica')+b('plren','Rinomina')+b('plfav',p.fav?'Togli dalle preferite':'Aggiungi alle preferite')+b('pltipo','Cambia tipo')+(db.plans[0]===p||db.plans.length>3&&skM()!=='ord'?'':b('pltop','Porta in cima'))+
+    return (p.id===db.activePlanId?'':b('setactive','Usa questa scheda')+(activePlan()&&ha?b('nxset',p===nextPlan()?'Non farla partire dopo':'Falla partire dopo quella in uso'):''))+b('pledit','Cambia gli esercizi')+(ha?b('edata','Correggi i pesi registrati')+b('pshare','Condividi'):'')+b('dupplan','Duplica')+b('plren','Rinomina')+b('plfav',p.fav?'Togli dalle preferite':'Aggiungi alle preferite')+b('pltipo','Cambia tipo')+(db.plans[0]===p||db.plans.length>3&&skM()!=='ord'?'':b('pltop','Porta in cima'))+
       '<div class="cols7"><small>Colore</small>'+COPE.map((q,i)=>'<button style="--cp:'+q+'" data-a="pcolv" data-p="'+p.id+'" data-c="'+q+'" aria-label="Colore '+(i+1)+'" aria-pressed="'+(q===c)+'"></button>').join('')+'</div>'+b('delplan','Elimina','danger');
   }
   if(m.t==='pltipo'){const p=plan(m.p);return '<h2>Che tipo di scheda è?</h2><p class="muted">'+esc(p.name)+'</p><div class="cgr pic">'+TIPI.map(t=>{const on=t[0]===tipoP(p);return '<button class="'+(on?'on':'')+'" data-a="pltipo" data-p="'+p.id+'" data-v="'+t[0]+'" aria-pressed="'+on+'">'+tpPic(t[0])+'<span><b>'+t[2]+'</b></span>'+(on?'<i class="cgv">✓</i>':'')+'</button>';}).join('')+'</div><button class="big primary" data-a="closemodal">Fatto</button>';}
@@ -6077,7 +6089,7 @@ function tPer(p){
 const tNm=id=>TESTS.find(t=>t[0]===id)[1],tNmk=l=>elenco(l.map(id=>tNm(id).replace(' max rep','').toLowerCase())),nTre=n=>['','','due','tre','quattro'][n];
 const tDur=l=>'circa '+(T4.includes(l[0])?['','20 minuti','mezz’ora','40 minuti','un’ora']:['','10 minuti','15 minuti','20 minuti'])[l.length];
 // chi ha già fatto un test da al massimo 2 settimane non lo rifà: serve da fine per la scheda vecchia e da inizio per la nuova
-const tFresco=id=>testsSorted().filter(t=>t.v[id]!=null&&t.date>=addDays(today(),-14)).map(t=>t.date).pop();
+const tFresco=(id,dal=addDays(today(),-14))=>testsSorted().filter(t=>t.v[id]!=null&&t.date>=dal).map(t=>t.date).pop();
 // data in cui la scheda ha finito il ciclo k (ultimo giorno dell'ultima settimana), oppure null
 function endOf(p,k=1){
   if(!p.days.length)return null;
@@ -6142,52 +6154,73 @@ function pending(){
 }
 function banner(){
   const b=pending();
-  return b&&!b.si?'<div class="banner"><b>Da fare: '+b.mis+'</b><div class="muted">Hai finito '+(b.k>1?'altre ':'le ')+wksOf(b.p)+' settimane di «'+esc(b.p.name)+'».'+(b.lim?' Hai tempo fino '+giornoM(b.lim,'al')+', poi il resoconto esce lo stesso, meno dettagliato.':'')+'</div><button class="big primary" data-a="pdo">Fai ora</button><button class="big" data-a="pno">No, mostra il resoconto</button></div>':baseDa()?'<div class="banner"><b>Prima di iniziare: '+(q=>elenco([!q.meas&&'le misure',!q.test&&(garaP(activePlan())?'la prova di gara':'i test massimali')].filter(Boolean)))(baseOk())+'</b><div class="muted">Così a fine scheda vedi quanto ha funzionato su di te.</div><button class="big" data-a="pini">Vedi cosa fare</button></div>':'';
+  return b&&!b.si?'<div class="banner"><b>Da fare: '+b.mis+'</b><div class="muted">Hai finito '+(b.k>1?'altre ':'le ')+wksOf(b.p)+' settimane di «'+esc(b.p.name)+'».'+(b.lim?' Hai tempo fino '+giornoM(b.lim,'al')+', poi il resoconto esce lo stesso, meno dettagliato.':'')+(n=>n?' Nell’elenco ci sono anche i test per iniziare «'+esc(n.name)+'».':'')(iniP(b))+'</div><button class="big primary" data-a="pdo">Fai ora</button><button class="big" data-a="pno">No, mostra il resoconto</button></div>':baseDa()?'<div class="banner"><b>'+(partita()?'Da fare per «'+esc(activePlan().name)+'»: ':'Prima di iniziare: ')+(q=>elenco([!q.meas&&'le misure',!q.test&&(garaP(activePlan())?'la prova di gara':'i test massimali')].filter(Boolean)))(baseOk())+'</b><div class="muted">Così a fine scheda vedi quanto ha funzionato su di te.</div><button class="big" data-a="pini">Vedi cosa fare</button>'+(partita()?'<button class="big" data-a="bvia">No, togli dall’elenco</button>':'')+'</div>':'';
 }
 function afterCheck(){riAuto();if(ui.flow)ui.modal={t:'progend',step:ui.flow==='start'?4:pending()?2:3};}
 // misure e test fatti nelle ultime 2 settimane: bastano come partenza
-const baseOk=()=>{const d=addDays(today(),-14),l=tPer(activePlan()),man=l&&l.filter(id=>!tFresco(id));return {meas:db.meas.some(m=>isComplete(m)&&m.date>=d),test:l?!man.length:db.tests.some(t=>t.date>=d),l,man};};
+const baseOk=()=>{const d=baseDal(),l=tPer(activePlan()),man=l&&l.filter(id=>!tFresco(id,d));return {dal:d,meas:db.meas.some(m=>isComplete(m)&&m.date>=d),test:l?!man.length:db.tests.some(t=>t.date>=d),l,man};};
 // la scheda in uso non è ancora partita e le mancano misure o test: lo si chiede una volta da solo, appena si apre Allenati, poi resta un riquadro sotto «Inizia». Chi preme «Inizia» parte e basta
-const baseDa=()=>{const p=activePlan();if(!p||!p.days.length||finishedOf(p.id).length||p.goal==='solo'&&db.noMis)return null;const b=baseOk();return b.meas&&b.test?null:p;};
+// baseRi: la scheda è arrivata subito dopo un'altra, quindi i test d'inizio rimandati restano in elenco per 2 settimane anche ad allenamenti cominciati
+const partita=()=>{const p=activePlan(),f=p&&finishedOf(p.id)[0];return f?isoDay(f.start):null;},baseDal=()=>addDays(partita()||today(),-14);
+const baseDa=()=>{const p=activePlan(),s=partita();if(!p||!p.days.length||s&&!(p.baseRi&&today()<=addDays(s,DOPO))||p.goal==='solo'&&db.noMis)return null;const b=baseOk();return b.meas&&b.test?null:p;};
 function baseFin(){
   if(ui.modal||ui.tab!=='play'||ui.set||ui.after||curSession()||pausedSession()||$('#carte'))return;
-  const p=baseDa(),b=p&&!p.baseAsked&&pending();if(!p||p.baseAsked||b&&!b.si)return;
-  p.baseAsked=true;save();ui.flow='start';ui.modal={t:'progend',step:4};
+  const p=baseDa();if(!p||p.baseAsked)return;
+  const q=planReps()[0],v=q&&q.p!==p&&!q.lost,no=v&&(q.si||noMis(q))&&repMiss(q);p.baseAsked=true;if(v&&!no)p.baseRi=true;save();
+  if(no)return; // ha già detto di no ai test di fine: resta solo il riquadro
+  ui.flow='start';ui.modal={t:'progend',step:4};
 }
 const tRiga=(id,x,ok)=>'<li><span>'+tNm(id)+'</span><b class="'+(ok?'ok':'')+'">'+x+'</b></li>',tOrd=l=>'<ul class="conl">'+l.map((id,i)=>tRiga(id,i+1+'º')).join('')+'</ul>';
+// un elenco solo quando si passa da una scheda all'altra: giorno 1 chiude la vecchia, giorno 2 apre la nuova; i test in comune si fanno una volta
+const finAp=()=>{const b=pending(),p=activePlan();return b&&!b.si&&p&&b.p!==p?b:null;}; // la vecchia ha ancora qualcosa da fare e ne è già partita un'altra
+const tIni=(b,n,dal)=>n.goal==='solo'&&db.noMis||b.test||!b.man&&!garaP(b.p)?[]:(tPer(n)||[]).filter(id=>!tFresco(id,dal)&&!(b.man||GARA.map(q=>q[0])).includes(id));
+const iniP=b=>{const p=activePlan(),n=b.p===p?nextPlan():baseDa();return n&&tIni(b,n,b.p===p?undefined:baseDal()).length?n:null;};
+const tGiorni=(b,ini,n)=>{const co=(b.man||[]).filter(id=>(tPer(n)||[]).includes(id)),N='«'+esc(n.name)+'»',pl=(l,x)=>l&&l.length===1?x.replace(/ono$/,'e'):x;
+  return (ini.length?'<h3>Giorno 1</h3>':'')+'<p class="muted">'+(b.man?pl(b.man,'Chiudono'):'Chiude')+' «'+esc(b.p.name)+'»'+(co.length?co.length===b.man.length?' e '+pl(co,'aprono')+' '+N:'. '+(co.length>1?'Validi':'Valido')+' anche per '+N+': '+tNmk(co):'')+'.</p>'+(b.man?tOrd(b.man):'<ul class="conl"><li><span>Prova di gara</span></li></ul>')+
+    (ini.length?'<h3>Giorno 2</h3><p class="muted">'+pl(ini,'Aprono').replace('Aprone','Apre')+' '+N+'. Meglio da riposato, in un altro giorno.</p>'+tOrd(ini):'');};
 const tFatti=l=>l.length>1?tNmk(l).replace(/^./,c=>c.toUpperCase())+' li hai già fatti.':{squat:'Lo squat l’hai già fatto.',panca:'La panca piana l’hai già fatta.',stacco:'Lo stacco l’hai già fatto.',military:'Il military press l’hai già fatto.',trazioni:'Le trazioni le hai già fatte.',dips:'I dips li hai già fatti.',pushup:'I piegamenti li hai già fatti.'}[l[0]];
 // il tasto dei test: solo quelli che mancano
 const tTasto=(l,man,pr)=>man.length?'<button class="big fa'+(pr?' primary':'')+'" data-a="tsch" data-l="'+man+'">'+(man.length===l.length?'Test massimali<small>'+(l.length>1?l.length+' esercizi':'1 esercizio')+', '+tDur(l)+'</small>':(man.length>1?'Fai i '+man.length+' che mancano':'Fai quello che manca')+'<small>'+tDur(man).replace('c','C')+'</small>')+'</button>':'';
 function progModal(m){
   if(m.step===1){
     const b=pending(),solo=b&&b.p.goal==='solo';if(!b)return progModal({step:3});
-    return '<h2>Programmazione completata 🎉</h2><p>Hai finito le '+wksOf(b.p)+' settimane. '+(b.man&&!b.test?(b.rif?'Rifai i test dell’inizio, nello stesso ordine: servono al resoconto.':'Fai i test massimali: servono al resoconto e come partenza della prossima scheda.')+(b.meas?'':' Meglio prima le misure, anche in giorni diversi.'):'Vuoi fare '+b.mis+'? Così il resoconto è completo.'+(!b.meas&&!b.test?' Meglio prima le misure, anche in giorni diversi.':''))+(b.lim?' Hai 2 settimane di tempo, fino '+giornoM(b.lim,'al')+'.':'')+'</p>'+(b.man&&!b.test?tOrd(b.man):'')+'<button class="big primary" data-a="pdo">Fai ora</button><button class="big" data-a="pno">No, mostra il resoconto</button>'+(solo?'<button class="big" data-a="pno" data-v="1">Non chiedermelo più</button>':'')+'<p class="muted">Senza, il resoconto è meno dettagliato.'+(b.lim?' Se cambi idea si completa da solo, entro le 2 settimane.':'')+'</p>';
+    return '<h2>Programmazione completata 🎉</h2><p>Hai finito le '+wksOf(b.p)+' settimane. '+(b.man&&!b.test?(b.rif?'Rifai i test dell’inizio, nello stesso ordine: servono al resoconto.':'Fai i test massimali: servono al resoconto e come partenza della prossima scheda.')+(b.meas?'':' Meglio prima le misure, anche in giorni diversi.'):'Vuoi fare '+b.mis+'? Così il resoconto è completo.'+(!b.meas&&!b.test?' Meglio prima le misure, anche in giorni diversi.':''))+(b.lim?' Hai 2 settimane di tempo, fino '+giornoM(b.lim,'al')+'.':'')+'</p>'+(b.test?'':nextPlan()?tGiorni(b,tIni(b,nextPlan()),nextPlan()):b.man?tOrd(b.man):'')+'<button class="big primary" data-a="pdo">Fai ora</button><button class="big" data-a="pno">No, mostra il resoconto</button>'+(solo?'<button class="big" data-a="pno" data-v="1">Non chiedermelo più</button>':'')+'<p class="muted">Senza, il resoconto è meno dettagliato.'+(b.lim?' Se cambi idea si completa da solo, entro le 2 settimane.':'')+'</p>'+(nextPlan()&&nxFine()?'<p class="muted">Poi ti chiedo se far partire «'+esc(nextPlan().name)+'», la prossima che hai scelto.</p>':'');
   }
   const gr=garaP(m.step===4?activePlan():(planReps()[0]||{}).p);
   const mis=(b,pr)=>'<button class="big'+(b.meas||!pr?'':' primary')+'" data-a="mnew">'+(b.meas?'✓ Misure fatte':'Misure')+'</button>';
   const two=b=>mis(b,1)+(b.man?tTasto(b.l||b.man,b.man,1)||'<button class="big" data-a="tnew">✓ Test massimali fatti</button>':'<button class="big'+(b.test?'':' primary')+'" data-a="'+(gr?'tgara':'tnew')+'">'+(b.test?gr?'✓ Prova di gara fatta':'✓ Test massimali fatti':gr?'Prova di gara':'Test massimali')+'</button>');
+  if(m.step===6){const q=planReps()[0];
+    return '<h2>Prima di ripartire</h2><p>Mancano '+repMiss(q)+'. Se li fai ora valgono due volte: come fine di questo giro e come inizio del prossimo.</p>'+(q.man&&q.man.length?tOrd(q.man):'')+'<button class="big primary" data-a="pdo">Fai ora</button><button class="big fa" data-a="pcont" data-s="1">Riparti senza<small>Il prossimo confronto parte dai test che hai già</small></button><button class="big bk" data-a="closemodal">'+FRE+' Indietro</button>';
+  }
   if(m.step===4){
-    const b=baseOk(),p=activePlan(),ok=b.meas&&b.test,solo=p.goal==='solo',via=(pr,s)=>'<button class="big fa'+(pr?' primary':'')+'" data-a="basego">Inizia l’allenamento'+(s?'<small>'+s+'</small>':'')+'</button>',ind='<button class="big bk" data-a="closemodal">'+FRE+' Indietro</button>';
+    const st=partita(),F=finAp(),da=baseDa();
+    if(st&&!F&&!da)return progModal({step:3});
+    if(F&&(!F.test||!da)){
+      const p=activePlan(),ini=da?tIni(F,p,baseDal()):[];
+      return '<h2>'+(st?'Test da fare':'Prima di iniziare «'+esc(p.name)+'»')+'</h2>'+(F.test?'<p>Per il resoconto di «'+esc(F.p.name)+'» mancano solo le misure.</p>':(ini.length?'<p>Sono tutti in un elenco solo, divisi in due giorni.</p>':'')+tGiorni(F,ini,p))+mis(F,1)+(F.test?'':F.man?tTasto(F.man,F.man,1):'<button class="big primary" data-a="'+(garaP(F.p)?'tgara">Prova di gara':'tnew">Test massimali')+'</button>')+
+        (st?'<button class="big" data-a="closemodal">Più tardi</button>':'<button class="big fa" data-a="basego">Inizia l’allenamento<small>I test restano in elenco</small></button>')+'<button class="big" data-a="pno">No, mostra il resoconto</button>'+(F.lim?'<p class="muted">Hai tempo fino '+giornoM(F.lim,'al')+'.</p>':'')+(st?'':'<button class="big bk" data-a="closemodal">'+FRE+' Indietro</button>');
+    }
+    const b=baseOk(),p=activePlan(),ok=b.meas&&b.test,solo=p.goal==='solo',tit='<h2>'+(st?'Test da fare per «'+esc(p.name)+'»':'Prima di iniziare la scheda')+'</h2>',via=st?()=>'<button class="big" data-a="closemodal">Più tardi</button>':(pr,s)=>'<button class="big fa'+(pr?' primary':'')+'" data-a="basego">Inizia l’allenamento'+(s?'<small>'+s+'</small>':'')+'</button>',ind=(q=>q&&q.p!==p&&!q.lost&&!riMis(q)?'<button class="big" data-a="pres" data-p="'+q.p.id+'" data-c="'+q.k+'">Resoconto di «'+esc(q.p.name)+'»</button>':'')(planReps()[0])+(st?'':'<button class="big bk" data-a="closemodal">'+FRE+' Indietro</button>');
     if(b.l){
       const l=b.l,fa=l.filter(id=>!b.man.includes(id)),n=b.man.length,si='Tutto pronto: a fine scheda vedrai quanto ha funzionato su di te.';
       if(fa.length&&n){ // una parte c'è già: è la fine della scheda prima, oppure un test fatto in più giorni
-        const fr=planReps().some(q=>q.p!==p&&q.tf&&fa.some(id=>q.tf.d&&q.tf.d[id]===tFresco(id)));
-        return '<h2>Prima di iniziare «'+esc(p.name)+'»</h2><p>'+tFatti(fa)+(n>1?' Ti mancano solo questi '+nTre(n)+':':' Ti manca solo questo:')+'</p><ul class="conl">'+l.map(id=>fa.includes(id)?tRiga(id,'✓ '+giornoM(tFresco(id)).replace(/^(il |l’)/,'').toLowerCase(),1):tRiga(id,'da fare')).join('')+'</ul>'+(fr?'<div class="hint">Falli in un giorno diverso dai test di fine scheda. Li farai da riposato, proprio come alla fine: così i numeri si possono confrontare.</div>':'')+(b.meas?'':mis(b,!solo))+tTasto(l,b.man,!solo)+via(solo,'Si parte dalla forza stimata negli allenamenti');
+        const fr=planReps().some(q=>q.p!==p&&q.tf&&fa.some(id=>q.tf.d&&q.tf.d[id]===tFresco(id,b.dal)));
+        return (st?tit:'<h2>Prima di iniziare «'+esc(p.name)+'»</h2>')+'<p>'+tFatti(fa)+(n>1?' Ti mancano solo questi '+nTre(n)+':':' Ti manca solo questo:')+'</p><ul class="conl">'+l.map(id=>fa.includes(id)?tRiga(id,'✓ '+giornoM(tFresco(id,b.dal)).replace(/^(il |l’)/,'').toLowerCase(),1):tRiga(id,'da fare')).join('')+'</ul>'+(fr?'<div class="hint">Falli in un giorno diverso dai test di fine scheda. Li farai da riposato, proprio come alla fine: così i numeri si possono confrontare.</div>':'')+(b.meas?'':mis(b,!solo))+tTasto(l,b.man,!solo)+via(solo,'Si parte dalla forza stimata negli allenamenti')+ind;
       }
       const tx=ok?si:!l.length?'Ti consigliamo di fare prima le misure: così a fine scheda vedrai quanto ha funzionato su di te.':!n?'I test li hai già fatti: mancano solo le misure.':(solo?'Se ti va, misuriamo ':!T4.includes(l[0])?'Misuriamo ':'Obiettivo '+goalName(p.goal).toLowerCase()+', quindi misuriamo ').replace(/^Obiettivo ,.*/,'Misuriamo ')+(l.length>1?'questi '+nTre(l.length)+'. Li rifai uguali':'questo. Lo rifai uguale')+' alla fine: così vedi quanto ha funzionato.';
-      return '<h2>Prima di iniziare la scheda</h2><p>'+tx+'</p>'+(n?tOrd(l):l.length?'<ul class="conl">'+l.map(id=>tRiga(id,'✓ '+giornoM(tFresco(id)).replace(/^(il |l’)/,'').toLowerCase(),1)).join('')+'</ul>':'')+(ok?'':mis(b,!solo))+tTasto(l,b.man,!solo)+via(ok||solo)+ind;
+      return tit+'<p>'+tx+'</p>'+(n?tOrd(l):l.length?'<ul class="conl">'+l.map(id=>tRiga(id,'✓ '+giornoM(tFresco(id,b.dal)).replace(/^(il |l’)/,'').toLowerCase(),1)).join('')+'</ul>':'')+(ok?'':mis(b,!solo))+tTasto(l,b.man,!solo)+via(ok||solo)+ind;
     }
-    return '<h2>Prima di iniziare la scheda</h2><p>'+(ok?'Tutto pronto: a fine scheda vedrai quanto ha funzionato su di te.':'Ti consigliamo di fare prima le misure e '+(gr?'la prova di gara':'i test massimali')+': così a fine scheda vedrai quanto ha funzionato su di te.')+'</p>'+two(b)+via(ok)+ind;
+    return tit+'<p>'+(ok?'Tutto pronto: a fine scheda vedrai quanto ha funzionato su di te.':'Ti consigliamo di fare prima le misure e '+(gr?'la prova di gara':'i test massimali')+': così a fine scheda vedrai quanto ha funzionato su di te.')+'</p>'+two(b)+via(ok)+ind;
   }
   if(m.step===5){
     const p=activePlan(),W=wksOf(p),w=W*(cycOf(p)-1),L=exProg({ss:finishedOf(p.id).filter(s=>s.week>w)}).filter(e=>!e.odd),su=L.filter(e=>e.p>=2),no=L.filter(e=>e.p<2),li=l=>'<ul class="conl">'+l.slice(0,5).map(e=>'<li><span>'+esc(e.name)+'</span><b class="'+(e.p>=2?'ok':'')+'">'+(e.p>=.5?'+':e.p<=-.5?'−':'')+Math.abs(Math.round(e.p))+'%</b></li>').join('')+'</ul>'+(l.length>5?'<p class="muted">E altri '+(l.length-5)+'.</p>':'');
     return '<h2>Come continuare</h2>'+(su.length?'<h3>Tieni questi: stanno crescendo</h3>'+li(su.sort((a,b)=>b.p-a.p)):'')+(no.length?'<h3>Fermi o in calo: conviene cambiarli</h3>'+li(no.sort((a,b)=>a.p-b.p))+'<p class="muted">Prova un esercizio simile o altre ripetizioni. Li cambi in Schede.</p>':'')+(L.length?'':'<p class="muted">Non ci sono abbastanza dati per dirti quali esercizi cambiare.</p>')+
       '<h3>Settimana di scarico</h3><p class="muted">Una settimana con pesi più leggeri del 20-25%, per recuperare. È la prima delle prossime '+W+'.</p><button class="big primary" data-a="pcont" data-v="1">Comincia con lo scarico</button><button class="big primary" data-a="pcont" data-v="0">Riparti subito</button><button class="big bk" data-a="closemodal">'+FRE+' Indietro</button>';
   }
-  const b=pending(),q=planReps()[0];
-  if(q&&(!b||b.si&&m.step===3))return '<h2>Il resoconto è pronto ✓</h2><p>'+(b?'È meno dettagliato: mancano '+repMiss(q)+'.'+(b.lim?' Se li fai entro '+giornoM(b.lim)+' si completa da solo.':'')+' ':'')+'È salvato in Progressi, «Resoconto». Guarda com’è andata «'+esc(q.p.name)+'», poi scegli come continuare.</p><button class="big primary" data-a="pres" data-p="'+q.p.id+'" data-c="'+q.k+'">Vedi il resoconto</button><button class="big" data-a="upd" data-p="'+q.p.id+'">Aggiorna questa scheda</button><button class="big" data-a="pnew" data-p="'+q.p.id+'" data-c="'+q.k+'">Scheda nuova, con i consigli del resoconto</button><button class="big" data-a="dupplan" data-p="'+q.p.id+'">Duplica e modifica questa scheda</button><button class="big" data-a="pcont">Continua con questa scheda</button>';
+  const b=pending(),q=planReps()[0],al=q&&activePlan()&&activePlan()!==q.p; // al: ne è già partita un'altra
+  if(q&&(!b||b.si&&m.step===3))return '<h2>Il resoconto è pronto ✓</h2><p>'+(b?'È meno dettagliato: mancano '+repMiss(q)+'.'+(b.lim?' Se li fai entro '+giornoM(b.lim)+' si completa da solo.':'')+' ':'')+'È salvato in Progressi, «Resoconto». Guarda com’è andata «'+esc(q.p.name)+'»'+(al?'':', poi scegli come continuare')+'.</p><button class="big primary" data-a="pres" data-p="'+q.p.id+'" data-c="'+q.k+'">Vedi il resoconto</button>'+(al?'<button class="big" data-a="closemodal">Chiudi</button>':nxFine()+'<button class="big" data-a="upd" data-p="'+q.p.id+'">Aggiorna questa scheda</button><button class="big" data-a="pnew" data-p="'+q.p.id+'" data-c="'+q.k+'">Scheda nuova, con i consigli del resoconto</button><button class="big" data-a="dupplan" data-p="'+q.p.id+'">Duplica e modifica questa scheda</button><button class="big" data-a="pcont">Continua con questa scheda</button>');
   if(!b)return '<h2>Tutto fatto ✓</h2><button class="big" data-a="closemodal">Chiudi</button>';
-  return '<h2>Misure e '+(gr?'prova di gara':'test massimali')+'</h2><p class="muted">Meglio prima le misure. Puoi farli anche in giorni diversi'+(b.lim?', fino '+giornoM(b.lim,'al'):'')+': il resoconto si completa da solo.</p>'+two(b)+
+  return '<h2>Misure e '+(gr?'prova di gara':'test massimali')+'</h2><p class="muted">Meglio prima le misure. Puoi farli anche in giorni diversi'+(b.lim?', fino '+giornoM(b.lim,'al'):'')+': il resoconto si completa da solo.</p>'+(b.test||!iniP(b)?'':tGiorni(b,tIni(b,nextPlan()),nextPlan()))+two(b)+
     (b.si?'<button class="big" data-a="pres" data-p="'+b.p.id+'" data-c="'+b.k+'">Vedi il resoconto</button>':'<button class="big" data-a="pno">No, mostra il resoconto</button>')+'<button class="big" data-a="closemodal">Più tardi</button>';
 }
 
@@ -7501,11 +7534,14 @@ function copyText(tx){
 }
 function progAct(a,t){
   switch(a){
-  case 'pno':{const q=planReps()[0];if(t.v)db.noMis=true;else if(q)q.p[q.p.goal==='solo'?'noMis':'riSi']=q.k;save();riAuto();ui.modal={t:'progend',step:3};render();break;}
+  case 'pno':{const q=planReps()[0];if(t.v)db.noMis=true;else if(q)q.p[q.p.goal==='solo'?'noMis':'riSi']=q.k;if(activePlan())delete activePlan().baseRi;save();riAuto();ui.modal={t:'progend',step:3};render();break;}
   case 'pini':ui.flow='start';ui.modal={t:'progend',step:4};render();break;
-  case 'pdo':ui.flow=true;ui.modal={t:'progend',step:2};render();break;
+  case 'bvia':delete activePlan().baseRi;save();render();break;
+  case 'pdo':{const d=!!finAp();ui.flow=d?'start':true;ui.modal={t:'progend',step:d?4:2};}render();break;
   case 'pcont':{
     const p=activePlan(),fine=p&&weekNow(p)>totW(p);
+    if(fine&&t.v==null&&!t.s){const q=planReps()[0];if(q&&q.p===p&&!q.lost&&riMis(q)){ui.modal={t:'progend',step:6};render();break;}} // una domanda sola prima di ripartire
+    if(t.s)p.riSi=doneCyc(p);
     if(fine&&t.v==null){ui.modal={t:'progend',step:5};render();break;} // prima i consigli e la scelta dello scarico
     db.plans.forEach(p=>{if(endOf(p))p.endAsked=doneCyc(p);});
     if(fine){if(t.v==='1')(p.sca=p.sca||[]).push(weekNow(p));p.cyc=Math.ceil(weekNow(p)/wksOf(p));}
@@ -7965,7 +8001,7 @@ function statoP(p){
 }
 const figS=p=>figP(p.days.flatMap(d=>wkDay(d,1).exercises)),wkB=(p,[k,f])=>'<u class="wkb">'+Array.from({length:wksOf(p)},(_,i)=>'<i><em style="width:'+(i<k?100:i===k?Math.round(f*100):0)+'%"></em></i>').join('')+'</u>',gioN=n=>n+(n===1?' giorno':' giorni');
 const copP=p=>{const s=statoP(p);return figS(p)+'<span class="tx"><b>'+esc(p.name)+'</b><small>'+[p.goal&&(tipoP(p)==='bb'?'':tipoN(p)+' · ')+obP(p),gioN(p.days.length)].filter(Boolean).join(' · ')+'</small>'+wkB(p,s)+'<small>'+s[2]+'</small></span>';};
-const segP=p=>(p.id===db.activePlanId?'<span class="badge">In uso</span>':'')+(p.fav?STELLA:'');
+const segP=p=>(p.id===db.activePlanId?'<span class="badge">In uso</span>':p===nextPlan()?'<span class="badge nx">La prossima</span>':'')+(p.fav?STELLA:'');
 /* ---- Schermata Schede a scaffali: da 2 schede in su ----
    skG dà i gruppi nell'ordine in cui si vedono, e con lo stesso ordine si scorre da una scheda aperta all'altra (skL) */
 const STELLA='<svg class="ste" viewBox="0 0 24 24" role="img" aria-label="Preferita"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>';
@@ -7985,7 +8021,7 @@ function skHTML(){
   const m=skM(),c=skCima(),v=SKV.find(v=>v[0]===m),alt=v[2],to=p=>tipoN(p)+' · '+obP(p),nome=(p,s)=>'<span class="tx"><b>'+esc(p.name)+'</b><small>'+s+'</small>';
   const sotto=p=>m==='tipo'?obP(p):m==='nuove'||m==='gg'?to(p):tipoN(p);
   const riga=p=>{const n=setF(p),k=cycOf(p)-1,s=m==='us'?n?n+(n===1?' settimana':' settimane')+(k?' · continuata '+(k>1?k+' volte':'una volta'):''):statoP(p)[2]:m==='ult'?ultF(p)?'Ultima volta: '+longDate(isoDay(ultF(p))):'Mai usata':m==='voto'?statoP(p)[2]:to(p);
-    return s+(p.id===db.activePlanId?' · <em class="usv">in uso</em>':'');};
+    return s+(p.id===db.activePlanId?' · <em class="usv">in uso</em>':p===nextPlan()?' · <em class="usv">la prossima</em>':'');};
   let z='';
   return (c?skC(c,'ero',figS(c)+(s=>'<span class="tx"><span class="badge">In uso</span>'+(c.fav?STELLA:'')+'<b>'+esc(c.name)+'</b><small>'+to(c)+'</small>'+wkB(c,s)+'<small>'+s[2]+'</small></span>')(statoP(c))):'')+
     '<div class="skf">'+SKV.slice(0,5).map(q=>'<button class="'+(q[0]===m?'on':'')+'" data-a="skv" data-v="'+q[0]+'" aria-pressed="'+(q[0]===m)+'">'+(q[0]==='fav'?STELLA:'')+q[1]+'</button>').join('')+'<button class="'+(alt?'on':'')+'" data-a="skalt">'+(alt?v[1]:'Altro')+'</button></div>'+
@@ -8001,7 +8037,7 @@ function renderCop(p){
 }
 function copGiorni(p){
   const ha=p.days.some(d=>d.exercises.length),isAct=p.id===db.activePlanId;
-  return '<div class="cp testa" style="--cp:'+colP(p)+'">'+copP(p)+segP(p)+dotsM('plmenu',{id:p.id},p.name)+'</div>'+(db.plans.length>1?'<div class="cvd" aria-hidden="true">'+skL().map(q=>'<i'+(q===p?' class="on"':'')+'></i>').join('')+'</div>':'')+(isAct?'':usaB(p))+
+  return '<div class="cp testa" style="--cp:'+colP(p)+'">'+copP(p)+segP(p)+(ha?'<button class="cyo" data-a="cicli" data-p="'+p.id+'" aria-label="Com’è programmata: '+esc(p.name)+'"></button>':'')+dotsM('plmenu',{id:p.id},p.name)+'</div>'+(db.plans.length>1?'<div class="cvd" aria-hidden="true">'+skL().map(q=>'<i'+(q===p?' class="on"':'')+'></i>').join('')+'</div>':'')+(ha?gTip('cic','Tocca la copertina per vedere le fasi e le settimane.'):'')+(isAct?'':usaB(p)+nxB(p))+
     p.days.map((d,i)=>'<button class="prow gio" data-a="dayopen" data-d="'+d.id+'">'+figP(wkDay(d,1).exercises)+'<span><b>Giorno '+(i+1)+'</b><small>'+esc(d.title)+gymTg(d)+'</small></span><small>'+nEs(d)+(d.exercises.length?'<br>'+dayMin(d)+' min':'')+(d.cardio?' + cardio':'')+'</small>'+dayDots(p,d,i,1)+'</button>').join('')+
     (p.days[1]?gTip('gio','Tieni premuto un giorno e trascinalo per spostarlo.'):'')+(p.days.length?'':'<p class="muted">Questa scheda non ha ancora giorni. Aggiungili da «Modifica».</p>')+
     (ha?gsB(p):'')+'<div class="row">'+(ha?'<button data-a="upd" data-p="'+p.id+'">Aggiorna</button>':'')+'<button data-a="emenu">Modifica</button></div>'+
@@ -8286,7 +8322,7 @@ function renderModal(){
   }else if(m.t==='gwon'||m.t==='gmem'||m.t==='gvid'){b=memModal(m);
   }else if(m.t==='bkready'){
     b='<h2>Backup completo pronto</h2><p class="muted">'+(m.blob.size/1e6).toFixed(m.blob.size<1e7?1:0).replace('.',',')+' MB · dati e '+m.n+(m.n===1?' foto o video':' foto e video')+(m.lost?'. '+m.lost+' non sono su questo telefono e restano fuori':'')+'.</p><div class="row"><button data-a="closemodal">Annulla</button><button class="primary" data-a="bkgo">Salva il file</button></div>';
-  }else if(m.t==='gadd'||m.t==='gview'||m.t==='gmenu'||/^(cm|emenu|exmenu|plmenu|plren|plob|pltipo|skalt|rimenu|musc|impo|ord|wgo)$/.test(m.t)){b=goalModal(m);
+  }else if(m.t==='gadd'||m.t==='gview'||m.t==='gmenu'||/^(cm|emenu|exmenu|plmenu|plren|plob|pltipo|skalt|rimenu|musc|impo|ord|wgo|cicli|nxsel)$/.test(m.t)){b=goalModal(m);
   }else if(m.t==='aspetto'){
     b='<h2>Tema e colore</h2><label>Stile</label>'+segB('vetro',[['','Normale'],['1','Liquid glass']],db.vetro||'')+'<label>Tema</label>'+segB('tema',TEMI,db.tema||'')+'<label>Colore</label><div class="cols">'+COLORI.map(c=>'<button class="'+(c[0]===(db.colore||COLORI[0][0])?'on':'')+'" data-a="segset" data-ch="colore" data-v="'+c[0]+'"><i style="--d:'+c[2]+';--l:'+diGiorno(c)+'"></i>'+c[1]+'</button>').join('')+'</div><button class="big" data-a="closemodal">Fatto</button>';
   }else if(m.t==='info'){
@@ -8480,9 +8516,31 @@ const conFasi=x=>x.goal==='street'&&!stBase()||x.goal==='forza'&&x.gear==='p',pr
 // le settimane di un esercizio grande: [serie, ripetizioni, peso in proporzione al massimale, 1 scarico o 2 prova]
 const prS=(k,F,W=6)=>(k==='u'?Array.from({length:W},()=>[3,F?5:10]):wkNuovo(k,k==='f'?4:3,F?5:10,F,W)).map((q,i)=>[q[0],q[1],(1+i*(k==='f'?.09:.12)/W)/(1+q[1]/30)*(q[2]===1?.88:1),q[2]||0]),FZC={v:'#8c4a48',f:'#bd403a',p:'#ff3b30',t:'#8a6100'};
 const prMini=(k,on,F)=>'<svg viewBox="0 0 90 46" aria-hidden="true">'+prS(k,F).map((q,j)=>{const h=((q[2]-.6)*110).toFixed(1);return '<rect x="'+(3+j*15)+'" y="'+(46-h)+'" width="'+(3+q[0]*2)+'" height="'+h+'" rx="3" fill="'+(on?BIA:ROS)+'"/>';}).join('')+'</svg>';
-const prCol=(k,F,W=6)=>{const L=prS(k,F,W),P=344/W,w=P*.76,r=Math.min(3,P/15),f=k==='f'&&fasiW(W);
-  return '<svg viewBox="0 0 344 156" role="img" aria-label="'+(PRN[k]||'Fasi')+': '+L.map((q,i)=>'settimana '+(i+1)+', '+(q[3]===2?'prova':q[0]+' per '+q[1])).join('; ')+'">'+L.map((q,i)=>{const pv=q[3]===2,h=pv?100:Math.max(24,(q[2]-.6)*(f?265:290)),x=i*P+(P-w)/2,y=136-h,c=x+w/2;return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(9,w/3).toFixed(1)+'" fill="'+(f?FZC[f[i][0]]:k==='b'?['#8c4a48','#bd403a','#ff3b30'][Math.floor(i*3/W)]:'#d43129')+'"'+(q[3]===1?' fill-opacity=".5"':'')+'/>'+gTx(c,y+(P<34?17:20),pv?'★':q[1],BIA,P<34?13:16,'middle',800)+(pv?'':Array.from({length:q[0]},(_,j)=>'<circle cx="'+(c+(j-(q[0]-1)/2)*r*2.6).toFixed(1)+'" cy="'+(y-8).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="#fbbf24"/>').join(''))+gTx(c,152,i+1,'#a9a9b2',12,'middle',600);}).join('')+'</svg>'+
-    (f?'<div class="lgf">'+['v','f','p','t'].map(q=>{const l=f.map((z,i)=>z[0]===q?i+1:0).filter(Boolean);return l.length?'<span><i style="background:'+FZC[q]+'"></i>'+FZN[q]+' '+l[0]+(l.length>1?'-'+l[l.length-1]:'')+'</span>':'';}).join('')+'</div>':'');};
+const prCol=(k,F,W=6,L=prS(k,F,W),da=0)=>{const P=344/W,w=P*.76,r=Math.min(3,P/15),f=k==='f'&&fasiW(W);
+  return '<svg viewBox="0 0 344 156" role="img" aria-label="'+(PRN[k]||'Fasi')+': '+L.map((q,i)=>'settimana '+(i+1)+', '+(q[3]===2?'prova':q[0]+' per '+q[1])).join('; ')+'">'+L.map((q,i)=>{const pv=q[3]===2,h=pv?100:Math.max(24,(q[2]-.6)*(f?265:290)),x=i*P+(P-w)/2,y=136-h,c=x+w/2;return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(9,w/3).toFixed(1)+'" fill="'+(f?FZC[f[i][0]]:k==='b'?['#8c4a48','#bd403a','#ff3b30'][Math.floor(i*3/W)]:'#d43129')+'"'+(q[3]===1?' fill-opacity=".5"':'')+'/>'+gTx(c,y+(P<34?17:20),pv?'★':q[1],BIA,String(q[1]).length>2?P<34?9:12:P<34?13:16,'middle',800)+(pv?'':Array.from({length:q[0]},(_,j)=>'<circle cx="'+(c+(j-(q[0]-1)/2)*r*2.6).toFixed(1)+'" cy="'+(y-8).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="#fbbf24"/>').join(''))+gTx(c,152,da+i+1,'#a9a9b2',12,'middle',600);}).join('')+'</svg>'+
+    (f?'<div class="lgf">'+['v','f','p','t'].map(q=>{const l=f.map((z,i)=>z[0]===q?da+i+1:0).filter(Boolean);return l.length?'<span><i style="background:'+FZC[q]+'"></i>'+FZN[q]+' '+l[0]+(l.length>1?'-'+l[l.length-1]:'')+'</span>':'';}).join('')+'</div>':'');};
+/* I cicli di una scheda, dalla sua copertina: macrociclo (tutta la scheda), mesocicli (fasi, onde o blocchi) e microcicli (le settimane).
+   Le serie sono quelle vere dell'esercizio grande; onde e blocchi si riconoscono dalle serie: nelle onde restano uguali, nei blocchi calano */
+const CIT={v:'Tante serie con pesi medi: si costruisce la base.',f:'Meno ripetizioni e più peso.',p:'Poche serie, molto pesanti.',t:'Si prova quanto si è diventati forti.',o:['Più ripetizioni, meno peso.','Un po’ meno ripetizioni, un po’ più peso.','Poche ripetizioni, più peso. Poi l’onda riparte.'],b:['Tante serie, peso medio.','Meno serie, il peso sale.','Poche serie pesanti.'],u:'Stesse serie ogni settimana: sale il peso, o le ripetizioni.'};
+function cicDi(p){
+  const W=wksOf(p),da=W*(cycOf(p)-1),E=p.days.flatMap(d=>d.exercises),g=E.find(e=>e.wk)||E.find(e=>!e.fg&&e.type!=='c')||E[0],s=g&&g.wk&&g.wk.filter(q=>!q[2]),k=p.prog==='f'?'f':!s?'u':s[0][0]===s[s.length-1][0]?'o':'b',w=weekNow(p),M=[];
+  const L=Array.from({length:W},(_,i)=>{const a=da+i+1,x=wkEx(g,a),fa=faseDi(p,a),z=fa&&fa[0]==='t'?2:isSca(p,{week:a})?1:0,r=x.type==='v'?x.list[0]:x.type==='c'?x.zav&&x.fas||'':x.reps;
+    const n=k==='f'?fa[0]:k==='o'?Math.floor(i/3):k==='b'?Math.floor(i*3/W):0;if(M.length&&M[M.length-1].n===n)M[M.length-1].l.push(a);else M.push({n,l:[a],t:k==='f'?FZN[n]:k==='o'?'Onda '+(n+1):k==='b'?'Blocco '+(n+1):'Serie uguali',s:n==='t'?'★':k==='f'?FZN[n][0]:n+1,c:k==='f'?FZC[n]:k==='b'?['#8c4a48','#bd403a','#ff3b30'][n]:'#d43129'});
+    return [setsOf(x),r,(1+i*(k==='f'?.09:.12)/W)/(1+(k==='u'?10:parseInt(r)||10)/30)*(z===1?.88:1),z];});
+  return {W,da,E,g,k,L,M,ora:!p.fin&&w<=da+W&&(p.id===db.activePlanId||finishedOf(p.id).length)?w:0};
+}
+function cicliM(m){
+  const p=plan(m.id);if(!p||!p.days.some(d=>d.exercises.length))return '<button class="big" data-a="closemodal">Chiudi</button>';
+  const {W,da,E,g,k,L,M,ora}=cicDi(p),w=clamp(+m.w||ora||da+1,da+1,da+W),q=L[w-da-1],me=M.find(x=>x.l.includes(w)),fg=E.filter(e=>e.fg),wk=E.some(e=>e.wk),c=cycOf(p);
+  const tx=q[3]===1?'Scarico: pesi più leggeri, per recuperare.':k==='u'?CIT.u:k==='f'?CIT[me.n]:CIT[k][k==='o'?(w-da-1)%3:me.n];
+  const giorni=!wk?'':p.days.map((d,i)=>{const l=d.exercises.filter(e=>e.wk);return l.length?'<h3>Giorno '+(i+1)+' <small>'+esc(d.title)+'</small></h3><ul class="conl">'+l.map(e=>'<li><span>'+esc(e.name)+'</span><b>'+summary(wkEx(e,w)).replace('×',' × ')+'</b></li>').join('')+'</ul>':'';}).join('');
+  return '<h2>Com’è programmata</h2><div class="cyt"><b>Macrociclo</b> tutta la scheda</div><div class="cyb"><span style="flex:1;background:#5b1f1d">'+W+' settimane'+(c>1?' · '+c+'ª volta':'')+'</span></div>'+
+    '<div class="cyt"><b>'+(M.length>1?'Mesocicli':'Mesociclo')+'</b> '+({f:'le fasi',o:'onde di 3 settimane',b:'3 blocchi'}[k]||'uno solo')+'</div><div class="cyb">'+M.map(x=>'<span class="'+(x===me?'on':'')+'" style="flex:'+x.l.length+';background:'+x.c+'">'+(x.l.length/W*344<(x.t.length*8+6)?x.s:x.t)+'</span>').join('')+'</div>'+
+    '<div class="cyt"><b>Microcicli</b> le settimane: toccane una</div><div class="cyg">'+prCol(k,0,W,L,da)+'<div>'+L.map((_,i)=>'<button data-a="cicw" data-w="'+(da+i+1)+'" class="'+(da+i+1===w?'on':'')+'" aria-pressed="'+(da+i+1===w)+'" aria-label="Settimana '+(da+i+1)+(da+i+1===ora?', adesso':'')+'"></button>').join('')+'</div></div><p class="muted">'+esc(g.name)+': '+(q[1]===''?'i pallini sono le serie.':'il numero sono le ripetizioni, i pallini le serie. Più alta: più peso.')+(L.some(z=>z[3]===1)?' Sbiadita: scarico.':'')+'</p>'+
+    '<div class="cyd" aria-live="polite"><b>Settimana '+w+(k==='u'?'':' · '+me.t)+(w===ora?' <em>adesso</em>':'')+'</b><p>'+tx+'</p>'+giorni+'</div>'+
+    (wk&&E.some(e=>!e.wk&&!e.fg)?'<p class="muted">Gli altri esercizi hanno sempre le stesse serie: sale il peso, o le ripetizioni.</p>':'')+(fg.length?'<p class="muted">Le figure non seguono le settimane: sali di gradino quando ti riescono.</p>':'')+
+    '<button class="big" data-a="closemodal">Chiudi</button>';
+}
 const prNote=(k,W)=>k==='f'?W<5?'Con così poche settimane si passa quasi subito ai pesi alti: va bene per preparare una prova, non per crescere.':'Alta: più peso. Il numero sono le ripetizioni, i pallini le serie. Chiare: settimane di scarico.':k==='x'?'Le serie restano uguali: si cresce facendo più ripetizioni.':'<b>'+PRF[k]+'</b>Alta: più peso. Il numero sono le ripetizioni, i pallini le serie. Solo negli esercizi grandi.';
 const stwB=(n,a)=>'<div class="stw"><button data-a="'+a+'" data-d="-1" aria-label="Una settimana in meno"'+(n>3?'':' disabled')+'>−</button><div aria-live="polite"><b>'+n+'</b><span>settimane</span></div><button data-a="'+a+'" data-d="1" aria-label="Una settimana in più"'+(n<16?'':' disabled')+'>+</button></div>';
 const elenco=l=>l.join(', ').replace(/, ([^,]*)$/,' e $1');
@@ -8696,6 +8754,8 @@ function stTab(p){
   },R=ST.map(q=>riga(q[0],q[1])).join('');
   return R?'<div class="card stt"><b>Le quattro alzate</b><table class="sw6"><tr>'+K.map(k=>'<th style="background:'+FZC[k]+'">'+FZN[k]+'<small>'+sett(k)+'</small></th>').join('')+'<th style="background:'+FZC.t+'">Prova<small>sett. '+W+'</small></th></tr>'+R+'</table><p class="muted">'+(l=>l.length?(l.length>1?'Le settimane '+elenco(l)+' sono':'La settimana '+l[0]+' è')+' di scarico. ':'')(F.map((q,i)=>q[1]&&q[0]!=='t'?i+1:0).filter(Boolean))+'I chili sono una stima dai tuoi numeri: l’app li corregge dopo ogni allenamento.</p></div>':'';
 }
+// un altro nome per la stessa scheda, senza toccare gli esercizi. S ricorda il nome di prima (n0) e quelli già visti (nv)
+const nomeB=(S,p)=>{const d=p?' data-p="'+p.id+'"':'';return '<div class="row nmb"><button data-a="nomex"'+d+'>Un altro nome</button>'+(S.n0&&S.n0!==(p||S.p).name?'<button data-a="nomex" data-v="1"'+d+'>Rimetti «'+esc(S.n0)+'»</button>':'')+'</div>';};
 function autoAnte(){
   const x=auX(ui.np),{p,why,ten}=x.au,W=why.slice(),l=auLiv(),f=auFermo(),nomi=p.days.flatMap(d=>d.exercises.map(e=>e.name)),T=ten.filter(n=>nomi.includes(n));
   if(f&&l&&+x.lv<l)W.push('Non ti alleni da '+f+' giorni: per riprendere le serie sono quelle del livello sotto.');
@@ -8703,7 +8763,7 @@ function autoAnte(){
   const C=auCompl(p,{...auOpz(x)}),A=x.au.agg&&auComplTx(p,x.au.agg);
   if(p.ov)W.push('Solo esercizi che si fanno in tutte le tue palestre.');
   if(T.length)W.push('Tengo '+T.slice(0,4).join(', ')+': stanno crescendo.');
-  return '<h2>La tua scheda</h2><label>Nome</label><input data-in="au:name" value="'+esc(p.name)+'"><div class="muted">'+tipoN(p)+' · '+obP(p)+' · '+p.days.length+' giorni · '+wksOf(p)+' settimane</div>'+auOltre(p,+x.min,A)+
+  return '<h2>La tua scheda</h2><label>Nome</label><input data-in="au:name" value="'+esc(p.name)+'">'+nomeB(x.au)+'<div class="muted">'+tipoN(p)+' · '+obP(p)+' · '+p.days.length+' giorni · '+wksOf(p)+' settimane</div>'+auOltre(p,+x.min,A)+
     (A?'<div class="hint strn"><b>Serie aggiunte</b><p>'+esc(A)+'.</p>'+(C?'':'<p>'+esc(auResta(p))+'</p>')+'<button class="big" data-a="npser" data-v="0">Togli le serie aggiunte</button></div>':'')+auStrH(auStrane(x,p,C),true)+'<p class="muted">Tocca un esercizio per cambiarlo, toglierlo o metterlo in superserie.'+(p.days.length>1?' Trascina ☰ per spostare un giorno.':'')+'</p>'+stTab(p)+planHTML(p,true)+(p.gear==='p'&&!p.ov&&!p.days[0].gid?gsB(p):'')+
     '<button class="big" data-a="npvar">Un’altra versione</button><h3 style="margin-top:16px">Perché così</h3>'+(x.ap&&Object.values(x.ap).some(Boolean)?'<div class="gqr">'+gqL(x).map((q,j)=>x.ap[q[0]]?gqRow(q[0],j):'').join('')+'</div>':'')+W.map(t=>'<p class="muted">• '+esc(t)+'</p>').join('')+
     setTable(p)+
@@ -9087,7 +9147,7 @@ function act(a,t){
   case 'trmore':case 'trgo':case 'trgvia':case 'trgno':case 'trgsi':case 'trgko':case 'trstart':case 'trstop':case 'trpesook':case 'trw':case 'trpeso':case 'trtry':case 'trfail':case 'trundo':case 'trok':case 'trrip':case 'trsave':case 'trclose':case 'trkill':case 'trman':case 'trnoset':case 'trnosafe':case 'trsetedit':case 'trheights':case 'trsetok':case 'trwarm':case 'trwarmskip':case 'trrest':case 'trnext':case 'trback':case 'trretry':case 'trripok':trAct(a,t);break;
   case 'wrapopen':wrapOpen((db.wraps||[]).find(w=>w.y===+t.y));break;
   case 'riok':case 'riopen':case 'rishare':case 'riprint':case 'riclose':case 'rido':case 'rizoom':riAct(a,t);break;
-  case 'pno':case 'pdo':case 'pini':case 'pcont':case 'basego':case 'pnew':case 'pres':case 'rdel':case 'redit':case 'rcancel':case 'rupd':progAct(a,t);break;
+  case 'pno':case 'pdo':case 'pini':case 'bvia':case 'pcont':case 'basego':case 'pnew':case 'pres':case 'rdel':case 'redit':case 'rcancel':case 'rupd':progAct(a,t);break;
   case 'ovclose':break;
   case 'finish':finishSession();break;
   case 'libero':startLibero();break;
@@ -9226,7 +9286,15 @@ function act(a,t){
   case 'setback':ui.set=false;render();window.scrollTo(0,0);break;
   case 'pback':ui.sview='plan';render();break;
   case 'popen':{const v=copFoto(copG(t.p));ui.pid=t.p;ui.dview=null;ui.dedit=false;ui.sview='plan';ui.editing=false;render();window.scrollTo(0,0);if(v)copVola(v,copP1());break;}
-  case 'setactive':db.activePlanId=t.p;if(ui.modal&&ui.modal.t==='plmenu')ui.modal=null;save();render();toast('Scheda attivata');break;
+  case 'cicli':gFatto('cic');ui.modal={t:'cicli',id:t.p};render();break;
+  case 'cicw':ui.modal.w=t.w;renderModal();break;
+  // la scheda che parte dopo quella in uso: si sceglie prima, e alla fine l'app chiede conferma
+  case 'nxset':{const v=nextPlan(),p=plan(t.p),giu=v===p;if(giu)delete db.next;else db.next=p.id;ui.modal=null;save();render();toast(giu?'Non partirà più da sola':v?'Partirà al posto di «'+v.name+'» ✓':'Partirà dopo quella in uso ✓');break;}
+  case 'nxsel':ui.modal={t:'nxsel'};render();break;
+  case 'nxgo':{const p=plan(t.p);if(!p)break;if(curSession()){toast('Termina prima l’allenamento in corso');break;}
+    db.plans.forEach(q=>{if(endOf(q))q.endAsked=doneCyc(q);});if(weekNow(p)>totW(p))p.cyc=Math.ceil(weekNow(p)/wksOf(p));
+    db.activePlanId=p.id;delete p.fin;delete db.next;ui.modal=null;ui.flow=false;ui.hday=null;ui.set=false;ui.tab='play';save();render();window.scrollTo(0,0);toast('«'+p.name+'» è partita ✓');break;}
+  case 'setactive':db.activePlanId=t.p;if(db.next===t.p)delete db.next;if(ui.modal&&ui.modal.t==='plmenu')ui.modal=null;save();render();toast('Scheda attivata');break;
   case 'newplan':ui.np={name:'',days:'5',goal:''};ui.modal={t:'newplan'};if(t.s)act('npstep',{s:t.s});else render();break;
   case 'npstep':{const x=ui.np;x.n=x.n||clamp(parseInt(x.days,10)||4,2,6);x.min=x.min||60;x.gear=x.gear||'p';x.gym=x.gym||'c';x.cd=x.cd||auCd(x);x.mix=x.mix||[];stNorm(x);ui.modal={t:'newplan',s:t.s};render();break;}
   case 'npauto':{const x=ui.np;
@@ -9258,7 +9326,7 @@ function act(a,t){
   case 'upalt':ui.np.alt[t.k]=!ui.np.alt[t.k];renderModal();break;
   case 'updok':{const x=ui.np,P=plan(x.up),c=updFine(x),uso=P.id===db.activePlanId;if(uso&&curSession()){toast('Termina prima l’allenamento in corso');break;}
     Object.keys(CAL).forEach(k=>{const g=p=>{const q=figIn(p,k).find(q=>!q.e.fl);return q?calDi(q.e)[1]:null;},a=g(P),b=g(c);if(a!=null&&b>a)(db.person.cal=db.person.cal||{})[k]=b;});
-    db.plans.push(c);P.fin=today();P.endAsked=doneCyc(P);if(uso)db.activePlanId=c.id;
+    db.plans.push(c);P.fin=today();P.endAsked=doneCyc(P);if(uso)db.activePlanId=c.id;if(db.next===P.id)db.next=c.id;
     ui.np=null;ui.modal=null;ui.pid=c.id;ui.pday=null;ui.dview=null;ui.editing=!!t.m;ui.sview='plan';ui.tab='plan';save();render();window.scrollTo(0,0);toast(uso?'Scheda aggiornata ✓':'Scheda salvata ✓');break;}
   // pagine del generatore. rv: ci si arriva dal riepilogo, dove si torna
   case 'npq':ui.np.rv=!!t.r;if(!/^[df]:/.test((gqL(ui.np)[+t.q]||[''])[0]))ui.np.giro=0;ui.modal={t:'newplan',s:'auto',q:+t.q,dirty:true};renderModal();break;
@@ -9278,6 +9346,8 @@ function act(a,t){
     const nx=x.rv?gqNx(x,gqL(x),i):i+1;act('npq',{q:nx,...(x.rv&&nx!==99?{r:1}:{})});break;}
   case 'npvar':{const x=ui.np,nm=()=>x.au.p.days.flatMap(d=>d.exercises.map(e=>e.name)),a=nm(),n0=x.au.p.name;a.forEach(n=>{const k=exInfo(n).n||n;x.vis[k]=(x.vis[k]||0)+1;});
     act('npauto',{v:1});x.au.p.name=n0;renderModal();toast(nm().join()===a.join()?'Con queste scelte non ci sono altri esercizi':'Ecco un’altra versione');break;}
+  case 'nomex':{const S=t.p?ui.modal:ui.np.au,p=t.p?plan(t.p):S.p;S.n0=S.n0||p.name;S.nv=(S.nv||[]).concat(p.name).slice(-8);
+    p.name=t.v?S.n0:planTip(t.p?{goal:p.goal,tipo:tipoP(p),gear:p.gear,n:p.days.length}:auOpz(ui.np),S.nv);if(t.p){save();render();}else renderModal();break;}
   case 'npante':ui.modal={t:'newplan',s:'ante',dirty:true};renderModal();break;
   case 'npes':ui.modal={t:'newplan',s:'es',d:+t.d,i:+t.i,dirty:true};renderModal();break;
   case 'npcam':{const m=ui.modal,l=ui.np.au.p.days[m.d].exercises,o=l[m.i];l[m.i]=t.g?figAl(o,+t.g):alPosto(o,t.n,o.id);if(ui.np.gear==='c')senzaPesi(l[m.i]);act('npante',{});toast('Cambiato ✓');break;}
@@ -9312,7 +9382,7 @@ function act(a,t){
   case 'exsp':ui.modal=null;render();toast('Tieni premuto l’esercizio e trascinalo');break;
   case 'dupplan':{
     if(t.p)ui.pid=t.p;ui.flow=false;ui.tab='plan';ui.sview='plan';
-    const p=plan(ui.pid);const c=JSON.parse(JSON.stringify(p));c.id=uid();delete c.endAsked;delete c.cyc;delete c.baseAsked;delete c.col;delete c.fav;delete c.fin;delete c.riSi;delete c.noMis;c.name=p.name+' (copia)';c.created=new Date().toISOString();
+    const p=plan(ui.pid);const c=JSON.parse(JSON.stringify(p));c.id=uid();delete c.endAsked;delete c.cyc;delete c.baseAsked;delete c.baseRi;delete c.col;delete c.fav;delete c.fin;delete c.riSi;delete c.noMis;c.name=p.name+' (copia)';c.created=new Date().toISOString();
     c.days.forEach(d=>{d.id=uid();if(d.cardio)delete d.cardio.st;d.exercises.forEach(e=>{e.id=uid();});});
     db.plans.push(c);ui.pid=c.id;ui.modal=null;ui.dview=null;ui.pday=null;ui.editing=true;save();render();window.scrollTo(0,0);toast('Scheda duplicata: ora puoi cambiarla');break;}
   case 'delplan':{
@@ -9320,7 +9390,7 @@ function act(a,t){
     const n=db.sessions.filter(s=>s.planId===p.id&&!s.skipped).length;
     if(n?!ask2('Eliminare «'+p.name+'» e tutti i suoi allenamenti registrati?','Eliminare per sempre '+(n===1?'l’allenamento registrato':'i '+n+' allenamenti registrati')+' in «'+p.name+'», con tutti i pesi? Non si può annullare.'):!ask('Eliminare «'+p.name+'»? Non si può annullare.'))break;
     db.sessions=db.sessions.filter(s=>s.planId!==p.id);db.plans=db.plans.filter(x=>x!==p);
-    if(db.activePlanId===p.id)db.activePlanId=db.plans.length?db.plans[0].id:null;
+    if(db.next===p.id)delete db.next;if(db.activePlanId===p.id){const n=nextPlan()||db.plans[0];db.activePlanId=n?n.id:null;if(n&&n.id===db.next)delete db.next;}
     ui.pid=db.activePlanId;ui.editing=false;ui.modal=null;ui.dview=null;ui.sview='list';save();render();window.scrollTo(0,0);break;}
   case 'dadd':{const p=plan(ui.pid);p.days.push({id:uid(),title:'Giorno '+(p.days.length+1),exercises:[]});save();render();break;}
   case 'ddel':{const p=plan(ui.pid);const d=findDay(p,t.d);if(!ask('Eliminare il giorno «'+d.title+'»?'))break;p.days=p.days.filter(x=>x!==d);save();render();break;}
