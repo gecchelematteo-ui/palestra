@@ -842,7 +842,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=161; // da aumentare insieme a CACHE in sw.js
+const VER=162; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -3859,12 +3859,13 @@ function recSerie(s,ex){
   const now=score(ex,arr),before=bestOf(plan(s.planId),s.dayId,ex,s.id,s.start);
   return {before,rec:s.lib?libRec(s,ex):!!(now&&before&&cmpScore(now,before.sc)>0)};
 }
-/* corregge una serie già scritta: rifà il segno del record e abbassa in silenzio i livelli che si reggevano solo sull'errore. Restituisce come tornare indietro */
+/* corregge una serie già scritta: rifà il segno del record, anche negli allenamenti dopo che si confrontavano con lei, e abbassa in silenzio i livelli che si reggevano solo sull'errore. Restituisce come tornare indietro */
 function serieNuova(s,ex,cambia){
   const giu=()=>{const l=goalList(),c=gCrown(l);return gLost(c?l.concat(c):l);},gia=giu().map(x=>x.id),era=!!(s.rec&&s.rec[ex.id]),segna=v=>{if(v)(s.rec=s.rec||{})[ex.id]=true;else if(s.rec)delete s.rec[ex.id];};
-  cambia();const r=inGym(gymDi(s),()=>recSerie(s,ex));segna(r&&r.rec);save();
+  const nm=nmEx(ex.name),dopo=db.sessions.filter(q=>q!==s&&!q.skipped&&q.start>s.start).flatMap(q=>((sessDay(q)||{}).exercises||[]).filter(e=>nmEx(e.name)===nm&&q.data[e.id]).map(e=>{const f=()=>!!(inGym(gymDi(q),()=>recSerie(q,e))||{}).rec;return {f,v:f(),q,id:e.id,era:!!(q.rec&&q.rec[e.id])};})),segnaD=(x,v)=>{if(v)(x.q.rec=x.q.rec||{})[x.id]=true;else if(x.q.rec)delete x.q.rec[x.id];};
+  cambia();const r=inGym(gymDi(s),()=>recSerie(s,ex));segna(r&&r.rec);const mos=dopo.filter(x=>{const v=x.f();if(v===x.v)return false;segnaD(x,v);return true;});save();
   const got=gCfg().got,persi=giu().filter(x=>!gia.includes(x.id));persi.forEach(x=>{got[x.id]=x.tier;});
-  return ()=>{segna(era);persi.forEach(x=>{got[x.id]=x.old;});};
+  return ()=>{segna(era);mos.forEach(x=>segnaD(x,x.era));persi.forEach(x=>{got[x.id]=x.old;});};
 }
 function recordFatto(s,ex){
   const R_=recSerie(s,ex);if(!R_)return;
@@ -6521,7 +6522,7 @@ function riEval(d){
   }
   if(d.bf!=null&&!solo){
     const t=o.tx.comp||(o.tx.comp=[]);
-    if(d.bf<(d.f?14:6))t.push([0,'La percentuale di grasso è da gara: ottimo risultato, ma non restarci a lungo.']);
+    if(d.bf<(d.f?14:6))t.push([0,GRASSO_GARA]);
     else if(d.bf>(d.f?30:20))t.push([0,'La percentuale di grasso è alta: ridurla porta benefici a salute e definizione.']);
   }
   // circonferenze: le due parti del corpo contano insieme
@@ -6832,7 +6833,9 @@ function riTab(W,head,rows){
 /* giudizio su un periodo qualsiasi: non guarda gli obiettivi delle schede. Più il periodo è lungo, più forza e muscolo devono salire */
 // le settimane si contano dal primo allenamento segnato nell'app, non da prima
 const riDa=C=>{const f=C.free&&db.sessions.filter(s=>s.finished&&!s.skipped).map(s=>isoDay(s.start)).sort()[0];return f&&f>C.from?f:C.from;},riCo=C=>costOf({...C,from:riDa(C)});
-const riPD=l=>{const s=l.slice().sort((a,b)=>b.v-a.v),n=k=>elenco(l.filter(q=>q.v===s[k].v).map(q=>q.n.toLowerCase()));return s[0].v===s[s.length-1].v?'':' Punto forte: '+n(0)+'.'+(s[s.length-1].v<8?' Punto debole: '+n(s.length-1)+'.':'');};
+const GRASSO_GARA='La percentuale di grasso è da gara: ottimo risultato, ma non restarci a lungo.';
+// fuori: il grasso fuori dalla zona consigliata è un punto forte solo se è sceso sotto e una scheda del periodo aveva «Perdere grasso»
+const riPD=l=>{const s=l.slice().sort((a,b)=>b.v-a.v),F=s.find(q=>!q.fuori),n=x=>elenco(l.filter(q=>q.v===x.v&&(x!==F||!q.fuori)).map(q=>q.n.toLowerCase()));return s[0].v===s[s.length-1].v?'':(F&&F.v>s[s.length-1].v?' Punto forte: '+n(F)+'.':'')+(s[s.length-1].v<8?' Punto debole: '+n(s[s.length-1])+'.':'');};
 function riGiud(C){
   const o={votes:[],tx:{},next:[]},v=(n,v,t)=>o.votes.push({n,v,w:1,t}),k=Math.max(1,(stamp(C.to)-stamp(C.from))/6048e5/12),sg=x=>(x>0?'+':x<0?'−':'')+f1(Math.abs(x)),co=C.ss.length?riCo(C):null,tr=riTraining(C.ss,C.from,C.to),d=C.a&&riDiff(C),bf=calc(C.b.comp||C.b).bf,av=l=>l.reduce((a,b)=>a+b,0)/l.length;
   if(co)v('Costanza',V10(10*co.r),co.ok+(co.ok===1?' settimana':' settimane')+' su '+co.W+' con almeno 2 allenamenti');
@@ -6840,7 +6843,7 @@ function riGiud(C){
   const m=riLifts(C).filter(l=>l.p!=null).map(l=>l.p),e=exProg(C).filter(x=>!x.odd).map(x=>x.p),f=m.length?m:e;
   if(f.length)v('Forza',vT(av(f)/(2.5*k)),(m.length?'Massimali: ':'Esercizi: ')+sg(av(f))+'% in media');
   if(d&&d.lean!=null)v('Muscolo',vM(d.lean/(d.nl*k)),'Massa magra: '+(sg(d.lean)||'0')+' kg');
-  if(bf!=null&&!minore()){const [lo,hi]=sexNow()==='f'?[14,30]:[6,20],q=bf<lo?lo-bf:bf>hi?bf-hi:0;v('Grasso',V10(10-Math.ceil(q)),f1(bf)+'%, '+(q?(bf<lo?'sotto':'sopra')+' la':'nella')+' zona consigliata ('+lo+'-'+hi+'%)');}
+  if(bf!=null&&!minore()){const [lo,hi]=sexNow()==='f'?[14,30]:[6,20],q=bf<lo?lo-bf:bf>hi?bf-hi:0;v('Grasso',V10(10-Math.ceil(q)),f1(bf)+'%, '+(q?(bf<lo?'sotto':'sopra')+' la':'nella')+' zona consigliata ('+lo+'-'+hi+'%)');if(bf<lo)o.gara=' '+GRASSO_GARA;if(q&&!(bf<lo&&C.ss.some(s=>obG(plan(s.planId)||{})==='grasso')))o.votes[o.votes.length-1].fuori=1;}
   if(o.votes.length>1){o.fin=V10(av(o.votes.map(q=>q.v)));o.frase=RI_FRASI[o.fin-1];}
   return o;
 }
@@ -6871,7 +6874,7 @@ function riHTML(){
   const GR=C.goal?goalRes(C):null,fig=MUSCLES.filter(m=>mp[m[0]]).map(m=>m[0]+':'+riRo(mp[m[0]])+':'+(sign(mp[m[0]].v)||'0')+'%:'+mp[m[0]].src).join(';'),vt=E.votes.filter(q=>q.v!=null),nm=n=>esc(n.replace('Il tuo punto: ','')),used=[...new Set(MUSCLES.map(m=>riRo(mp[m[0]])))].sort();
   const cover='<h1>'+esc(name)+'</h1><p class="su" style="margin-top:6px;font-size:15px">'+(FR?'Dal '+long(from)+' '+from.slice(0,4)+' al '+long(to)+' '+to.slice(0,4)+', '+weeks+(weeks===1?' settimana':' settimane')+'.':'Obiettivo: '+esc(goalName(C.goal)).toLowerCase()+'. '+(C.k>1?cycTxt(C.k,wksOf(C.p))+', a confronto con le '+wksOf(C.p)+' prima.':'Scheda di '+wksOf(C.p)+' settimane.'))+(C.miss?(C.lost?' Senza ':' Provvisorio: mancano ')+C.miss+(ult?' di fine scheda. Il voto si basa sugli ultimi fatti, fino '+giornoM(ult,'al')+' ('+C.wk(ult)+').':'.'):'')+'</p>'+
     (from&&fig?'<div data-fig="'+fig+'"></div><div class="leg" style="margin-top:4px">'+used.map(i=>'<span><i style="background:'+RI_ROS[i]+'"></i>'+(i===3&&MUSCLES.some(m=>mp[m[0]]&&mp[m[0]].src!=='mis')?'migliorato':RI_LEG[i])+'</span>').join('')+'</div>'+((MSRC[C.goal]||[])[0]==='mis'&&MUSCLES.some(m=>mp[m[0]]&&mp[m[0]].giu)?'<p class="su" style="font-size:12px;text-align:center;margin:3px 0 0">Dove la misura è scesa con il grasso ma la forza è salita, conta la forza.</p>':''):'')+
-    (GR||E.fin?'<div class="es">'+(E.fin?'<b>'+E.fin+'<i>/10</i></b>':'')+'<div><small style="margin-bottom:2px">'+(FR?'Giudizio sul periodo':GR[0]==null?'Dati non ancora completi':['Obiettivo non raggiunto','Obiettivo raggiunto in parte','Obiettivo raggiunto'][GR[0]])+'</small><p>'+esc(FR?E.frase+riPD(E.votes):GR[1])+'</p></div></div>':'')+
+    (GR||E.fin?'<div class="es">'+(E.fin?'<b>'+E.fin+'<i>/10</i></b>':'')+'<div><small style="margin-bottom:2px">'+(FR?'Giudizio sul periodo':GR[0]==null?'Dati non ancora completi':['Obiettivo non raggiunto','Obiettivo raggiunto in parte','Obiettivo raggiunto'][GR[0]])+'</small><p>'+esc(FR?E.frase+riPD(E.votes)+(E.gara||''):GR[1])+'</p></div></div>':'')+
     (vt.length>1?'<div style="margin-top:-1px">'+kk(vt.slice(0,5).map(q=>[nm(q.n).replace(/ mantenut[oa]/,''),q.v+'<i>/10</i>']))+'</div>':'');
   // il punto da migliorare
   if(FO){
