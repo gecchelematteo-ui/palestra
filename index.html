@@ -475,9 +475,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .scl::-webkit-scrollbar{display:none}
 .ste{width:24px;height:24px;flex:none;overflow:visible;fill:currentColor;stroke-linejoin:round;stroke-linecap:round}.ste .co{stroke:currentColor;stroke-width:6}.ste .li{fill:none;stroke:#85858f;stroke-width:2.600}.cp .ste{color:#fff}.cp>.ste{position:absolute;right:8px;top:8px;width:22px;height:22px;filter:drop-shadow(0 1px 2px #0009)}
 .cp.mc{flex:none;width:128px;height:184px;border-radius:12px;margin:0;min-height:0;box-shadow:none}.cp.mc .musc{height:auto;width:108px;right:0;left:0;margin:0 auto;top:9px}.cp.mc .tx{left:10px;right:10px;bottom:9px}.cp.mc .tx b{font-size:16px;line-height:1.12;-webkit-line-clamp:3;padding-bottom:1px}.cp.mc small{font-size:12.5px;line-height:1.2}.cp.mc .badge{left:7px;top:7px;font-size:11.5px;padding:2px 7px}
-.skt{display:flex;align-items:center;gap:6px;position:relative;z-index:3;margin:0 0 14px}.skt>div{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.skt>div::-webkit-scrollbar,.skl::-webkit-scrollbar{display:none}.skt>div button{flex:none;min-height:38px;margin:0;padding:0 min(12px,2.6vw);border:1px solid var(--bd);border-radius:99px;background:none;box-shadow:none;color:var(--tx);font-size:14.5px;font-weight:700}.skt>div button.on{background:var(--tx);color:var(--v-base);border-color:transparent}.skt .gear{position:static;flex:none;width:44px;height:44px;margin:0;padding:9px;border-radius:50%}.skt .gear svg{width:24px;height:24px}
-.skt.su>div button:not(.on){color:#fff;border-color:#ffffff80}.skt.su>div button.on{background:#fff;color:#111}.skt.su .gear{background:#0000004d;border-color:transparent;box-shadow:none;color:#fff}
-.skl{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:0 16px;box-shadow:inset 0 -1px 0 var(--bd)}.skl button{flex:none;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--mu);font-weight:600;font-size:16px;white-space:nowrap}.skl button.on{color:var(--tx);box-shadow:inset 0 -3px 0 #ff3b30}
+.skt{display:flex;justify-content:flex-end;position:relative;z-index:3;margin:0 0 14px}.skt .gear{position:static;flex:none;width:44px;height:44px;margin:0;padding:9px;border-radius:50%;background:#0000004d;border-color:transparent;box-shadow:none;color:#fff}.skt .gear svg{width:24px;height:24px}
+.skve{position:relative;display:block;height:104px;margin:0 0 8px}.skve i{position:absolute;left:50%;top:6px;width:64px;height:92px;margin-left:-32px;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,var(--cp),color-mix(in srgb,var(--cp) 35%,#101016));box-shadow:0 2px 8px #0008}.skve i:nth-child(1){z-index:3}.skve i:nth-child(2){z-index:2;transform:translateX(-27px) rotate(-10deg) scale(.9)}.skve i:nth-child(3){z-index:1;transform:translateX(27px) rotate(10deg) scale(.9)}.skve .musc{width:58px;height:auto;margin:14px 3px 0;border-radius:0;-webkit-mask:none;mask:none}
 .skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin:0 0 18px}.skg .cp.mc{width:auto}
 .cp.nh{margin:calc(-72px - var(--st)) -14px 20px;padding:calc(78px + var(--st)) 18px 4px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--tx);text-align:center}.cp.nh:before{content:'';position:absolute;inset:0;background:radial-gradient(120% 74% at 50% 24%,var(--cp),transparent 92%),var(--cp);-webkit-mask:linear-gradient(#000 46%,transparent 92%);mask:linear-gradient(#000 46%,transparent 92%)}.cp.nh .musc{position:relative;display:block;height:clamp(180px,36dvh,310px);width:auto;right:auto;top:auto;margin:0 auto 6px;opacity:1;filter:drop-shadow(0 12px 22px #0008)}.cp.nh .tx{position:relative;display:block;left:auto;right:auto;bottom:auto}.cp.nh .tx b{font-size:35px;line-height:1.04;font-weight:900;letter-spacing:-.4px;margin:8px 0 5px;text-shadow:none}.cp.nh small{font-size:15px;color:var(--tx);text-shadow:none}.cp.nh .badge{position:static;display:inline-block}.cp.nh .wkb i{background:color-mix(in srgb,var(--tx) 24%,transparent)}.cp.nh .wkb em{background:var(--tx)}.cp.nh .cyo{z-index:1}#volo .nh:before{display:none}#volo .nh{color:#fff}
 .cp.nh.vu{padding-bottom:10px}@media (orientation:landscape) and (max-height:520px) and (min-width:560px){.cp.nh{margin-left:-104px;padding-left:108px}}.cp.nh.vu button{position:relative;z-index:2;margin-top:14px}
@@ -485,7 +484,10 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .sca{margin:0 -14px 22px}.sch{display:flex;align-items:center;padding:0 16px;margin:0 0 9px}.sch h2{margin:0;font-size:20px;font-weight:800;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .scl{display:flex;gap:9px;overflow-x:auto;padding:0 16px;scrollbar-width:none;align-items:flex-start}.skn{flex:none;color:var(--mu);font-size:13.5px}.skn>small{display:block;margin:5px 2px 0;font-size:13.5px}
 .cp.lar{width:226px;height:128px;min-height:0;margin:0;border-radius:12px;box-shadow:none;background:linear-gradient(120deg,var(--cp),#17171f)}.cp.lar .musc{right:28px;top:8px;height:112px}.cp.lar .tx{left:12px;right:100px;bottom:15px}.cp.lar .tx b{font-size:17px;line-height:1.1;margin:0;padding-bottom:1px}.cp.lar .wkb{position:absolute;left:0;right:0;bottom:0;gap:0;margin:0}.cp.lar .wkb i{height:4px;border-radius:0;background:#ffffff40}.cp.lar .wkb em{border-radius:0;background:#ff3b30}
-.skr{flex:none;display:flex;align-items:flex-start}.skr>i{font:900 128px/.78 Arial,sans-serif;letter-spacing:-12px;color:#ff3b30;padding-top:88px;margin-right:-12px}.skr small.pe{display:block;color:var(--ok);font-weight:700;font-size:14px;margin:6px 2px 0}.skr small.pe.no{color:var(--mu)}.grow.via span{opacity:.45}
+.grow.via span{opacity:.45}
+.cp.gig{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 14px;width:286px;height:116px;border-radius:16px;box-shadow:none;margin:0;min-height:0;background:linear-gradient(120deg,var(--cp),#17171f)}.cp.gig .musc{right:4px;top:-8px;height:196px;opacity:.26}.gx{display:flex;flex-direction:column;justify-content:center;min-width:0}.gx b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:17px;line-height:1.15;font-weight:800}.cp .gx small{font-size:13.5px;line-height:1.25;margin-top:4px}.cp.gig .gx{position:relative;flex:1}.cp.gig em{position:relative;flex:none;font:900 58px/1 Arial,sans-serif;letter-spacing:-3px;color:#fff;text-shadow:0 3px 14px #000c}.cp.gig em.lu{font-size:46px;letter-spacing:-2px}.cp.gig em i{font:800 17px/1 Arial,sans-serif;letter-spacing:0;margin-left:5px}
+.cp.ane{flex:none;display:flex;align-items:center;gap:10px;width:292px;height:100px;margin:0;min-height:0;padding:0 13px 0 8px;border-radius:18px;box-shadow:none;background:linear-gradient(90deg,var(--cp),color-mix(in srgb,var(--cp) 22%,#17171f) 75%)}.cp.ane .musc{position:static;flex:none;align-self:flex-end;height:90px;opacity:1}.cp.ane .gx{flex:1}.cp.ane .skan circle{stroke:#ffffff33}.cp.ane .skan .v{stroke:#4cd97b}.cp.ane .skan.no{color:#ffffffd0}
+.scl[data-f=storia]{gap:0;align-items:stretch}.nst{flex:none;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--tx);text-align:left}.nst>span{display:block;height:118px;overflow:hidden;background:linear-gradient(0deg,color-mix(in srgb,var(--cp) 75%,transparent),transparent)}.nst .musc{display:block;width:auto;height:112px;margin:6px auto 0}.nst>u{display:block;height:24px;padding-left:9px;background:var(--cp);box-shadow:inset 2px 0 0 #ffffffb0;color:#fff;font-size:13px;line-height:24px;font-weight:700;text-decoration:none}.nst>b{display:block;margin:7px 8px 0 2px;font-size:15px;line-height:1.15;font-weight:800;overflow-wrap:anywhere}.nst>small,.nsp small{display:block;margin:2px 4px 0 2px;color:var(--mu);font-size:13px;line-height:1.25;font-weight:400}.nsp{flex:none;width:78px;padding-top:118px;text-align:center}.nsp u{display:block;height:24px;background:linear-gradient(90deg,var(--mu) 45%,transparent 0) 0 50%/10px 3px repeat-x}.nsp small{margin:7px 0 0}
 .sch h2 button{min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}.sch h2 i{font-style:normal;color:var(--mu);margin-left:2px}.sch>small{margin-left:auto;padding-left:10px;color:var(--mu);font-size:13px;text-align:right}
 .skq{display:flex;align-items:center;gap:13px;width:100%;min-height:0;margin:0 0 10px;padding:10px 14px 10px 10px;border-radius:20px;background:var(--card);border:1px solid var(--bd);text-align:left;color:var(--tx)}.skq[hidden],.skle[hidden]{display:none}.cp.mic{flex:none;width:76px;height:92px;min-height:0;margin:0;border-radius:13px;box-shadow:none}.cp.mic .musc{left:3px;right:3px;top:10px;width:70px;height:auto}
 .skqt{flex:1;min-width:0}.skqt>b{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.skqt>small{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--mu)}.skqt strong{color:var(--tx);font-weight:600}.skqt .badge{margin-left:2px;white-space:nowrap}.skqt .wkb i{background:var(--bd)}.skqt .wkb em{background:var(--ac)}.skqt .skd{display:flex;gap:6px;margin:6px 0}.skd i{flex:1;font-style:normal;font-size:12px;text-align:center;background:var(--card2);border-radius:10px;padding:5px 2px}.skd b{display:block;font-size:18px;line-height:1.1;color:var(--tx)}
@@ -853,7 +855,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=164; // da aumentare insieme a CACHE in sw.js
+const VER=165; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -1378,7 +1380,7 @@ function renderApp(){
   else h=renderPlanTab();
   const foto=ui.ssan&&!CALMO.matches?ssFoto():null;ui.ssan=0;
   $('#app').innerHTML=h+tabBar();$('#volo')?.remove();
-  document.querySelectorAll('.scl').forEach(e=>e.scrollLeft=ui.skx[e.dataset.f]||0);{const o=$('.skl .on');if(o)o.parentElement.scrollLeft=o.offsetLeft-o.parentElement.offsetLeft-60;}
+  document.querySelectorAll('.scl').forEach(e=>e.scrollLeft=ui.skx[e.dataset.f]??(e.dataset.f==='storia'?1e5:0));{const o=$('.skfo .on');if(o)o.parentElement.scrollLeft=o.offsetLeft-o.parentElement.offsetLeft-60;}
   const sp=$('.spv,.hpv');if(sp){pagSet(sp);iPoi(()=>{sp.fermo=setTimeout(()=>{if(sp.isConnected&&!pag)pagSet(sp,1);},1300);});}
   $('#app').classList.toggle('graf',!ui.set&&ui.tab==='graf'&&ui.gtab!=='rs');
   document.querySelectorAll('.gridw').forEach(g=>{if(g.querySelector('tr.yr'))g.scrollLeft=g.scrollWidth;}); // la griglia delle misure si apre sulle date recenti
@@ -3875,7 +3877,7 @@ function recSerie(s,ex){
 }
 /* corregge una serie già scritta: rifà il segno del record, anche negli allenamenti dopo che si confrontavano con lei, e abbassa in silenzio i livelli che si reggevano solo sull'errore. Restituisce come tornare indietro */
 function serieNuova(s,ex,cambia){
-  const giu=()=>{const l=goalList(),c=gCrown(l);return gLost(c?l.concat(c):l);},gia=giu().map(x=>x.id),era=!!(s.rec&&s.rec[ex.id]),segna=v=>{if(v)(s.rec=s.rec||{})[ex.id]=true;else if(s.rec)delete s.rec[ex.id];};
+  const giu=()=>{const l=goalList(),c=gCrown(l);return gLost(l.concat(c));},gia=giu().map(x=>x.id),era=!!(s.rec&&s.rec[ex.id]),segna=v=>{if(v)(s.rec=s.rec||{})[ex.id]=true;else if(s.rec)delete s.rec[ex.id];};
   const nm=nmEx(ex.name),dopo=db.sessions.filter(q=>q!==s&&!q.skipped&&q.start>s.start).flatMap(q=>((sessDay(q)||{}).exercises||[]).filter(e=>nmEx(e.name)===nm&&q.data[e.id]).map(e=>{const f=()=>!!(inGym(gymDi(q),()=>recSerie(q,e))||{}).rec;return {f,v:f(),q,id:e.id,era:!!(q.rec&&q.rec[e.id])};})),segnaD=(x,v)=>{if(v)(x.q.rec=x.q.rec||{})[x.id]=true;else if(x.q.rec)delete x.q.rec[x.id];};
   cambia();const r=inGym(gymDi(s),()=>recSerie(s,ex));segna(r&&r.rec);const mos=dopo.filter(x=>{const v=x.f();if(v===x.v)return false;segnaD(x,v);return true;});save();
   const got=gCfg().got,persi=giu().filter(x=>!gia.includes(x.id));persi.forEach(x=>{got[x.id]=x.tier;});
@@ -5609,7 +5611,9 @@ const gCfg=()=>{const g=db.goals=db.goals||{};g.off=g.off||{};g.th=g.th||{};g.mi
 const GCATS=[['forza','Coppe massimali','coppe'],['mus','Medaglie esercizi','medaglie'],['corpo','Statue corporee','statue'],['mine','Stendardi personali','stendardi'],['cost','Costanza','costanza'],['cardio','Cardio','cardio']];
 const um=u=>u==='rip'?'rep':u; // nei dati l'unità resta 'rip', a schermo si scrive 'rep'
 const gNum=(v,u)=>fmtW(Math.round(v*10)/10)+(u?(u==='%'?'':' ')+um(u):'');
-const gV=(g,v)=>g.zb?v<g.zb?'a corpo libero':'+'+gNum(v-g.zb,g.unit)+' di zavorra':gNum(g.neg?-v:v,g.unit); // le soglie «a scendere» sono salvate col meno
+// coppe e medaglie: forza in % del peso di oggi (pc); le ripetizioni col proprio corpo valgono 1 + rep/30, come la forza stimata. I secondi restano secondi
+const gFor=g=>!!g.pc&&g.unit!=='s',gP=(g,v)=>g.unit==='rip'?100+v/.3:v/g.pc*100;
+const gV=(g,v)=>gFor(g)?Math.round(gP(g,v))+'%':gNum(g.neg?-v:v,g.unit); // le soglie «a scendere» sono salvate col meno
 // quante soglie sono raggiunte: 0 = nessuna medaglia, 6 = antimateria
 const gTier=(val,th)=>val==null?0:th.filter(t=>val>=t-1e-9).length;
 // dalla riga della tabella le sei soglie: Bronzo = Novizio ... Diamante = Élite, poi +5% e +10%; in difficile un livello in più
@@ -5635,6 +5639,8 @@ function goalCalc(all){
   const add=o=>{
     o.tier=o.th.length===1?(gTier(o.val,o.th)?o.lv:0):gTier(o.val,o.th);
     o.dates=o.series?gDates(o.th,o.series):null;
+    // mai iniziato (vuoto): non si mostra e non entra nelle medie. Se un livello era già preso resta finché l'app non dice che è perso
+    if(o.vuoto&&!(c.got||{})[o.id])return;
     if(all||!c.off[o.id])out.push(o);
   };
   // conta il valore di adesso, non il record: se si torna indietro il livello si perde
@@ -5642,14 +5648,14 @@ function goalCalc(all){
   if(bw)db.testEx.forEach(e=>{
     const k=tKey(e);if(!k)return;
     const series=testsSorted().filter(t=>t.v[e.id]!=null).map(t=>({d:t.date,v:+tVero(t,e.id)}));
-    add({id:'f_'+e.id,g:'forza',key:k,name:e.name,unit:e.unit,val:now(series),th:stdSteps(k,bw,hard),series,...(tZav(e)?{zb:bw}:{})}); // zb: il peso di adesso, per scrivere solo la zavorra
+    add({id:'f_'+e.id,g:'forza',vuoto:!series.length,key:k,name:e.name,unit:e.unit,val:now(series),th:stdSteps(k,bw,hard),series,pc:bw,zb:tZav(e)});
   });
   if(bw){
-    const mu=muscleData().out;
+    const mu=muscleData().out,mai=muscleData(false,true).out; // mai: da sempre, non solo gli ultimi 90 giorni
     MUSCLES.forEach(([k,label])=>{
       if(!STD_MUS[k])return;
       const b=mu[k]||{key:STD_MUS[k][0],val:null,name:''};
-      add({id:'m_'+k,g:'mus',key:b.key,mus:k,name:label,sub:b.name,unit:STD[b.key][0],val:b.val==null?null:Math.round(b.val*2)/2,th:stdSteps(b.key,bw,hard)});
+      add({id:'m_'+k,g:'mus',vuoto:!mai[k],key:b.key,mus:k,name:label,sub:b.name,unit:STD[b.key][0],val:b.val==null?null:Math.round(b.val*2)/2,th:stdSteps(b.key,bw,hard),pc:bw});
     });
   }
   // Corpo: fasce fisse per sesso e altezza, mai dal punto di partenza: chi è già in forma parte in alto.
@@ -5671,11 +5677,11 @@ function goalCalc(all){
     add({id:'c_peso',g:'corpo',name:'Peso obiettivo',unit:'kg',sub:'da '+fmtW(w.from)+' a '+fmtW(w.v)+' kg',series:l,val:now(l)||0,th:(hard?[.25,.5,.7,.85,.95,1]:[.1,.25,.5,.75,.9,1]).map(k=>k===1?dist:Math.round(dist*k*100)/100)});
   }
   const wr=weekRuns(db.sessions.filter(s=>s.finished&&!s.skipped).sort((a,b)=>a.start<b.start?-1:1));
-  add({id:'k_sett',g:'cost',name:'Settimane di fila',sub:'almeno 2 allenamenti a settimana',unit:'sett.',val:wr.now,now:wr.now,best:wr.best,series:wr.series,th:hard?[8,12,26,52,104,156]:COST});
-  // cardio: un mappamondo per attrezzo, solo per quelli già usati o messi in una scheda; in difficile un livello in più
+  add({id:'k_sett',g:'cost',vuoto:!wr.best,name:'Settimane di fila',sub:'almeno 2 allenamenti a settimana',unit:'sett.',val:wr.now,now:wr.now,best:wr.best,series:wr.series,th:hard?[8,12,26,52,104,156]:COST});
+  // cardio: un mappamondo per attrezzo, solo per quelli già usati; in difficile un livello in più
   const cs=cSess(db.sessions.filter(s=>s.finished)).sort((a,b)=>a.start<b.start?-1:1);
   CGLOBI.forEach(([k,name,re,unit,th])=>{
-    const l=cs.filter(s=>re.test(s.cd.name));if(!l.length&&!db.plans.some(p=>p.days.some(d=>d.cardio&&re.test(d.cardio.name))))return;
+    const l=cs.filter(s=>re.test(s.cd.name));if(!l.length)return;
     let t=0;const series=l.map(s=>({d:isoDay(s.start),v:Math.round((t+=unit==='km'?kmDi(s):s.cd.sec/3600)*10)/10}));
     add({id:'d_'+k,g:'cardio',ck:k,name,unit,sub:l.length+(l.length===1?' seduta':' sedute'),series,val:now(series)||0,th:hard?th.slice(1).concat(th[5]*1.5):th});
   });
@@ -5740,8 +5746,8 @@ function gGroup(k,list,name){
   const val=list.length?Math.round(list.reduce((s,g)=>s+g.tier,0)/list.length*100)/100:0;
   return {id:k,g:k,name,unit:'',val,th:[1,2,3,4,5,6],tier:Math.floor(val+1e-9)};
 }
-// la corona: la media di coppe e medaglie
-function gCrown(list){const l=list.filter(g=>g.g==='forza'||g.g==='mus');return l.length?Object.assign(gGroup('crown',l,'Livello generale'),{id:'crown'}):null;}
+// la corona: la media di coppe e medaglie iniziate; senza nessuna è di legno
+function gCrown(list){const l=list.filter(g=>g.g==='forza'||g.g==='mus');return gGroup('crown',l,'Livello generale');}
 const artOf=g=>g&&g.g==='cardio'?g.ck||'t':({forza:'c',corpo:'p',cost:'f',mine:'s',crown:'r'}[g&&g.g]||MEDAL_STYLE);
 // chi non ha ancora il Bronzo parte dagli oggetti di legno
 const gMedal=(g,size)=>medalArt(artOf(g),g.tier?g.tier-1:'w',size);
@@ -5764,7 +5770,7 @@ const gBar=(pct,tier,next)=>'<em style="width:'+pct+'%;background:linear-gradien
 function gRow(g){
   const n=gNext(g),u=g.unit;
   return '<button class="glrow" data-a="gopen" data-id="'+g.id+'">'+gMedal(g,56)+'<span><b>'+esc(g.name)+(g.g==='mine'?' '+gV(g,g.th[0]):'')+'</b> <small>· '+gLevel(g)+(gTop(g)>g.tier?', prima '+MED[gTop(g)-1][0]:'')+'</small>'+
-    (n?'<u>'+gBar(n.pct,g.tier,n.tier)+'</u><small>'+(g.val==null?'nessun dato recente':missT(g,n.miss))+' per '+MED[n.tier][0]+' · '+gV(g,n.t)+'</small>':'<small class="ok">Completato ✓</small>')+'</span><i>›</i></button>';
+    (n?'<u>'+gBar(n.pct,g.tier,n.tier)+'</u><small>'+(g.val==null?'nessun dato recente':missT(g,n.miss))+' per '+MED[n.tier][0]+' · '+(gFor(g)?'forza '+(g.val==null?'':gV(g,g.val)+' → '):'')+gV(g,n.t)+'</small>':'<small class="ok">Completato ✓</small>')+'</span><i>›</i></button>';
 }
 // l'app propone il passo successivo sotto la prossima medaglia
 function gProposals(list){
@@ -5795,6 +5801,10 @@ function gBody(k,l,max){
     else if((mi?['c_musc','c_braccio']:['c_musc','c_grasso','c_vita','c_braccio']).some(id=>!c.off[id]&&!l.some(g=>g.id===id)))h+='<div class="hint">Gli altri obiettivi del corpo compaiono dopo una misurazione completa (peso, pliche'+(mi?'':', vita')+' e bicipite).</div>';
     if(mi)h+='<div class="hint">'+MINTX+'</div>';else if(!db.person.wgoal||c.off.c_peso)h+='<button class="pobt" data-a="wgo">+ Aggiungi un peso obiettivo</button>';
   }
+  if((k==='forza'||k==='mus')&&max&&weightAt(today())){
+    const M=k==='forza'?db.testEx.filter(e=>tKey(e)).map(e=>['f_'+e.id,e.name]):MUSCLES.filter(m=>STD_MUS[m[0]]).map(m=>['m_'+m[0],m[1]]),v=M.filter(q=>!c.off[q[0]]&&!l.some(g=>g.id===q[0])).map(q=>esc(q[1]));
+    if(v.length)h+='<div class="hint">'+(k==='forza'?'Coppe che compaiono dopo il primo test massimale: ':'Medaglie che compaiono quando alleni quel muscolo: ')+v.join(', ')+'.</div>';
+  }
   if(k==='cardio'&&max&&CGLOBI.some(q=>!c.off['d_'+q[0]]&&!l.some(g=>g.ck===q[0])))h+='<div class="hint">Gli altri mappamondi ('+CGLOBI.filter(q=>!c.off['d_'+q[0]]&&!l.some(g=>g.ck===q[0])).map(q=>q[1].toLowerCase()).join(', ')+') compaiono quando usi quell’attrezzo.</div>';
   if(k==='mine'){
     const props=max?(c.props||[]).filter(p=>!c.rej[p.name+':'+p.target]&&!c.mine.some(q=>q.name===p.name&&q.target>=p.target)):[];
@@ -5807,7 +5817,7 @@ const senzaP=l=>l.filter(g=>g.id!=='c_peso'),gCount=l=>(l=senzaP(l)).filter(g=>g
 // l'obiettivo di un esercizio aperto da Allenati: la sua medaglia, oppure il prossimo record se l'esercizio non ha tabelle
 function goalEx(id,list){
   const p=activePlan(),ex=p&&p.days.flatMap(d=>d.exercises).find(e=>'x:'+e.name===id),q=ex&&exGoal(ex);if(!q)return null;
-  if(q.std)return list.find(g=>g.g==='mus'&&g.key===q.key)||{id,tmp:1,g:'mus',key:q.key,name:ex.name,unit:STD[q.key][0],val:q.best||null,th:q.th,tier:q.tier};
+  if(q.std)return list.find(g=>g.g==='mus'&&g.key===q.key)||{id,tmp:1,g:'mus',key:q.key,name:ex.name,unit:STD[q.key][0],val:q.best||null,th:q.th,tier:q.tier,pc:weightAt(today())};
   const u=ex.type==='c'?'rip':'kg',K=w=>u==='kg'&&!ex.tm?carico(ex,w):w,o={id,tmp:1,g:'mine',name:ex.name,unit:ex.tm?'sec':u,series:liftSeries(ex.name,u),val:K(q.best),th:[K(q.best+(ex.tm?5:u==='rip'?1:2.5))],lv:3,tier:0};
   o.dates=gDates(o.th,o.series);return o;
 }
@@ -5817,16 +5827,16 @@ function renderBadges(){
   const of=k=>list.filter(g=>g.g===k),cat=GCATS.find(a=>a[0]===ui.gcat);
   if(cat){
     const l=of(cat[0]);
-    return '<button class="bk" data-a="glist">'+FRE+' Indietro</button><h1>'+cat[1]+'</h1>'+gHead(gGroup(cat[0],l,cat[1]),'Livello del gruppo','È la media dei livelli qui sotto'+(senzaP(l).length<l.length?', senza il peso obiettivo':''),'<small>'+gCount(l)+' sbloccati</small>')+gBody(cat[0],l,999);
+    return '<button class="bk" data-a="glist">'+FRE+' Indietro</button><h1>'+cat[1]+'</h1>'+gHead(gGroup(cat[0],l,cat[1]),'Livello del gruppo','È la media dei livelli qui sotto'+(senzaP(l).length<l.length?', senza il peso obiettivo':''),l.length?'<small>'+gCount(l)+' sbloccati</small>':'')+gBody(cat[0],l,999);
   }
-  const vis=GCATS.filter(([k])=>!c.view.hide[k]&&(of(k).length||k==='corpo'||k==='mine'));
+  const vis=GCATS.filter(([k])=>!c.view.hide[k]&&(of(k).length||k!=='cost'&&k!=='cardio'));
   const cr=gCrown(list);
   let h='<h1>Obiettivi</h1>';
-  if(cr)h+=gHead(cr,'Livello generale','La corona è la media di coppe e medaglie','');
+  h+=gHead(cr,'Livello generale','La corona è la media di coppe e medaglie','');
   if(!weightAt(today()))h+='<button class="hint" data-a="mnew">Per coppe e medaglie serve il tuo peso corporeo. Segnalo ora ›</button>';
   vis.forEach(([k,title])=>{
     const l=of(k),o=gGroup(k,l,title),n=gNext(o);
-    h+='<div class="ggroup"><button class="glrow gcbtn" data-a="gcat" data-k="'+k+'">'+gMedal(o,64)+'<span><b>'+title+'</b><small> · '+gCount(l)+'</small><small class="gliv">Livello <b style="color:'+(o.tier?'color-mix(in srgb,'+MED[o.tier-1][1]+' var(--gm,100%),#000)':'inherit')+'">'+gLevel(o)+'</b>'+(n&&l.length?' · '+n.pct+'% verso '+MED[n.tier][0]:'')+'</small>'+(n&&l.length?'<u>'+gBar(n.pct,o.tier,n.tier)+'</u>':'')+'</span>'+dots(title,[['Nascondi','gvoff',{k}]],1)+'</button></div>';
+    h+='<div class="ggroup"><button class="glrow gcbtn" data-a="gcat" data-k="'+k+'">'+gMedal(o,64)+'<span><b>'+title+'</b>'+(l.length?'<small> · '+gCount(l)+'</small>':'')+'<small class="gliv">Livello <b style="color:'+(o.tier?'color-mix(in srgb,'+MED[o.tier-1][1]+' var(--gm,100%),#000)':'inherit')+'">'+gLevel(o)+'</b>'+(n&&l.length?' · '+n.pct+'% verso '+MED[n.tier][0]:'')+'</small>'+(n&&l.length?'<u>'+gBar(n.pct,o.tier,n.tier)+'</u>':'')+'</span>'+dots(title,[['Nascondi','gvoff',{k}]],1)+'</button></div>';
   });
   h+='<button class="card ghard'+(c.hard?' on':'')+'" data-a="ghard" role="switch" aria-checked="'+!!c.hard+'"><span><b>Modalità difficile</b><small>'+(c.hard?'Accesa: ogni oggetto chiede di più':'Spenta: se la accendi, ogni oggetto chiede di più')+'</small></span><i></i></button>';
   const off=goalList(true).filter(g=>c.off[g.id]);
@@ -5863,15 +5873,16 @@ function renderGoal(g){
   const single=g.th.length===1,u=g.unit,n=gNext(g);
   const {series,dates}=gStoria(g,g.g==='mus'?muscleData(false,true).pts:null);
   const rec=series.length?Math.max(...series.map(p=>p.v)):null;
-  let h='<button class="bk" data-a="glist">'+FRE+' Indietro</button><h1>'+esc(g.name)+(single?' '+gV(g,g.th[0]):'')+'</h1><div class="gbig">'+gMedal(g,190)+'<b>'+gLevel(g)+'</b><small>'+(g.val==null?'nessun dato recente':'adesso '+gV(g,g.val))+(rec!=null&&g.id!=='c_vita'&&rec>(g.val==null?-1e9:g.val)?' · record '+gV(g,rec):'')+(g.sub?' · '+esc(g.sub):'')+'</small></div>';
-  if(n)h+='<div class="card gtop">'+'<b>'+(g.val==null?'Per '+MED[n.tier][0]+(/^1 /.test(gV(g,n.t))?' serve ':' servono ')+gV(g,n.t):missT(g,n.miss,true).replace(/^t/,'T')+' per '+MED[n.tier][0])+'</b><u>'+gBar(n.pct,g.tier,n.tier)+'</u>'+(g.val==null?'':'<small>'+gPace(g,series,n)+'</small>')+'</div>';
+  let h='<button class="bk" data-a="glist">'+FRE+' Indietro</button><h1>'+esc(g.name)+(single?' '+gV(g,g.th[0]):'')+'</h1><div class="gbig">'+gMedal(g,190)+'<b>'+gLevel(g)+'</b><small>'+(g.val==null?'nessun dato recente':(gFor(g)?'forza ':'adesso ')+gV(g,g.val))+(rec!=null&&g.id!=='c_vita'&&rec>(g.val==null?-1e9:g.val)?' · record '+gV(g,rec):'')+(g.sub?' · '+esc(g.sub):'')+'</small></div>';
+  if(n)h+='<div class="card gtop">'+'<b>'+(g.val==null?'Per '+MED[n.tier][0]+(gFor(g)?' serve '+artN(gV(g,n.t),'il')+' di forza':(/^1 /.test(gV(g,n.t))?' serve ':' servono ')+gV(g,n.t)):missT(g,n.miss,true).replace(/^t/,'T')+' per '+MED[n.tier][0])+'</b><u>'+gBar(n.pct,g.tier,n.tier)+'</u>'+(g.val==null?'':'<small>'+gPace(g,series,n)+'</small>')+'</div>';
   const nota={c_musc:'Conta la massa magra. I livelli dipendono da altezza e sesso, non da quanto sei cresciuto.',c_braccio:'Conta il bicipite teso. I livelli dipendono da altezza e sesso, non da quanto sei cresciuto.',c_vita:'I livelli dipendono dalla tua altezza. L’ultimo resta nella zona sana: più in basso non si vince altro.',c_grasso:'Gli ultimi livelli sono da gara: si tengono solo per poco tempo e non sono un peso di tutti i giorni.'}[g.id];
+  if(g.pc)h+='<p class="muted">'+(gFor(g)?g.unit==='rip'?'100% è il tuo corpo; ogni ripetizione aggiunge circa il 3%. ':'100% vuol dire alzare una volta il tuo peso'+(PER_DB.includes(g.key)?', qui con un manubrio solo':g.zb?', corpo compreso':'')+'. ':'')+'Le soglie dipendono da peso, sesso ed età: cambiano da sole quando aggiorni il peso.</p>';
   if(nota)h+='<p class="muted">'+nota+'</p>';
   if((g.id==='c_vita'||g.id==='c_grasso')&&g.tier>5)h+='<div class="hint">'+(-g.val<minSano(g.id==='c_vita'?'c_vita':'bf')?'Sei sotto il minimo consigliato per la salute: meglio risalire un po’.':'Sei già al livello più alto: non serve scendere ancora.')+'</div>';
   if(series.length){
     // le fasce colorate sono i livelli; «a scendere» si girano
-    const a=v=>g.neg?-v:v-(g.zb||0),B=g.th.map((t,i)=>{const e=single||i>4?(g.neg?0:1e6):a(g.th[i+1]),k=single?g.lv-1:i;return [Math.min(a(t),e),Math.max(a(t),e),MED[k][0],MED[k][1]];});
-    h+=timeChart('gd_'+g.id,g.zb?'Zavorra nel tempo':'Nel tempo',[{name:g.name,data:series.map(p=>({date:p.d,v:a(p.v)}))}],u,{bands:B,lim:n?a(n.t):null});
+    const a=v=>gFor(g)?Math.round(gP(g,v)):g.neg?-v:v,B=g.th.map((t,i)=>{const e=single||i>4?(g.neg?0:1e6):a(g.th[i+1]),k=single?g.lv-1:i;return [Math.min(a(t),e),Math.max(a(t),e),MED[k][0],MED[k][1]];});
+    h+=timeChart('gd_'+g.id,gFor(g)?'Forza nel tempo':'Nel tempo',[{name:g.name,data:series.map(p=>({date:p.d,v:a(p.v)}))}],gFor(g)?'%':u,{bands:B,lim:n?a(n.t):null});
   }
   const c=gCfg(),row=(tier,off,text)=>{
     const k=g.id+'_'+(tier+1),has=c.media[k]||c.notes[k]; // un ricordo resta anche se il livello si perde
@@ -6046,7 +6057,7 @@ const GIU=3,gAll=g=>g.g==='mus'||g.g==='crown'||g.g==='cost'||g.g==='cardio'||g.
 const gLost=(list,ok)=>{const got=gCfg().got;return got?list.filter(g=>g.tier<(got[g.id]||0)&&(!ok||ok(g))).map(g=>({id:g.id,g:g.g,ck:g.ck,name:g.name,old:got[g.id],tier:g.tier})):[];};
 const lostRows=l=>l.map(x=>'<div class="lostr">'+medalArt(artOf(x),x.tier?x.tier-1:'w',40)+'<b>'+esc(x.name)+'</b><small>'+MED[x.old-1][0]+' → '+(x.tier?MED[x.tier-1][0]:'Legno')+'</small></div>').join('');
 function lostCard(){
-  const list=goalList(),cr=gCrown(list);if(cr)list.push(cr);
+  const list=goalList(),cr=gCrown(list);list.push(cr);
   const l=gLost(list);return l.length?'<details class="card"><summary>'+(l.length===1?'1 livello a rischio':l.length+' livelli a rischio')+'</summary><p class="muted">Adesso sei sotto la soglia. Un livello scende solo dopo '+GIU+' allenamenti di fila sotto.</p>'+lostRows(l)+'</details>':'';
 }
 function checkBadges(records,kinds){
@@ -6054,7 +6065,7 @@ function checkBadges(records,kinds){
   // quando cambiano le soglie (v97, v100, v121, v147) si riparte in silenzio
   if(c.gv!==5){if(c.gv!==3&&c.gv!==4){if(c.gv!==2){delete c.th.c_musc;delete c.th.c_grasso;}c.mine.forEach(q=>{if(q.type!=='mis')delete q.lv;});}c.gv=5;delete c.got;}
   baseVia(c);
-  const list=goalList(),first=!c.got,cr=gCrown(list);if(cr)list.push(cr);
+  const list=goalList(),first=!c.got,cr=gCrown(list);list.push(cr);
   // fine di un allenamento: si contano quelli di fila sotto. Lo scarico e il rientro da una pausa non contano
   const fine=!!kinds&&kinds.includes('mus'),fatti=fine?db.sessions.filter(trained).sort((a,b)=>a.start<b.start?-1:1).slice(-2):[],S=fatti[fatti.length-1],salta=!!S&&(isSca(plan(S.planId),S)||fatti.length>1&&(Date.parse(S.start)-Date.parse(fatti[0].start))/864e5>=PAUSA);
   if(fine&&!first&&!salta){const o=c.giu||{};c.giu={};gLost(list,gAll).forEach(x=>{c.giu[x.id]=(o[x.id]||0)+1;});}
@@ -6067,7 +6078,7 @@ function checkBadges(records,kinds){
   if(news.length||lost.length||first)save();
   // dal livello più basso al più alto; a pari livello le medaglie prima delle coppe, la corona per ultima
   const ord={mus:0,cost:1,corpo:1,cardio:1,forza:2,mine:3};news.sort((a,b)=>(a.g==='crown')-(b.g==='crown')||a.tier-b.tier||ord[a.g]-ord[b.g]);
-  if(!ui.modal&&(news.length||lost.length||(records&&records.length)))ui.modal={t:'medal',i:0,lost,news:news.map(g=>({id:g.id,g:g.g,ck:g.ck,name:g.name,tier:g.tier,val:g.val==null?'':gV(g,g.val),th:gV(g,g.th[g.th.length===1?0:g.tier-1])})),records:records||[]};
+  if(!ui.modal&&(news.length||lost.length||(records&&records.length)))ui.modal={t:'medal',i:0,lost,news:news.map(g=>({id:g.id,g:g.g,ck:g.ck,name:g.name,tier:g.tier,val:g.val==null?'':(gFor(g)?'Forza ':'')+gV(g,g.val),th:gV(g,g.th[g.th.length===1?0:g.tier-1])})),records:records||[]};
 }
 /* ---- Ricordi: foto, video e commento di ogni livello vinto ----
    Chiave = obiettivo_livello. I commenti e l'elenco stanno nei dati; foto e video in un archivio a parte (IndexedDB),
@@ -6725,7 +6736,7 @@ function focusOf(c){
   return o;
 }
 // chi ha la corona da Diamante in su cresce più piano: soglie più basse
-const riTop=()=>{const c=gCrown(goalList());return !!c&&c.tier>=4;};
+const riTop=()=>gCrown(goalList()).tier>=4;
 const MC={spalle:['c_spalle'],petto:['c_torace'],dorso:['c_torace'],bicipiti:['c_bic_dx','c_bic_sx'],tricipiti:['c_bic_dx','c_bic_sx'],quadricipiti:['c_quad_dx','c_quad_sx'],polpacci:['c_polp_dx','c_polp_sx'],glutei:['c_bacino'],avambracci:['c_avam_dx','c_avam_sx']};
 // quanto è salito ogni esercizio, in % di forza stimata: di solito prima e ultima volta,
 // in una scheda continuata il meglio di questo giro contro il meglio di quello prima
@@ -7285,7 +7296,7 @@ function wrapData(y){
   if(fp&&fp[3]>27)add('Prima e dopo',fp[3]<60?fp[3]+' giorni':Math.round(fp[3]/30.4)+' mesi','Fra una foto e l’altra. Lo specchio, giorno dopo giorno, non ti aveva detto niente.',{ph:[[fotoK(fp[1],fp[0]),gm(fp[1])],[fotoK(fp[2],fp[0]),gm(fp[2])]]});
   const pb=mq.filter(m=>m.v.peso!=null).map(m=>m.date),pd=pb.length>1?Math.round((stamp(pb[pb.length-1])-stamp(pb[0]))/864e5/(pb.length-1)):0;
   if(pb.length>3)add('Tu e la bilancia',pb.length+' volte',(pd<2?'Praticamente ogni giorno':'Una ogni '+pd+' giorni')+'. '+(pd<8?'Lei comincia a chiedere un po’ di spazio.':'È il posto dove hai trattenuto di più il respiro.'));
-  const vi=gVinti(A,Z),cg=gl.filter(g=>g.g==='forza'||g.g==='mus'),co=d=>cg.length?Math.floor(cg.reduce((t,g)=>t+liv(g,d),0)/cg.length+1e-9):0,c0=co(addDays(A,-1)),c1=co(Z<today()?Z:today());
+  const vi=gVinti(A,Z),cg=gl.filter(g=>g.g==='forza'||g.g==='mus'),co=d=>{const l=cg.filter(g=>gStoria(g,pts).series.some(p=>p.d<=d));return l.length?Math.floor(l.reduce((t,g)=>t+liv(g,d),0)/l.length+1e-9):0;},c0=co(addDays(A,-1)),c1=co(Z<today()?Z:today());
   if(vi.length){SM.push(['Coppe e medaglie',vi.length]);if(c1)SM.push(['Corona',ln(c1)]);add('Coppe e medaglie',vi.length,(c1>c0?'E la corona è passata da '+ln(c0)+' '+aL(ln(c1))+'. La':'La')+' mensola di casa non basta più.');}
   const sf=planReps().filter(q=>q.end>=A&&q.end<=Z).map(q=>{const r=db.reports.find(x=>x.key===q.p.id+':'+q.k&&x.fin);return {n:q.p.name+(q.k>1?' ('+q.k+'ª volta)':''),v:r?+r.fin:null};}).reverse(),pg=sf.filter(q=>q.v!=null).sort((a,b)=>a.v-b.v)[0];
   if(sf.length){SM.push(['Schede finite',sf.length]);add('Schede finite',sf.length,sf.length>1&&pg?'La peggiore è «'+pg.n+'». Il nome era un indizio.':'C’è chi ne comincia dieci e non ne finisce nessuna.',{rg:sf.slice(-6).map(q=>({n:q.n,v:q.v!=null?fmtW(q.v):''}))});}
@@ -8326,14 +8337,14 @@ function statoP(p){
 const figS=p=>figP(p.days.flatMap(d=>wkDay(d,1).exercises)),wkB=(p,[k,f])=>'<u class="wkb">'+Array.from({length:wksOf(p)},(_,i)=>'<i><em style="width:'+(i<k?100:i===k?Math.round(f*100):0)+'%"></em></i>').join('')+'</u>',gioN=n=>n+(n===1?' giorno':' giorni');
 const copP=p=>{const s=statoP(p);return figS(p)+'<span class="tx"><b>'+esc(p.name)+'</b><small>'+[p.goal&&(tipoP(p)==='bb'?'':tipoN(p)+' · ')+obP(p),gioN(p.days.length)].filter(Boolean).join(' · ')+'</small>'+wkB(p,s)+'<small>'+s[2]+'</small></span>';};
 const segP=p=>(p.id===db.activePlanId?'<span class="badge">In uso</span>':p===nextPlan()?'<span class="badge nx">La prossima</span>':'');
-/* ---- Schermata Schede: la scheda grande in cima e sotto le file; i tasti in alto danno le griglie ----
+/* ---- Schermata Schede: la scheda grande in cima e sotto le file ----
    skFile dà le file nell'ordine a schermo, e con lo stesso ordine si scorre da una scheda aperta all'altra (skL) */
 // p.fav: il mi piace dato alla scheda (il bicipite; prima era la stella delle preferite); p.comm: i commenti [{id,d,tx}]. Restano sul telefono: non entrano nella scheda condivisa
 function flette(id){document.querySelectorAll('[data-p="'+id+'"] .ste').forEach(s=>{s.classList.add('fl');setTimeout(()=>s.classList.remove('fl'),1300);});}
 // il braccio a pezzi (braccio, bicipite, avambraccio col pugno): sotto tutti col contorno, sopra tutti pieni, così il bordo resta uno solo anche quando si piega
 const BRACCIO=(g=>'<svg class="ste" viewBox="0 0 64 64" role="img" aria-label="Mi piace"><g class="co">'+g+'</g><g class="ri">'+g+'</g><g class="li"><path class="pi" d="M27.500 37C28.500 42 27.500 45.500 25 48.500"/><path class="mu" d="M35 53C43 54 49 50 51 44"/><path class="av" d="M18.500 5L18.500 9.500M25 4.500L25 9.500M31.500 5.500L31.500 9.500M12 12C18 10 27 10 31 12C33 14 31.500 16.500 29 16.500L22 16M18 24.500C20.500 26 24.500 26 27 24.500"/></g></svg>')('<path d="M9 52C10 58 16 59.500 22 59C30 62.500 42 62.500 50 59.500C54 59 58 60 61 61L61 34C56 33 52.500 35.500 51.500 40L25 46z"/><path class="mu" d="M23 48C25 39 31 31 39 30.500C47 30.500 52 36 53 43L50 52L28 54z"/><path class="av" d="M8 51C5 45 5 37 9.500 31C13.500 26 17.500 24 18 18.500L27 18.500C26.500 23 27.500 26 28 30C29.500 37 28 43 25.500 48C22 56 18 59.500 13.500 59C10 58.500 9 55 8 51zM12 7.500C12 3 17 2 18.500 4.500C19.500 1 24 1 25 3.800C26.500 1.200 31 1.500 31.500 4.800C34 3 37.500 4.500 37.500 8L37 13.500C36 18 32 20 27.500 20L18 20C14 19 12 15.500 12 11.500z"/>'),nCom=p=>p.comm&&p.comm.length?' ('+p.comm.length+')':'';
 // le file, nell'ordine di partenza; db.skf: {o: ordine scelto, h: file nascoste}
-const FILE=[['riprendi','Riprendi da dove eri'],['iniziare','Da iniziare'],['piace','Mi piace'],['resa','Quanto hanno reso'],['musc','Focus'],['finite','Finite'],['storia','La tua storia'],['nome','Nome, dalla A alla Z']];
+const FILE=[['riprendi','Riprendi da dove eri'],['iniziare','Da iniziare'],['piace','Schede che ti piacciono'],['resa','Quanto hanno reso'],['musc','Focus'],['tipo','Tipo'],['ob','Obiettivo'],['finite','Finite'],['storia','La tua storia'],['nome','Tutte le schede']];
 const PERM={petto:'il petto',spalle:'le spalle',dorso:'il dorso',bicipiti:'i bicipiti',tricipiti:'i tricipiti',addome:'l’addome',quadricipiti:'i quadricipiti',femorali:'i femorali',glutei:'i glutei',polpacci:'i polpacci',avambracci:'gli avambracci'},
   // «dal petto», «alle spalle», «all’addome»
   artM=(m,p)=>PERM[m].replace(/^(il |i |le |l’|gli )/,a=>p+({'il ':'l ','i ':'i ','le ':'lle ','l’':'ll’','gli ':'gli '})[a]);
@@ -8347,20 +8358,17 @@ const skCima=()=>activePlan()||nextPlan();
 function skFile(){
   const A=db.plans,cima=skCima(),giu=(l,f)=>l.map(p=>[p,f(p)]).sort((a,b)=>a[1]<b[1]?1:a[1]>b[1]?-1:0).map(x=>x[0]);if(A.length===1&&cima)return [];
   const us=giu(A.filter(ultF),ultF);
-  const L={riprendi:us.filter(p=>p.id!==db.activePlanId&&!finitaP(p)),iniziare:A.filter(p=>p!==cima&&!ultF(p)),piace:A.filter(p=>p.fav),resa:(l=>l.some(p=>resaV(p,skS('resa'))[0]!=null)?l.filter(p=>resaV(p,skS('resa'))[0]!=null):l)(us.filter(p=>finitaP(p)||doneCyc(p))),musc:focC().flatMap(c=>c[1]).filter((p,i,l)=>l.indexOf(p)===i),finite:us.filter(p=>p.id!==db.activePlanId&&finitaP(p)),storia:us,nome:[...A].sort((a,b)=>nomeF(a).localeCompare(nomeF(b),'it'))};
+  const L={riprendi:us.filter(p=>p.id!==db.activePlanId&&!finitaP(p)),iniziare:A.filter(p=>p!==cima&&!ultF(p)),piace:A.filter(p=>p.fav),resa:(l=>l.some(p=>resaV(p,skS('resa'))[0]!=null)?l.filter(p=>resaV(p,skS('resa'))[0]!=null):l)(us.filter(p=>finitaP(p)||doneCyc(p))),musc:focC().flatMap(c=>c[1]).filter((p,i,l)=>l.indexOf(p)===i),tipo:skGr('tipo').flatMap(g=>g[1]),ob:skGr('ob').flatMap(g=>g[1]),finite:us.filter(p=>p.id!==db.activePlanId&&finitaP(p)),storia:us,nome:[...A].sort((a,b)=>nomeF(a).localeCompare(nomeF(b),'it'))};
   return skOrd().filter(k=>!skF().h.includes(k)&&L[k].length).map(k=>[k,FILE.find(f=>f[0]===k)[1],k==='musc'?L[k]:skSort(k,L[k])]);
 }
-// i tasti in alto: [chiave, nome, voci con le loro schede]
-const OBO=['Forza','Forza e muscolo'].concat(GOALS.map(g=>g[1]));
-function skTasti(){
-  const A=db.plans,gr=f=>[...new Set(A.map(f))].map(k=>[k,A.filter(p=>f(p)===k)]),po=(l,x)=>l.includes(x)?l.indexOf(x):99;if(A.length<2)return [];
-  return [['tutte','Tutte'],['tipo','Tipo',gr(tipoN).sort((a,b)=>po(TIPI.map(t=>t[2]),a[0])-po(TIPI.map(t=>t[2]),b[0])).map(x=>[TIPI.find(t=>t[2]===x[0])[1],x[1]])],['ob','Obiettivo',gr(obP).sort((a,b)=>po(OBO,a[0])-po(OBO,b[0]))],['piace','Mi piace',[['',skSort('piace',A.filter(p=>p.fav))]]]].filter(t=>!t[2]||t[2][0][1].length);
-}
-// il tasto acceso e la sua linguetta; se si svuotano si torna a «Tutte» e alla prima linguetta
-const skOn=()=>{const T=skTasti(),t=T.find(x=>x[0]===ui.skf)||T[0];return {T,t:t&&t[2]?t:null,v:t&&t[2]&&(t[2].find(v=>v[0]===(ui.skl||{})[t[0]])||t[2][0])};};
+// le file a gruppi, Tipo e Obiettivo: [nome, schede]
+const OBO=['Forza','Forza e muscolo'].concat(GOALS.map(g=>g[1])),skGru=k=>k==='tipo'||k==='ob';
+const skGr=k=>{const f=k==='tipo'?tipoN:obP,O=k==='tipo'?TIPI.map(t=>t[2]):OBO,po=x=>O.includes(x)?O.indexOf(x):99;return [...new Set(db.plans.map(f))].sort((a,b)=>po(a)-po(b)).map(n=>[n,db.plans.filter(p=>f(p)===n)]);};
+// il gruppo aperto nella pagina; se si svuota si torna al primo
+const skGOn=k=>{const G=skGr(k);return G.find(g=>g[0]===(ui.skg||{})[k])||G[0];};
 // le schede nell'ordine a schermo, una volta sola, poi tutte le altre. SKO lo tiene fermo mentre si scorre (renderApp lo azzera)
 let SKO=null;
-const skL=()=>SKO=SKO||[...new Set((({t,v})=>ui.skp?skPl(ui.skp):t?v[1]:[skCima()].filter(Boolean).concat(skFile().flatMap(f=>f[2])))(skOn()).concat(db.plans))];
+const skL=()=>SKO=SKO||[...new Set((ui.skp?skPl(ui.skp):[skCima()].filter(Boolean).concat(ricorda('skf',skFile).flatMap(f=>f[2]))).concat(db.plans))];
 const skC=(p,c,h,k)=>'<button class="cp '+c+'" data-a="popen" data-p="'+p.id+'" data-k="'+k+'" data-lp="'+p.id+'" data-m="plmenu" style="--cp:'+colP(p)+'">'+h+'</button>',skB=p=>p.fav?BRACCIO:'';
 // da quanto è ferma o quando è finita
 function skTx(p){
@@ -8373,14 +8381,12 @@ function skTx(p){
 // mi piace e commenti a destra della copertina
 const cdx=p=>{const n=(p.comm||[]).length;return '<div class="cdx"><button data-a="plfav" data-p="'+p.id+'" aria-label="Mi piace" aria-pressed="'+!!p.fav+'">'+BRACCIO.replace('role="img" aria-label="Mi piace"','aria-hidden="true"')+'</button><button data-a="plcom" data-p="'+p.id+'" aria-label="I tuoi commenti'+(n?': '+n:'')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z"/></svg>'+(n?'<i>'+n+'</i>':'')+'</button></div>';};
 function skHTML(){
-  const {T,t,v}=skOn(),c=skCima(),alta=skAlta;
-  const su='<div class="skt'+(t||!db.plans.length?'':' su')+'"><div>'+T.map(x=>{const on=t?x===t:!x[2];return '<button class="'+(on?'on':'')+'" data-a="skf" data-v="'+x[0]+'" aria-pressed="'+on+'">'+x[1]+'</button>';}).join('')+'</div>'+(db.plans.length?'<button class="gear" data-a="pgear" aria-label="Ordina e modifica le schede">'+I.gear+'</button>':'')+'</div>';
-  if(t)return su+(t[0]==='piace'?'<h1>Mi piace</h1>':'<div class="skl">'+t[2].map(x=>'<button class="'+(x===v?'on':'')+'" data-a="skl" data-v="'+esc(x[0])+'" aria-pressed="'+(x===v)+'">'+x[0]+'</button>').join('')+'</div>')+'<div class="skg">'+v[1].map(p=>alta(p,t[0]==='tipo'?obP(p):tipoN(p),'g')).join('')+'</div>';
+  const F=ricorda('skf',skFile),c=skCima(),alta=skAlta,su='<div class="skt">'+(db.plans.length?'<button class="gear" data-a="pgear" aria-label="Ordina e modifica le schede">'+I.gear+'</button>':'')+'</div>';
   const ha=db.plans.some(p=>p.days.some(d=>d.exercises.length)),s=c&&statoP(c);
   return su+(c?'<div class="cp nh" data-p="'+c.id+'" data-k="cima" data-lp="'+c.id+'" data-m="plmenu" style="--cp:'+colP(c)+'">'+figS(c)+'<span class="tx">'+segP(c)+'<b>'+esc(c.name)+'</b><small>'+tipoN(c)+' · '+obP(c)+' · '+gioN(c.days.length)+'</small>'+wkB(c,s)+'<small>'+s[2]+'</small></span><button class="cyo" data-a="popen" data-p="'+c.id+'" data-k="cima" aria-label="Apri '+esc(c.name)+'"></button>'+cdx(c)+'</div>':
     '<div class="cp nh vu" style="--cp:'+COPE[0]+'">'+figP([])+'<span class="tx"><b>'+(ha?'Nessuna scheda in uso':'Crea la tua scheda')+'</b><small>'+(ha?'Scegline una delle tue e parti.':'La prepara l’app, parti da una pronta o la scrivi tu.')+'</small></span><button class="big primary" data-a="'+(ha?'nxsel':'newplan')+'">'+(ha?'Usa una scheda':'Crea scheda')+'</button></div>')+
-    skFile().map(([k,n,l])=>'<section class="sca"><div class="sch"><h2><button data-a="skp" data-k="'+k+'" data-lp="'+k+'" data-m="skord">'+n+' <i aria-hidden="true">›</i></button></h2>'+(k==='resa'?'<small>'+skSn(k)+'</small>':'')+'</div><div class="scl" data-f="'+k+'">'+(k==='musc'?focC().map(x=>skFo(x[0],x[1])).join(''):l.map((p,i)=>k==='riprendi'?'<div class="skn">'+skC(p,'lar',figS(p)+skB(p)+'<span class="tx"><b>'+esc(p.name)+'</b></span>'+wkB(p,statoP(p)),k)+'<small>'+statoP(p)[2]+' · '+skTx(p).toLowerCase()+'</small></div>':
-      k==='resa'?(([v,t,su])=>'<div class="skr">'+(v?'<i>'+(i+1)+'</i>':'')+'<div>'+alta(p,tipoN(p),k)+'<small class="pe'+(su?'':' no')+'">'+(v?v+' '+t:t)+'</small></div></div>')(resaTx(p,skS(k))):alta(p,k==='storia'||k==='finite'?skTx(p):tipoN(p),k,k==='finite'&&votoP(p)!=null?'<span class="badge">Voto '+f1(votoP(p))+'</span>':'')).join(''))+'</div></section>').join('')+(skFile().length>1?'<button class="big" data-a="skord">Ordina le file</button>':'');
+    F.map(([k,n,l])=>'<section class="sca"><div class="sch"><h2><button data-a="skp" data-k="'+k+'" data-lp="'+k+'" data-m="skord">'+n+' <i aria-hidden="true">›</i></button></h2>'+(k==='resa'?'<small>'+skSn(k)+'</small>':'')+'</div><div class="scl" data-f="'+k+'">'+(k==='musc'?focC().map(x=>skFo(x[0],x[1])).join(''):skGru(k)?skGr(k).map(g=>skFg(k,g)).join(''):k==='storia'?nastro(l):l.map((p,i)=>k==='riprendi'?'<div class="skn">'+skC(p,'lar',figS(p)+skB(p)+'<span class="tx"><b>'+esc(p.name)+'</b></span>'+wkB(p,statoP(p)),k)+'<small>'+statoP(p)[2]+' · '+skTx(p).toLowerCase()+'</small></div>':
+      k==='resa'?(([v,t])=>skC(p,'gig',figS(p)+'<span class="gx"><b>'+esc(p.name)+'</b><small>'+(v?(i+1)+'ª · ':'')+t+'</small></span>'+(v?'<em'+(v.length>4?' class="lu"':'')+'>'+v.replace(' kg','<i>kg</i>')+'</em>':''),k))(resaTx(p,skS(k))):k==='finite'?skC(p,'ane',figV(p)+'<span class="gx"><b>'+esc(p.name)+'</b><small>'+skTx(p)+'</small></span>'+votoA(votoP(p)),k):alta(p,tipoN(p),k)).join(''))+'</div></section>').join('')+(F.length>1?'<button class="big" data-a="skord">Ordina le file</button>':'');
 }
 const nEs=d=>d.exercises.length+(d.exercises.length===1?' esercizio':' esercizi');
 /* ---- La pagina di una fila (si apre toccando il titolo) ----
@@ -8389,7 +8395,8 @@ const SKO_={riprendi:[['fine','Le più vicine alla fine'],['punto','A che punto 
   resa:[['max','Forza nei massimali'],['kg','Kg di muscolo'],['bf','Meno massa grassa'],['ex','Progressi negli esercizi'],['punto','Punto da migliorare']],musc:[['serie','Più serie a settimana'],['rec','Usate da poco']],finite:[['fine','Le ultime finite'],['voto','Voto più alto']]};
 const skS=k=>{const l=SKO_[k],v=skF().s[k];return l?l.some(x=>x[0]===v)?v:l[0][0]:'';},skSn=k=>SKO_[k].find(x=>x[0]===skS(k))[1];
 // quanto ha reso una scheda all'ultimo giro finito: [valore o null, perché manca]
-function resaV(p,o){
+const resaV=(p,o)=>ricorda('rv'+o+p.id,()=>resaC(p,o));
+function resaC(p,o){
   const k=doneCyc(p),D=ricorda('rs'+p.id,()=>k?riCtx(p,k):null),med=l=>l.length?l.reduce((t,v)=>t+v,0)/l.length:null,ex=c=>exProg(c).filter(e=>!e.odd);
   if(!ultF(p))return [null,'Mai usata'];
   if(!D&&!(o==='ex'&&finitaP(p)))return [null,p.id===db.activePlanId?'In uso: si vede quando la finisci':finitaP(p)?'Chiusa prima della fine':'Non finita'];
@@ -8419,7 +8426,7 @@ function skSort(k,l){
 // le schede della pagina, nell'ordine a schermo
 const skPl=(k,F=skFile())=>{const f=F.find(f=>f[0]===k);if(!f)return [];
   if(k==='resa')return skSort(k,[...db.plans]);
-  return k==='musc'?skSort(k,db.plans.filter(p=>p.focus&&p.focus.m&&p.focus.m.includes(focOn()))):f[2];};
+  return skGru(k)?skGOn(k)[1]:k==='musc'?skSort(k,db.plans.filter(p=>p.focus&&p.focus.m&&p.focus.m.includes(focOn()))):f[2];};
 const dCo=(d,y)=>+d.slice(8)+' '+MESI[+d.slice(5,7)-1].slice(0,3)+(y?' '+d.slice(0,4):'');
 // l'indice di forza dai test: ogni test contro l'ultimo valore di ogni esercizio, così contano solo quelli in comune
 function forzaT(){
@@ -8458,12 +8465,24 @@ function skPag(){
   if(k==='piace')return cap+'<div class="skg">'+L.map(p=>skAlta(p,ultF(p)?skTx(p):tipoN(p),k)).join('')+'</div>';
   if(k==='resa'){let n=0;return cap+L.map(p=>{const [v,t,su]=resaTx(p,o);return skRiga(p,k,v?t:'<span class="skno">'+t+'</span>',v?'<em class="skv'+(su?'':' no')+'">'+v+'</em>':'').replace('<span class="cp mic"',v?'<i class="skn_">'+(++n)+'</i>$&':'$&');}).join('');}
   if(k==='musc'){const S=focOn(),mx=Math.max(1,...L.map(p=>serM(p,S)));return cap+'<div class="skfo">'+focC().map(([c,l])=>skFo(c,l,c===S)).join('')+'</div>'+L.map(p=>{const n=serM(p,S);return skRiga(p,k,'<u class="wkb"><i><em style="width:'+Math.round(n/mx*100)+'%"></em></i></u>'+n+' serie a settimana · '+(ultF(p)?skTx(p).replace(/^./,c=>c.toLowerCase()):'mai usata'));}).join('');}
+  if(skGru(k)){const S=skGOn(k);return cap+'<div class="skfo">'+skGr(k).map(g=>skFg(k,g,g[0]===S[0])).join('')+'</div>'+L.map(p=>skRiga(p,k,(k==='tipo'?obP(p):tipoN(p))+' · '+gioN(p.days.length)+'<br>'+(ultF(p)?skTx(p):'Mai usata'))).join('');}
   if(k==='finite')return cap+L.map(p=>{const v=votoP(p);return '<button class="skfi" data-a="skfi" data-p="'+p.id+'" data-lp="'+p.id+'" data-m="plmenu" style="--cp:'+colP(p)+'"><span class="cp mic" data-p="'+p.id+'" data-k="finite">'+figS(p)+'</span><span class="skqt"><b>'+esc(p.name)+'</b><small>'+skTx(p)+'</small></span>'+votoA(v)+'</button>';}).join('');
   if(k==='storia')return cap+storiaH(L);
   const g={};L.forEach(p=>(g[skLet(p)]=g[skLet(p)]||[]).push(p));const ve=Object.entries(g).sort((a,b)=>(a[0]==='#')-(b[0]==='#')||(a[0]<b[0]?-1:1));
   return cap+'<input type="search" data-in="skc" value="'+esc(ui.skc||'')+'" placeholder="Cerca una scheda" aria-label="Cerca una scheda" autocomplete="off">'+ve.map(([c,l])=>'<section class="skle"'+(l.every(skVia)?' hidden':'')+'><h2 class="ska">'+c+'</h2>'+l.map(p=>skRiga(p,k,tipoN(p)+' · '+obP(p)+' · '+gioN(p.days.length),'',skVia(p)?' hidden':'')).join('')+'</section>').join('')+'<p class="muted" id="sknn"'+(L.every(skVia)?'':' hidden')+'>Nessuna scheda con questo nome.</p>';
 }
 const skFo=(c,l,on)=>'<button class="skfc'+(on?' on':'')+'" data-a="skfo" data-v="'+c+'" aria-pressed="'+!!on+'">'+focFig(c)+'<b>'+focusTx({m:[c]})+'</b><small>'+l.length+(l.length===1?' scheda':' schede')+'</small></button>';
+// un gruppo di Tipo o Obiettivo: un ventaglio con le sue prime tre copertine
+const skFg=(k,[n,l],on)=>'<button class="skfc'+(on?' on':'')+'" data-a="skfg" data-k="'+k+'" data-v="'+esc(n)+'" aria-pressed="'+!!on+'"><span class="skve" aria-hidden="true">'+l.slice(0,3).map(p=>'<i style="--cp:'+colP(p)+'">'+figS(p)+'</i>').join('')+'</span><b>'+esc(n)+'</b><small>'+l.length+(l.length===1?' scheda':' schede')+'</small></button>';
+// solo l'omino davanti
+const figV=p=>figS(p).replace('0 2 400 414','0 2 200 414');
+// «La tua storia» in Schede: una striscia dalla più vecchia a oggi, ogni pezzo largo quanto è durata la scheda; le pause sopra due settimane si vedono tratteggiate
+function nastro(l){
+  const G=(a,b)=>Math.round((stamp(b)-stamp(a))/864e5),L=l.map(p=>({p,a:isoDay(finishedOf(p.id)[0].start),b:p.id===db.activePlanId?today():isoDay(ultF(p))})).sort((x,y)=>x.a<y.a?-1:1);let an='',fi='';
+  return L.map(({p,a,b})=>{const g=fi?G(fi,a):0,y=a.slice(0,4)===an?'':' '+(an=a.slice(0,4));fi=b>fi?b:fi;
+    return (g>14?'<span class="nsp"><u></u><small>'+(g<56?Math.round(g/7)+' settimane':Math.round(g/30.4)+' mesi')+'<br>di pausa</small></span>':'')+
+      '<button class="nst" data-a="popen" data-p="'+p.id+'" data-k="storia" data-lp="'+p.id+'" data-m="plmenu" style="--cp:'+colP(p)+';width:'+Math.min(380,Math.max(116,Math.round(G(a,b)/7*17)))+'px"><span>'+figV(p)+'</span><u>'+MESI[+a.slice(5,7)-1].slice(0,3)+y+'</u><b>'+esc(p.name)+'</b><small>'+dCo(a)+' – '+(p.id===db.activePlanId?'oggi':dCo(b))+'</small></button>';}).join('');
+}
 const skAlta=(p,s,k,x='')=>skC(p,'mc',figS(p)+segP(p)+skB(p)+x+'<span class="tx"><b>'+esc(p.name)+'</b><small>'+s+'</small></span>',k);
 // scheda aperta: scorrendo di lato, in qualsiasi punto, si passa alla scheda dopo o prima; si disegna quella aperta e, a schermo fermo, le due vicine
 function renderCop(p){
@@ -8544,7 +8563,7 @@ function renderDayView(){
 function renderPlanList(){
   // l'ingranaggio apre «Ordina le file» e «Modifica elenco» (rinomina, sposta, attiva, elimina); con una scheda sola va dritto alla modifica
   if(!ui.pgear&&ui.skp){const s=skPag();if(s)return s;}
-  if(!ui.pgear)return skHTML()+(db.plans.length?gTip('sch','Tieni premuta una copertina per usarla, duplicarla, rinominarla o eliminarla.')+(db.plans.length>1&&!skOn().t?gTip('fil','Tocca il titolo di una fila per aprirla tutta.'):''):'')+(db.plans.length?'<button class="big" data-a="newplan">+ Nuova scheda</button><button class="big" data-a="plsh">Condividi una scheda</button>':'');
+  if(!ui.pgear)return skHTML()+(db.plans.length?gTip('sch','Tieni premuta una copertina per usarla, duplicarla, rinominarla o eliminarla.')+(db.plans.length>1?gTip('fil','Tocca il titolo di una fila per aprirla tutta.'):''):'')+(db.plans.length?'<button class="big" data-a="newplan">+ Nuova scheda</button><button class="big" data-a="plsh">Condividi una scheda</button>':'');
   let h='<div class="tophead"><h1>Schede</h1><button class="primary" data-a="pgear" aria-label="Fine">Fine</button></div>';
   db.plans.forEach(p=>{
     const on=p.id===db.activePlanId,badge=on?'<span class="badge">In uso</span>':'';
@@ -9831,10 +9850,9 @@ function act(a,t){
   case 'plcoma':{const p=plan(t.p),x=$('#plct').value.trim();if(!x){toast('Scrivi prima il commento');break;}(p.comm=p.comm||[]).push({id:uid(),d:today(),tx:x.slice(0,1000)});ui.modal={t:'plcom',p:p.id};save();render();toast('Commento aggiunto ✓');break;}
   case 'plcomx':{const p=plan(t.p);if(!ask('Eliminare questo commento? Non si può annullare.'))break;p.comm=p.comm.filter(c=>c.id!==t.c);if(!p.comm.length)delete p.comm;ui.modal={t:'plcom',p:p.id};save();render();break;}
   case 'pltipo':if(t.v){plan(t.p).tipo=t.v;save();render();}else{ui.modal={t:'pltipo',p:t.p};renderModal();}break;
-  case 'skf':ui.skf=t.v;ui.skp=null;render();window.scrollTo(0,0);break;
-  case 'skl':{(ui.skl=ui.skl||{})[skOn().t[0]]=t.v;const y=window.scrollY;render();window.scrollTo(0,y);break;}
   case 'skp':if(t.k)ui.sky=window.scrollY;ui.skp=t.k||null;ui.skc='';render();window.scrollTo(0,t.k?0:ui.sky||0);break;
   case 'skfo':ui.skm=t.v;ui.skp='musc';{const y=$('.skfo')?window.scrollY:0;render();window.scrollTo(0,y);}break;
+  case 'skfg':{const y=ui.skp?window.scrollY:0;if(!ui.skp)ui.sky=window.scrollY;(ui.skg=ui.skg||{})[t.k]=t.v;ui.skp=t.k;render();window.scrollTo(0,y);break;}
   case 'skpo':if(t.v){skF().s[ui.skp]=t.v;ui.modal=null;save();render();window.scrollTo(0,0);}else{ui.modal={t:'skpo',k:ui.skp};renderModal();}break;
   case 'skfi':ui.modal={t:'skfi',p:t.p};renderModal();break;
   case 'gthide':case 'gtshow':db.gtn=gTNo().filter(k=>k!==t.k);if(a==='gthide'&&gTabs().length>1)db.gtn.push(t.k);if(ui.gtab===t.k&&gTNo().includes(t.k))ui.gtab=gTabs()[0][0];save();render();renderModal();break;
