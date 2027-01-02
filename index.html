@@ -855,7 +855,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=167; // da aumentare insieme a CACHE in sw.js
+const VER=168; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -6343,17 +6343,18 @@ function testRecords(t){
 }
 
 /* ---- Fine programmazione ---- */
-// i test di una scheda, sempre in quest'ordine: i quattro grandi che ci sono dentro, altrimenti il massimo di ripetizioni a corpo libero. null: lo streetlifting ha la sua prova
+// i test di una scheda, sempre in quest'ordine: i quattro grandi che ci sono dentro, altrimenti il massimo di ripetizioni a corpo libero. null: lo streetlifting ha la sua prova. Un mix con lo streetlifting: le quattro alzate della prova, poi gli altri grandi
 const T4=['squat','panca','stacco','military'],TCL=[['trazioni',/trazion|(pull|chin).?ups?/i],['dips',/\bdips?\b|parallele/i],['pushup',/^(?!.*(vertical|pike)).*(piegament|push.?up)/i]];
 function tPer(p){
   if(p.goal==='street')return null;
   const N=[...new Set(p.days.flatMap(d=>d.exercises.map(e=>e.name)))],l=T4.filter(id=>{const t=TESTS.find(t=>t[0]===id);return N.some(n=>n===t[4]||(stdOf(n.toLowerCase().trim())||[])[1]===t[3]);});
+  if(garaM(p))return GARA.map(q=>q[0]).concat(l.filter(id=>id!=='squat'));
   return l.length?l:TCL.filter(q=>N.some(n=>q[1].test(n)&&!/assist|elastic|macchin|machine|austral/i.test(n))).map(q=>q[0]);
 }
 const tNmk=l=>elenco(l.map(id=>(tAll().find(e=>e.id===id)||tNuovo(id)).name.replace(' max rep','').toLowerCase()));
 const tDur=l=>{const k=l.filter(id=>T4.includes(id)).length,m=(k?10+k*10+(k>3?10:0):0)+(l.length>k?5+(l.length-k)*5:0);return 'circa '+(m===30?'mezz’ora':m<60?m+' minuti':m===60?'un’ora':m<120?'un’ora e '+(m-60)+' minuti':'due ore');};
 // un test vale se è stato fatto da dal in poi: serve da fine per la scheda vecchia e da inizio per la nuova
-const tFresco=(id,dal)=>testsSorted().filter(t=>t.v[id]!=null&&t.date>=dal).map(t=>t.date).pop();
+const tFresco=(id,dal)=>testsSorted().filter(t=>(t.v[id]!=null||gSalta(t,id))&&t.date>=dal).map(t=>t.date).pop();
 // data in cui la scheda ha finito il ciclo k (ultimo giorno dell'ultima settimana), oppure null
 function endOf(p,k=1){
   if(!p.days.length)return null;
@@ -6398,7 +6399,7 @@ function planRep(p,k=doneCyc(p)){
     const mb=f=>{const l=ms.filter(f);return pre(l).pop()||post(l)[0];},of=ms.filter(isFull),oc=ms.filter(isComplete),a=mb(isComplete)||mb(isFull)||old(oc)||old(of)||null;
     const b=tra(oc,end,dop)[0]||tra(oc,fin,end).pop()||null,mz=l=>l.filter(m=>m.date>start&&(!a||m.date>a.date)&&m.date<dop),bm=b?null:mz(oc).pop()||mz(of).pop()||null;
     const t0=post(ts).reverse().concat(pre(ts)),ta=uniT(t0.length?t0:[old(ts)].filter(Boolean)),tf=uniT(tra(ts,fin,end).concat(tra(ts,end,dop).reverse())),tz=ts.filter(t=>t.date>start&&(!ta||t.date>ta.date)&&t.date<fin),tb=tf||uniT(tz);
-    const l=tPer(p),c=ta&&l&&l.some(x=>ta.v[x]!=null),tm_=l&&l.filter(x=>!(tf&&tf.v[x]!=null)&&(!c||ta.v[x]!=null)); // alla fine si rifanno i test dell'inizio; se all'inizio non c'erano, quelli della scheda
+    const l=tPer(p),c=ta&&l&&l.some(x=>ta.v[x]!=null),tm_=l&&(c?Object.keys(ta.v).filter(x=>tAll().some(e=>e.id===x)&&(!gSolo(x)||l.includes(x))):l).filter(x=>!(tf&&tf.v[x]!=null)&&!ts.some(t=>t.date>=fin&&t.date<dop&&gSalta(t,x))); // alla fine si rifanno tutti i test dell'inizio, anche quelli che non sono nella scheda (Matteo, 2/1/2027), tranne la prova di gara di un'altra scheda; se all'inizio non c'erano, quelli della scheda
     if(ta&&tb&&!tf)Object.keys(ta.d).forEach(x=>{if(ta.d[x]===tb.d[x])delete ta.v[x];}); // un esercizio provato una volta sola non si confronta con sé stesso
     const tg=[...new Set(tz.map(t=>t.date))].filter(d=>tf||d!==tb.al).map(d=>uniT(tz.filter(t=>t.date===d))),mg=mz(of).filter(m=>m!==bm&&m.date<fin),x=b||bm;
     return Object.assign(R,{nu,a,b,bm,ta,tf,tb,tok:l?!tm_.length:!!tf,man:tm_,rif:c,tt:tb?treT(tg,ta?ta.date:start,tb.date):[],mt:x?treT(mg,a?a.date:start,x.date):[]});
@@ -6420,7 +6421,7 @@ function pending(){
 }
 function afterCheck(){riAuto();if(ui.flow)ui.modal={t:'progend',step:4};}
 // misure e test fatti nelle ultime 2 settimane: bastano come partenza
-const baseOk=(p=activePlan())=>{const d=baseDal(p),dt=testDal(p),l=tPer(p),man=l&&l.filter(id=>!tFresco(id,dt));return {dal:d,meas:db.meas.some(m=>isComplete(m)&&m.date>=d),test:l?!man.length:db.tests.some(t=>t.date>=dt),l,man};};
+const baseOk=(p=activePlan())=>{const d=baseDal(p),dt=testDal(p),l=tPer(p),man=l&&l.filter(id=>!tFresco(id,dt));return {dal:d,meas:db.meas.some(m=>isComplete(m)&&m.date>=d),test:l?!man.length:db.tests.some(t=>t.date>=dt&&(!garaP(p)||t.gara||gTot(t).n===4)),l,man};};
 // a ogni cambio di scheda i massimali si rifanno tutti (Matteo, 2/1/2027): valgono solo quelli fatti dall'ultima settimana della scheda finita prima. Senza una scheda finita, quelli delle ultime 2 settimane
 const testDal=p=>{const s=partita(p)||today();return [baseDal(p),...db.plans.flatMap(q=>q===p?[]:Array.from({length:doneCyc(q)},(_,i)=>i+1).filter(k=>endOf(q,k)<=s).map(k=>finDa(q,k)))].sort().pop();};
 // la scheda in uso non è ancora partita (o è partita da meno di 2 settimane) e le mancano misure o test: lo chiede il primo «Inizia», poi resta una riga sopra il tasto
@@ -6439,20 +6440,22 @@ const misMa=()=>{const {f,n}=manca();return perCh(f&&!f.meas&&f,n&&!baseOk(n).me
 // i test che mancano, tutti in una volta: ch chiudono la scheda finita, ap aprono la nuova. La prova di gara è a parte: il resto si fa dopo
 function tMan(){
   const m=manca(),f=m.f&&!m.f.test?m.f:null,b=m.n&&baseOk(m.n),n=b&&!b.test?m.n:null;if(!f&&!n)return null;
-  const gara=f?!f.man&&garaP(f.p):!b.l&&garaP(n),sce=gara?GARA.map(q=>q[0]):db.testEx.map(e=>e.id),ch=f?f.man||sce:[],ap=!n?[]:b.l?b.man:f?ch:sce; // senza esercizi obbligati valgono quelli scelti da te
-  const all=[...new Set(ch.concat(ap))],i=id=>(T4.indexOf(id)+5)%5,ids=gara?sce:f&&!f.man||!f&&!b.l?all:all.sort((x,y)=>(T4.includes(y)-T4.includes(x))||(T4.includes(x)?i(x)-i(y):0));
-  return {f,n,ch,ap,ids,gara,dopo:all.filter(id=>!ids.includes(id)),fin:m.fin};
+  const gm=(f&&f.man||[]).concat(b&&b.l?b.man:[]).some(gSolo),gv=gm||!!b&&!b.l&&garaP(n)&&!(f&&!f.man)||!!f&&!f.man&&garaP(f.p),G=GARA.map(q=>q[0]),sce=gv?G:db.testEx.map(e=>e.id),ch=f?f.man||sce:[],ap=!n?[]:b.l?b.man:f&&!gv?ch:sce; // senza esercizi obbligati valgono quelli scelti da te
+  const all=[...new Set(ch.concat(ap))],i=id=>(T4.indexOf(id)+5)%5,ord=l=>l.sort((x,y)=>(T4.includes(y)-T4.includes(x))||(T4.includes(x)?i(x)-i(y):0));
+  // prima si chiude la scheda finita, la prova di gara per aprire la nuova è in un altro giorno (Matteo, 2/1/2027); se è la prova a chiudere, viene prima lei
+  const pr=gv&&!ch.some(gSolo)?ord(all.filter(id=>ch.includes(id)||!G.includes(id))):[],poiG=pr.length>0,gara=gv&&!poiG;
+  return {f,n,ch,ap,ids:poiG?pr:gara?G:f&&!f.man||!f&&!b.l?all:ord(all),gara,poiG,dopo:poiG?G:gara?ord(all.filter(id=>!G.includes(id))):[],fin:m.fin};
 }
 const tPerCh=T=>perCh(T.f,T.n,'chiudere','aprire');
-const tBox=(T,ids)=>{const n=ids.map(id=>perCh(T.ch.includes(id)&&T.f,T.ap.includes(id)&&T.n,'Chiude',T.ch.includes(id)?'apre':'Apre')),div=new Set(T.ids.concat(T.dopo).map(id=>T.ch.includes(id)+'-'+T.ap.includes(id))).size>1;
-  return '<div class="tbox">'+ids.map((id,i)=>'<div><b>'+esc((T.gara&&GARA.find(q=>q[0]===id)||[])[1]||(tAll().find(e=>e.id===id)||tNuovo(id)).name)+'</b>'+(div?'<small>'+n[i]+'</small>':'')+'</div>').join('')+'</div>';};
+const tBox=(T,ids)=>{const pg=T.poiG&&ids===T.dopo,n=ids.map(id=>pg?perCh(0,T.n,'','Apre'):perCh(T.ch.includes(id)&&T.f,T.ap.includes(id)&&T.n,'Chiude',T.ch.includes(id)?'apre':'Apre')),div=new Set(T.ids.concat(T.dopo).map(id=>T.ch.includes(id)+'-'+T.ap.includes(id))).size>1;
+  return '<div class="tbox">'+ids.map((id,i)=>'<div><b>'+esc(((T.gara||pg)&&GARA.find(q=>q[0]===id)||[])[1]||(tAll().find(e=>e.id===id)||tNuovo(id)).name)+'</b>'+(div?'<small>'+n[i]+'</small>':'')+'</div>').join('')+'</div>';};
 // cosa manca prima di iniziare la scheda in uso, in parole; prima: solo se non è ancora stato chiesto
 const daFare=prima=>{const p=activePlan();if(!p||!p.days.length||weekNow(p)>totW(p))return '';
   const F=finAp(),b=baseDa()&&baseOk();if(prima&&!(F&&(F.p.finAsked||0)<F.k||b&&!p.baseAsked&&!partita()))return '';
-  return [(F&&!F.meas||b&&!b.meas)&&'misure',(F&&!F.test||b&&!b.test)&&(garaP(F&&!F.test?F.p:p)?'prova di gara':'test')].filter(Boolean).join(' e ');};
+  return [(F&&!F.meas||b&&!b.meas)&&'misure',(F&&!F.test||b&&!b.test)&&((tMan()||{}).gara?'prova di gara':'test')].filter(Boolean).join(' e ');};
 // una riga della lista. st: 0 non ancora, 1 da fare, 2 fatta · b: scritta e azione del tasto
 const fRiga=(n,t,s,st,b,pr)=>'<div class="fas '+['no','','ok'][st]+'"><i>'+(st===2?'✓':n)+'</i><span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</span>'+(b?'<button class="'+(pr?'primary':'')+'" '+b[1]+' aria-label="'+b[0]+': '+t+'">'+b[0]+'</button>':'')+'</div>';
-const G_RIP='Meglio dopo 3-4 giorni di riposo.',fNomi=l=>tNmk(l).replace(/^./,c=>c.toUpperCase())+', '+tDur(l),tSub=T=>(T.gara?'Muscle-up, trazioni, dips e squat. '+G_RIP:fNomi(T.ids)+'.')+' Per '+tPerCh(T);
+const G_RIP='Meglio dopo 3-4 giorni di riposo.',fNomi=l=>tNmk(l).replace(/^./,c=>c.toUpperCase())+', '+tDur(l),tSub=T=>(T.gara?'Muscle-up, trazioni, dips e squat. '+G_RIP+(T.dopo.length?' Poi, in un altro giorno: '+tNmk(T.dopo)+'.':''):fNomi(T.ids)+'.'+(T.poiG?' Poi, in un altro giorno: la prova di gara.':''))+' Per '+tPerCh(T);
 // la scheda è finita: una lista sola, nell'ordine in cui si fanno le cose
 function fineCasa(p){
   const q=planReps().find(q=>q.p===p),W=wksOf(p),n=finishedOf(p.id).filter(s=>!s.skipped&&(!q||s.week>W*(q.k-1)&&s.week<=W*q.k)).length,si=q&&!q.lost&&!noMis(q),pronto=!q||!riMis(q)||q.si||q.lost,T=si&&tMan(),gara=T?T.gara:garaP(p),r=[];
@@ -6478,8 +6481,8 @@ function progModal(m){
     const T=tMan(),run=db.testRun,bk='<button class="big bk" data-a="'+(ui.flow?'pini'+(ui.flow==='go'?'" data-go="1':''):'closemodal')+'">'+FRE+' Indietro</button>';
     if(!T)return '<h2>Test fatti ✓</h2>'+bk;
     return '<h2>'+(T.gara?'Prova di gara da fare':'Test massimali da fare')+'</h2><p>Per '+tPerCh(T)+'.'+(T.f&&T.f.lim?' Hai tempo fino '+giornoM(T.f.lim,'al')+'.':'')+'</p>'+tBox(T,T.ids)+
-      (T.dopo.length?'<h3>Poi, in un altro giorno</h3>'+tBox(T,T.dopo):'')+
-      '<p class="muted">'+(T.gara?G_RIP:(T.ids.length>1?'Li fai tutti in una volta, ':'Ci vogliono ')+tDur(T.ids)+'.')+'</p>'+
+      (T.dopo.length?'<h3>Poi, in un altro giorno'+(T.poiG?': la prova di gara':'')+'</h3>'+tBox(T,T.dopo):'')+
+      '<p class="muted">'+(T.gara?G_RIP:(T.ids.length>1?(T.poiG?'I primi li fai in una volta, ':'Li fai tutti in una volta, '):'Ci vogliono ')+tDur(T.ids)+'.'+(T.poiG?' La prova di gara: '+G_RIP.replace('Meglio','meglio'):''))+'</p>'+
       (T.fin&&!nextPlan()&&db.plans.some(q=>q!==activePlan()&&q.days.some(d=>d.exercises.length))?'<div class="avgi"><b>Hai già la prossima scheda?</b> In Schede aprila e tocca «Falla partire dopo quella in uso»: aggiungo qui i suoi test, così li fai una volta sola.</div>':'')+
       '<button class="big primary" data-a="tman">'+(run?run.gara?'Riprendi la prova':'Riprendi il test':T.gara?'Inizia la prova':'Inizia i test')+'</button>'+(run||T.gara?'':'<button class="lkb" data-a="tnew">Fai altri test</button>')+bk;
   }
@@ -7907,9 +7910,9 @@ const GARA=[['muz','Muscle-up','Muscle-up',['Sei partito da fermo, con le bracci
 ['trazav','Trazioni','Trazioni presa larga',['Sei partito da fermo, con le braccia tese','Il mento è salito sopra la sbarra','Non hai dato slancio con le gambe'],'#60a5fa'],
 ['dipzav','Dips','Dips busto dritto',['Le spalle sono scese sotto i gomiti','Alla fine avevi le braccia tese'],'#fbbf24'],
 ['squat','Squat','Squat bilanciere',['Le anche sono scese sotto le ginocchia','Alla fine avevi le ginocchia tese','I piedi sono rimasti fermi'],'#ff5a50']];
-const garaP=p=>!!p&&p.goal==='street'&&p.prog==='f',trL=()=>db.testRun&&db.testRun.gx||db.testEx; // gli esercizi del test in corso
+const garaP=p=>!!p&&p.goal==='street'&&p.prog==='f',garaM=p=>p.goal!=='street'&&p.prog==='f'&&haT(p,'st'),gSolo=id=>['muz','trazav','dipzav'].includes(id),gSalta=(t,id)=>!!t.gara&&GARA.some(q=>q[0]===id),trL=()=>db.testRun&&db.testRun.gx||db.testEx; // gli esercizi del test in corso
 // chi vede la prova di gara: chi ha una scheda di streetlifting o fa già i test con la zavorra
-const garaOn=()=>db.plans.some(p=>p.goal==='street')||db.tests.some(t=>t.gara)||db.testEx.some(tZav);
+const garaOn=()=>db.plans.some(p=>p.goal==='street'||garaM(p))||db.tests.some(t=>t.gara)||db.testEx.some(tZav);
 const gVal=(t,id)=>t.v[id]==null?null:id==='squat'?+t.v[id]:t.z&&t.z[id]?+t.z[id].kg:(w=>w?Math.max(0,r2(t.v[id]-w)):null)(parseW(String(t.peso||''))||weightAt(t.date)),gKg=(id,v)=>(id==='squat'?'':'+')+fmtW(v);
 // il totale di una prova: {kg, n: quante alzate hanno almeno un tentativo valido}
 const gTot=t=>GARA.reduce((o,q)=>{const v=gVal(t,q[0]);if(v!=null){o.kg=r2(o.kg+v);o.n++;}return o;},{kg:0,n:0});
