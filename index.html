@@ -842,7 +842,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=162; // da aumentare insieme a CACHE in sw.js
+const VER=163; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -3202,8 +3202,8 @@ function startSession(){
     if(ask('«'+t+'» del '+fmtDate(old.start)+' ha ancora serie da fare. Vuoi continuare da dove eri rimasto?',{title:'Continuare l’allenamento?',ok:'Continua «'+t+'»',alt:['No, inizia un nuovo allenamento',()=>{if(old.paused)endPaused(old);else{old.noask=true;save();}startSession();}]}))resumeSession(old);
     return;
   }
-  // la prima volta con questa scheda si chiedono misure e test; poi resta una riga sopra «Inizia»
-  if(daFare(1)){p.baseAsked=true;save();progAct('pini',{});return;}
+  // la prima volta con questa scheda, o dopo averne finita una, si chiedono misure e test; la riga sopra «Inizia» c'è sempre
+  if(daFare(1)){const F=finAp();p.baseAsked=true;if(F)F.p.finAsked=F.k;save();progAct('pini',{go:1});return;}
   const next=p.days[nextDayIdx(p)],d=p.days.find(x=>x.id===ui.hday)||next;
   if(!d.exercises.length){toast('Questo giorno non ha esercizi');return;}
   const g=gymOra(d),R=gsL(p,d,g);
@@ -6391,12 +6391,13 @@ function afterCheck(){riAuto();if(ui.flow)ui.modal={t:'progend',step:4};}
 const baseOk=()=>{const d=baseDal(),l=tPer(activePlan()),man=l&&l.filter(id=>!tFresco(id,d));return {dal:d,meas:db.meas.some(m=>isComplete(m)&&m.date>=d),test:l?!man.length:db.tests.some(t=>t.date>=d),l,man};};
 // la scheda in uso non è ancora partita (o è partita da meno di 2 settimane) e le mancano misure o test: lo chiede il primo «Inizia», poi resta una riga sopra il tasto
 const partita=()=>{const p=activePlan(),f=p&&finishedOf(p.id)[0];return f?isoDay(f.start):null;},baseDal=()=>addDays(partita()||today(),-14);
-const baseDa=()=>{const p=activePlan(),s=partita();if(!p||!p.days.length||s&&today()>addDays(s,DOPO)||p.goal==='solo'&&db.noMis)return null;const b=baseOk();return b.meas&&b.test?null:p;};
-const finAp=()=>{const b=pending(),p=activePlan();return b&&!b.si&&p&&b.p!==p?b:null;}; // la vecchia ha ancora qualcosa da fare e ne è già partita un'altra
+const baseDa=()=>{const p=activePlan(),s=partita();if(!p||p.noBase||!p.days.length||s&&today()>addDays(s,DOPO)||p.goal==='solo'&&db.noMis)return null;const b=baseOk();return b.meas&&b.test?null:p;};
+const finAp=()=>{const b=pending(),p=activePlan();return b&&(b.p.noFin||0)<b.k&&p&&(b.p!==p||weekNow(p)<=totW(p))?b:null;}; // la scheda finita ha ancora qualcosa da fare e ne è già partita un'altra, o la stessa da capo. Vale anche se il resoconto è già stato aperto senza misure e test
 const tIni=(b,n,dal)=>n.goal==='solo'&&db.noMis||b.test||!b.man&&!garaP(b.p)?[]:(tPer(n)||[]).filter(id=>!tFresco(id,dal)&&!(b.man||GARA.map(q=>q[0])).includes(id));
 // cosa manca prima di iniziare la scheda in uso, in parole; prima: solo se non è ancora stato chiesto
-const daFare=prima=>{const p=activePlan();if(!p||p.noBase||!p.days.length||weekNow(p)>totW(p)||!!prima===!!(p.baseAsked||partita()))return '';
-  const F=finAp(),b=baseDa()&&baseOk();return [(F&&!F.meas||b&&!b.meas)&&'misure',(F&&!F.test||b&&!b.test)&&(garaP(F&&!F.test?F.p:p)?'prova di gara':'test')].filter(Boolean).join(' e ');};
+const daFare=prima=>{const p=activePlan();if(!p||!p.days.length||weekNow(p)>totW(p))return '';
+  const F=finAp(),b=baseDa()&&baseOk();if(prima&&!(F&&(F.p.finAsked||0)<F.k||b&&!p.baseAsked&&!partita()))return '';
+  return [(F&&!F.meas||b&&!b.meas)&&'misure',(F&&!F.test||b&&!b.test)&&(garaP(F&&!F.test?F.p:p)?'prova di gara':'test')].filter(Boolean).join(' e ');};
 // una riga della lista. st: 0 non ancora, 1 da fare, 2 fatta · b: scritta e azione del tasto
 const fRiga=(n,t,s,st,b,pr)=>'<div class="fas '+['no','','ok'][st]+'"><i>'+(st===2?'✓':n)+'</i><span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</span>'+(b?'<button class="'+(pr?'primary':'')+'" '+b[1]+' aria-label="'+b[0]+': '+t+'">'+b[0]+'</button>':'')+'</div>';
 const G_RIP='Meglio dopo 3-4 giorni di riposo.',fNomi=l=>tNmk(l).replace(/^./,c=>c.toUpperCase())+', '+tDur(l),fTest=(man,gara)=>gara?'data-a="tgara"':man?'data-a="tsch" data-l="'+man+'"':'data-a="tnew"';
@@ -6413,7 +6414,7 @@ function fineCasa(p){
 }
 function progModal(m){
   if(m.step===4){
-    const p=activePlan(),st=partita(),F=finAp(),da=baseDa(),b=baseOk(),gr=garaP(p),mis=F&&!F.meas||da&&!b.meas,r=[];
+    const p=activePlan(),st=ui.flow!=='go',F=finAp(),da=baseDa(),b=baseOk(),gr=garaP(p),mis=F&&!F.meas||da&&!b.meas,r=[];
     r.push(['Misure',mis?'5 minuti':'Fatte',mis?1:2,mis&&['Fai','data-a="mnew"'],1]);
     if(F&&!F.test){const ini=da?tIni(F,p,baseDal()):[],g=garaP(F.p);
       r.push([ini.length?'Test di fine':g?'Prova di gara':'Test massimali',(F.man?fNomi(F.man)+'. ':g?'Muscle-up, trazioni, dips e squat. ':'')+'Chiude «'+esc(F.p.name)+'»'+(g&&!F.man?'. '+G_RIP:''),1,['Fai',fTest(F.man,g)],!mis]);
@@ -6422,7 +6423,7 @@ function progModal(m){
       r.push([gr?'Prova di gara':'Test massimali',(b.l?fNomi(b.man):gr?'Muscle-up, trazioni, dips e squat. '+G_RIP.slice(0,-1):'')+(fr?'. Meglio in un giorno diverso dai test di fine scheda':''),1,['Fai',fTest(b.l&&b.man,gr&&!b.l)],!mis]);
     }else if(!b.l||b.l.length)r.push([gr?'Prova di gara':'Test massimali',gr?'Fatta':'Fatti',2]);
     const ok=r.every(x=>x[2]===2),pri=!db.tests.length&&(livNow()||0)<1&&!db.sessions.some(s=>s.finished&&!s.skipped&&isoDay(s.start)<=addDays(today(),-28)),tk=pri?r.find(x=>x[2]===1&&x[0]!=='Misure'):0; // chi è alle prime settimane: test sempre possibili, con un avviso
-    return '<h2>'+(ok?'Tutto pronto ✓':(st?'Da fare per':'Prima di iniziare')+' «'+esc(p.name)+'»')+'</h2><p>Così a fine scheda vedi quanto ha funzionato.</p>'+r.map((x,i)=>fRiga(i+1,...x)+(x===tk?'<div class="avgi"><b>Hai appena iniziato?</b> Meglio aspettare: fai i test dopo 4-6 settimane, quando i movimenti ti vengono bene. Intanto l’app ti aiuta a scegliere i pesi.</div>':'')).join('')+
+    return '<h2>'+(ok?'Tutto pronto ✓':(st?'Da fare per':'Prima di iniziare')+' «'+esc(p.name)+'»')+'</h2><p>'+(F?'Servono per il resoconto completo di «'+esc(F.p.name)+'».'+(F.lim?' Hai tempo fino '+giornoM(F.lim,'al')+'.':''):'Così a fine scheda vedi quanto ha funzionato.')+'</p>'+r.map((x,i)=>fRiga(i+1,...x)+(x===tk?'<div class="avgi"><b>Hai appena iniziato?</b> Meglio aspettare: fai i test dopo 4-6 settimane, quando i movimenti ti vengono bene. Intanto l’app ti aiuta a scegliere i pesi.</div>':'')).join('')+
       (st?'<button class="big" data-a="closemodal">'+(ok?'Chiudi':'Più tardi')+'</button>':'<button class="big'+(ok?' primary':'')+'" data-a="basego">'+(ok?'Inizia l’allenamento':'Oggi mi alleno')+'</button>')+(ok?'':'<button class="lkb" data-a="bvia">Non chiedermelo più per questa scheda</button>');
   }
   if(m.step===5){
@@ -7806,8 +7807,8 @@ function progAct(a,t){
   switch(a){
   case 'pno':{const q=planReps()[0];if(t.v)db.noMis=true;else if(q)q.p[q.p.goal==='solo'?'noMis':'riSi']=q.k;save();riAuto();if(q)progAct('pres',{p:q.p.id,c:q.k});else render();break;}
   case 'padesso':ui.modal={t:'progend',step:3};render();break;
-  case 'pini':ui.flow='start';ui.modal={t:'progend',step:4};render();break;
-  case 'bvia':{const p=activePlan(),F=finAp();p.noBase=true;if(F)F.p[F.p.goal==='solo'?'noMis':'riSi']=F.k;const via=!partita()&&ui.modal;ui.modal=null;ui.flow=false;save();riAuto();if(via)startSession();else render();break;} // se l'ha chiesto «Inizia», parte
+  case 'pini':ui.flow=t.go?'go':'start';ui.modal={t:'progend',step:4};render();break;
+  case 'bvia':{const p=activePlan(),F=finAp();p.noBase=true;if(F)F.p[F.p.goal==='solo'?'noMis':'riSi']=F.p.noFin=F.k;const via=ui.flow==='go';ui.modal=null;ui.flow=false;save();riAuto();if(via)startSession();else render();break;} // se l'ha chiesto «Inizia», parte
   case 'pdo':if(finAp()){progAct('pini',{});break;}ui.modal=null;ui.set=false;ui.tab='play';render();window.scrollTo(0,0);break;
   case 'pcont':{
     const p=activePlan(),fine=p&&weekNow(p)>totW(p);
@@ -9040,7 +9041,7 @@ const updMod=(P,ch,x)=>{const c=senzaFasi(JSON.parse(JSON.stringify(P)),x.goal);
 // la scheda nuova, con le sole modifiche accese
 function updFine(x){
   const {P,ch}=updPlan(x),c=updMod(P,ch,x);
-  ['endAsked','cyc','baseAsked','noBase','sca','noMis','riSi','fin','col','cd'].forEach(k=>delete c[k]);
+  ['endAsked','cyc','baseAsked','finAsked','noFin','noBase','sca','noMis','riSi','fin','col','cd'].forEach(k=>delete c[k]);
   const m=/^(.*?) (\d+)$/.exec(P.name),b=m?m[1]:P.name;let n=m?+m[2]+1:2;while(db.plans.some(q=>q.name===b+' '+n))n++;
   delete c.ob;Object.assign(c,{...(x.ob?{ob:x.ob}:{}),id:uid(),name:b+' '+n,goal:x.goal,gear:x.gear,focus:x.focus||null,created:new Date().toISOString()});
   c.days.forEach(d=>{d.id=uid();if(d.cardio)delete d.cardio.st;d.exercises.forEach(e=>{e.id=uid();});if(d.exercises.length)delete d.exercises[d.exercises.length-1].ss;});
@@ -9715,7 +9716,7 @@ function act(a,t){
   case 'exsp':ui.modal=null;render();toast('Tieni premuto l’esercizio e trascinalo');break;
   case 'dupplan':{
     if(t.p)ui.pid=t.p;ui.flow=false;ui.tab='plan';ui.sview='plan';
-    const p=plan(ui.pid);const c=JSON.parse(JSON.stringify(p));c.id=uid();delete c.endAsked;delete c.cyc;delete c.baseAsked;delete c.noBase;delete c.baseRi;delete c.col;delete c.fav;delete c.comm;delete c.fin;delete c.riSi;delete c.noMis;c.name=p.name+' (copia)';c.created=new Date().toISOString();
+    const p=plan(ui.pid);const c=JSON.parse(JSON.stringify(p));c.id=uid();delete c.endAsked;delete c.cyc;delete c.baseAsked;delete c.finAsked;delete c.noFin;delete c.noBase;delete c.baseRi;delete c.col;delete c.fav;delete c.comm;delete c.fin;delete c.riSi;delete c.noMis;c.name=p.name+' (copia)';c.created=new Date().toISOString();
     c.days.forEach(d=>{d.id=uid();if(d.cardio)delete d.cardio.st;d.exercises.forEach(e=>{e.id=uid();});});
     db.plans.push(c);ui.pid=c.id;ui.modal=null;ui.dview=null;ui.pday=null;ui.editing=true;save();render();window.scrollTo(0,0);toast('Scheda duplicata: ora puoi cambiarla');break;}
   case 'delplan':{
