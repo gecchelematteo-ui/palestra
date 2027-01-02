@@ -855,7 +855,7 @@ html.lq #modal .ov:not(.tr) .sh,html.lq #ask .sh,html.lq #pick:not(.full) .sh{ba
 'use strict';
 /* ====== utilità ====== */
 const LS='palestra.v1',APP=document.title; // il nome dell'app si cambia solo in <title> (e in manifest.json)
-const VER=166; // da aumentare insieme a CACHE in sw.js
+const VER=167; // da aumentare insieme a CACHE in sw.js
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
@@ -6352,8 +6352,8 @@ function tPer(p){
 }
 const tNmk=l=>elenco(l.map(id=>(tAll().find(e=>e.id===id)||tNuovo(id)).name.replace(' max rep','').toLowerCase()));
 const tDur=l=>{const k=l.filter(id=>T4.includes(id)).length,m=(k?10+k*10+(k>3?10:0):0)+(l.length>k?5+(l.length-k)*5:0);return 'circa '+(m===30?'mezz’ora':m<60?m+' minuti':m===60?'un’ora':m<120?'un’ora e '+(m-60)+' minuti':'due ore');};
-// chi ha già fatto un test da al massimo 2 settimane non lo rifà: serve da fine per la scheda vecchia e da inizio per la nuova
-const tFresco=(id,dal=addDays(today(),-14))=>testsSorted().filter(t=>t.v[id]!=null&&t.date>=dal).map(t=>t.date).pop();
+// un test vale se è stato fatto da dal in poi: serve da fine per la scheda vecchia e da inizio per la nuova
+const tFresco=(id,dal)=>testsSorted().filter(t=>t.v[id]!=null&&t.date>=dal).map(t=>t.date).pop();
 // data in cui la scheda ha finito il ciclo k (ultimo giorno dell'ultima settimana), oppure null
 function endOf(p,k=1){
   if(!p.days.length)return null;
@@ -6420,7 +6420,9 @@ function pending(){
 }
 function afterCheck(){riAuto();if(ui.flow)ui.modal={t:'progend',step:4};}
 // misure e test fatti nelle ultime 2 settimane: bastano come partenza
-const baseOk=(p=activePlan())=>{const d=baseDal(p),l=tPer(p),man=l&&l.filter(id=>!tFresco(id,d));return {dal:d,meas:db.meas.some(m=>isComplete(m)&&m.date>=d),test:l?!man.length:db.tests.some(t=>t.date>=d),l,man};};
+const baseOk=(p=activePlan())=>{const d=baseDal(p),dt=testDal(p),l=tPer(p),man=l&&l.filter(id=>!tFresco(id,dt));return {dal:d,meas:db.meas.some(m=>isComplete(m)&&m.date>=d),test:l?!man.length:db.tests.some(t=>t.date>=dt),l,man};};
+// a ogni cambio di scheda i massimali si rifanno tutti (Matteo, 2/1/2027): valgono solo quelli fatti dall'ultima settimana della scheda finita prima. Senza una scheda finita, quelli delle ultime 2 settimane
+const testDal=p=>{const s=partita(p)||today();return [baseDal(p),...db.plans.flatMap(q=>q===p?[]:Array.from({length:doneCyc(q)},(_,i)=>i+1).filter(k=>endOf(q,k)<=s).map(k=>finDa(q,k)))].sort().pop();};
 // la scheda in uso non è ancora partita (o è partita da meno di 2 settimane) e le mancano misure o test: lo chiede il primo «Inizia», poi resta una riga sopra il tasto
 const partita=(p=activePlan())=>{const f=p&&finishedOf(p.id)[0];return f?isoDay(f.start):null;},baseDal=p=>addDays(partita(p)||today(),-14);
 const baseDa=(p=activePlan())=>{const s=partita(p);if(!p||p.noBase||!p.days.length||s&&today()>addDays(s,DOPO)||p.goal==='solo'&&db.noMis)return null;const b=baseOk(p);return b.meas&&b.test?null:p;};
